@@ -6900,3 +6900,44 @@ Brak nowych pobrań, zmian kohort i wcześniejszych źródeł, prognoz,
 modeli, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
 PR #2 i harmonogramów. Nie cofnięto czasu dostępności actual.
 Rzeczywiste okna 30/60/90D i ranking pozostają niekompletne.
+
+
+## Checkpoint 2026-11-30 — wspólny audyt ośmiu zachowanych par
+
+Zweryfikowano head b78f09e i CI 46316807416: 759 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano nowy docs/validation/paired_source_audit_2026-11-28.json,
+wyłącznie z niezmiennych źródeł commitu b78f09e. Poprzedni checkpoint
+siedmiu dni pozostaje niezmieniony. Kohorta obejmuje dostawy
+20/21/22/24/25/26/27/28.11: 54 obserwacje PK5 (1/1/4/6/8/12/13/9),
+osiem Fix1, 132 pliki źródłowe, 192 okresy, najdłuższy ciąg pięciu dni.
+Ewaluacja ma faktyczny czas dostępności ostatniego Fix1:
+29.11 22:15:07.301535 Europe/Warsaw. Nie cofnięto czasu pobrania.
+
+Osiem dni przechodzi audyt kompletności wierszy; to nie oznacza
+osiem dni dostępnych treningowo na każdym wcześniejszym cutoff.
+Nowa jawna tabela actual_availability_by_target potwierdza:
+na D-1 09:50 dla celów 29 i 30.11 tylko siedem z ośmiu wcześniejszych
+actual było dostępnych; spóźniony jest dokładnie Fix1 28.11.
+Dla kalendarzowego cutoff celu 01.12 wszystkie osiem jest już dostępnych.
+To wyliczenie czasu granicznego, nie prognoza ani nowa obserwacja.
+
+Dla zakresu celów 23–30.11 są trzy brakujące dni (23,29,30),
+pięć dopuszczonych, lecz niescorowanych celów (24–28), zero wspólnych
+dni i okresów, pusty ranking. Dla celu 28.11 zachowano siedem dni
+wcześniejszej historii, brakuje odpowiednio 23/53/83 dni do okien
+30/60/90D. Nie utworzono sztucznych targetów 29/30 ani historii.
+
+Dodano tests/test_eight_day_source_checkpoint.py: dwa testy reprodukcji
+całego raportu, 16 pozycji wstawienia nowej pary przy obu kierunkach
+starszych grup, własne cutoff publication_ts/retrieved_at/zakończenia
+pobrania oraz niezmienność 132 źródeł i obu checkpointów (134 pliki).
+CLI w obu kolejnościach daje identyczny pełny JSON: kod 0 diagnostycznie,
+kod 3 z --require-common-sample; pusty stderr.
+Wynik lokalny: 2/2 testy OK; pełny zestaw sprawdza istniejący workflow CI.
+
+Brak nowych pobrań, dopasowania modeli, wydanej prognozy, zmian
+produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2
+lub harmonogramów. Rzeczywiste okna 30/60/90D oraz rzeczywiste pary
+23/25h pozostają niekompletne.
