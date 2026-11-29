@@ -6860,3 +6860,43 @@ Wcześniejsze kohorty, checkpointy i źródła pozostają bez zmian.
 Brak wydanej prognozy, zmian modeli, produkcji JWCD 90D, FROZEN,
 Railway, istniejących archiwów, PR #2 i harmonogramów.
 Rzeczywiste okna 30/60/90D nadal są niekompletne.
+
+
+## Checkpoint 2026-11-29 — scoring i kwarantanna na źródłach 28.11
+
+Zweryfikowano head ad0b72e i CI 46311267632: 756 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Dodano tests/test_tge_november28_scores.py na zachowanym Fix1 28.11
+oraz dziewiątym PK5 sprzed własnego D-1 09:50.
+JWCD/20 to WYŁĄCZNIE stała syntetyczna kontrola scoringu;
+nie jest wytrenowanym modelem, wydaną prognozą ani oceną jej trafności.
+
+Niezależna wyrocznia Fraction, łącząca źródłowe etykiety PSE i CSV Fix1,
+potwierdza: MAE=358.875000000000 PLN/MWh,
+bias=-358.875000000000 PLN/MWh, MAPE=36.536183811409%,
+WAPE=36.846664741554%. 24 okresy, brak zerowych actual.
+Test sprawdza wszystkie cztery metryki i niezmienność pięciu źródeł.
+
+Dwie integracje na istniejącym izolowanym PostgreSQL w CI sprawdzają:
+- INSERT i powtórne REPLAY archiwum bez nadpisania rekordów.
+  Scoring 1 us przed faktyczną dostępnością Fix1 z 29.11 22:15:07.301535
+  Europe/Warsaw jest blokowany; dokładnie w tej chwili zapisuje jeden
+  wynik. REPLAY z referencją i bez niej nie dodaje wyników i nadal
+  odrzuca wcześniejszy evaluated_at.
+- Syntetyczny konflikt H01 1003.85→1004.85 z pasującymi hashami trafia
+  do kwarantanny bez nadpisania cen i scoringu. Sprawdzony jest zapis
+  liczby w HTML z separatorem tysięcy: 1 003,85→1 004,85.
+  Powtórny konflikt i powrót oryginału pozostają w kwarantannie.
+  Stary i nowy forecast_id z referencją lub bez niej są blokowane.
+
+Lokalnie: 1 test metryk OK, 2 integracje pominięte bez testowego DSN.
+Dodatkowa lokalna kontrola parsera potwierdziła zmianę wyłącznie H01.
+Nie przedstawiono pominiętych integracji jako wykonanych lokalnie;
+pełne wykonanie zapewnia istniejący workflow izolowanej bazy
+fix1_shadow_test. Nie użyto sekretów ani bazy produkcyjnej.
+
+Brak nowych pobrań, zmian kohort i wcześniejszych źródeł, prognoz,
+modeli, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
+PR #2 i harmonogramów. Nie cofnięto czasu dostępności actual.
+Rzeczywiste okna 30/60/90D i ranking pozostają niekompletne.
