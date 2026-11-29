@@ -6812,3 +6812,51 @@ Brak zachowanego Fix1 28.11 i nowej pary treningowej. Wcześniejsze
 kohorty i checkpointy pozostają bez zmian; rzeczywiste okna 30/60/90D
 nadal są niekompletne. Brak wydanej prognozy, zmian modeli, produkcji
 JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2 i harmonogramów.
+
+
+## Checkpoint 2026-11-29 — rzeczywisty Fix1 28.11 i spóźniona dostępność
+
+Zweryfikowano head a0b135c i CI 45916043951: 752 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+Nie założono wykonania kolejnych cykli: na zdalnej gałęzi nadal jest
+ostatni zapisany checkpoint z 27.11.
+
+Zapisano tests/fixtures/tge_delivery_2026-11-28: oryginalne bajty HTML
+w gzip mtime=0, CSV z UTC i manifest. Oficjalna sesja:
+https://tge.pl/energia-elektryczna-rdn?dateShow=27-11-2026
+HTTP 200, 24 ceny, 425289 bajtów HTML. Faktyczne pobranie:
+29.11 22:14:55.836339–22:15:07.301535 Europe/Warsaw
+(21:14:55.836339–21:15:07.301535 UTC).
+Nie cofnięto czasu do dnia publikacji ani do wcześniejszego cutoff.
+
+SHA-256 HTML:
+375cc1586a72dcead155b9acc2171247a41b0736a8218a90ab2a3f6f30b7291c.
+SHA-256 CSV:
+f6f5dae884eef9d5595ba217d8c3853cd9e2bc0aea10d970c5fdb1e2c4cc2e12.
+H01=1003.85, H24=702.32 PLN/MWh.
+Referencja to niezależna ekstrakcja XPath z TEGO SAMEGO oficjalnego HTML,
+nie drugi niezależny oficjalny eksport.
+
+Dodano tests/test_tge_november28_sources.py: lokalnie 4/4 testy OK.
+Parser, XPath, CSV i load_batches zgadzają się dla wszystkich 24 cen
+oraz UTC. Nowy Fix1 jest łączony z dziewięcioma zachowanymi obserwacjami
+PK5 z 26/27.11, przed własnym cutoff 27.11 09:50. We wszystkich
+18 uporządkowaniach wybierany jest cały dziewiąty profil; starsze mają
+SUPERSEDED_JWCD_PUBLICATIONS. Sprawdzono publikacje, retrieved_at,
+zakończenie pobrania i niezmienność 21 plików źródłowych.
+
+Audyt pojedynczej pary ma 24 kompletne okresy, ale faktyczna dostępność
+actual jest dopiero 29.11 22:15. To po cutoff celów 29.11 i 30.11.
+Test bramki prepare_training izoluje ten warunek syntetycznym kompletnym
+kalendarzem pozostałych dni i syntetycznym wyborem target JWCD:
+dla obu celów, okien 30/60/90D i obu kolejności historii odrzucany jest
+dokładnie rzeczywisty dzień 28.11 jako LateTrainingActuals, przed
+odczytem historycznych JWCD i dopasowaniem modelu.
+Syntetyczny kalendarz jest wyłącznie kontrolą testową; nie eksportowano
+go jako historii. Pojedyncza rzeczywista para nadal daje 0 wspólnych
+dni/okresów i pusty ranking walk-forward.
+
+Wcześniejsze kohorty, checkpointy i źródła pozostają bez zmian.
+Brak wydanej prognozy, zmian modeli, produkcji JWCD 90D, FROZEN,
+Railway, istniejących archiwów, PR #2 i harmonogramów.
+Rzeczywiste okna 30/60/90D nadal są niekompletne.
