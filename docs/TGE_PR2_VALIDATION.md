@@ -7313,3 +7313,44 @@ modele i prognozy pozostają bez zmian. Nie zmieniono produkcji JWCD 90D,
 FROZEN, Railway, istniejących archiwów, PR #2 ani harmonogramów.
 Ten krok nie zastępuje prognozy 09:50 ani raportu 18:00.
 Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — rzeczywisty Fix1 29.11 bez dopisywania historii PK5
+
+Zweryfikowano head cd813ff i CI 46380435450: 774 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/tge_delivery_2026-11-29: oryginalne bajty HTML
+w gzip mtime=0, CSV z UTC oraz manifest. Oficjalna sesja:
+https://tge.pl/energia-elektryczna-rdn?dateShow=28-11-2026
+HTTP 200, 24 ceny, 423079 bajtów HTML (gzip 26462 bajty).
+Faktyczne pobranie: 30.11 10:15:19.448273–10:15:30.469824 Europe/Warsaw
+(09:15:19.448273–09:15:30.469824 UTC).
+SHA-256 HTML:
+f0c03d8543b58cec785f838be79aa1dd43b0dc87f39ff4fb3f2e65c8378da207.
+SHA-256 CSV:
+d2a5671735e38ed09ab3688818565c029d247341e16ee833afe210ea2f189eca.
+H01=516.59, H24=624.20 PLN/MWh.
+Referencja to niezależny XPath z TEGO SAMEGO oficjalnego HTML,
+nie drugi niezależny oficjalny eksport.
+
+Dodano tests/test_tge_november29_sources.py:
+- Lokalnie test źródła OK: parser, XPath, CSV i load_batches zgadzają się
+  dla wszystkich 24 cen i kluczy UTC. Sprawdzono hashe, rozmiar, sesję,
+  oba dokładne czasy pobrania i niezmienność trzech plików.
+- Integracja istniejącego izolowanego PostgreSQL sprawdza INSERT i dwa
+  REPLAY: jedna paczka, 24 ceny, zero kwarantanny, identyczne pełne rekordy
+  po powtórzeniach oraz zachowane raw_html, URL i rzeczywisty retrieved_at.
+  Lokalnie pominięta bez testowego DSN; wykonanie potwierdza pełne CI.
+
+To spóźnione pobranie. Fix1 29.11 jest dostępny dopiero po cutoff
+celów 30.11 i 01.12. Test potwierdza te granice. Nie cofnięto czasu do
+publikacji ani wcześniejszej daty. Nie ma zachowanego PK5 29.11 sprzed
+własnego cutoff, więc load_history_day bez paczki PK5 jest odrzucany.
+Nie dopisano pary treningowej, sztucznej historii ani wyniku rankingu.
+
+Wcześniejsze kohorty, checkpointy i źródła pozostają niezmienione.
+Brak wydanej prognozy, zmian modeli, produkcji JWCD 90D, FROZEN,
+Railway, istniejących archiwów, PR #2 i harmonogramów. Ten krok
+nie zastępuje prognozy 09:50 ani raportu 18:00. Rzeczywiste okna
+30/60/90D i ranking nadal są niekompletne.
