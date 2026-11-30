@@ -7060,3 +7060,40 @@ oryginalnego JSON jako cech modeli. Wcześniejsze kohorty i checkpointy
 pozostają niezmienione. Brak wydanej prognozy i zmian modeli,
 produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2
 lub harmonogramów. Okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — URL TGE bez cichej normalizacji znaków
+
+Zweryfikowano head 1adcc47 i CI 46339956317: 764 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Odtworzono błąd validate_source_url: URL zawierający newline wewnątrz
+hosta tge.pl był akceptowany, ponieważ urlsplit usuwa CR/LF/TAB oraz
+początkowe znaki C0/spacje. Nowy test przed poprawką nie przeszedł.
+
+W shadow_archive_batch.validate_source_url dodano kontrolę oryginalnego
+tekstu przed urlsplit: wymagany string bez C0/DEL i bez skrajnych białych
+znaków. Nie przycina się ani nie przepisuje URL. Błędy parsowania URL
+mają kontrolowany ValueError('Unexpected source URL'). Dotychczasowa
+kontrola HTTPS, hosta TGE, endpointu i sesji dla daty dostawy pozostaje.
+To kontrola deklarowanego źródła, nie uwierzytelnienie historycznego HTTP.
+
+Dodano tests/test_tge_source_url_controls.py, na rzeczywistym zachowanym
+Fix1 28.11. Lokalnie 3/3 testy OK po poprawce:
+- 49 adresów z prefiksem C0/spacja, końcowymi białymi/sterującymi znakami
+  oraz CR/LF/TAB wewnątrz hosta, ścieżki i query jest odrzucanych.
+  Loader odrzuca przed _inside; prepare_batch i revalidate_batch przed
+  parserem HTML. Manifesty testowe pozostają niezmienne.
+- Poprawny URL i równoważne kodowanie %64ateShow zachowują oryginalny
+  tekst source_url, wszystkie ceny, raw, hashe i identity paczki.
+  Niepoprawne typy wejścia i wadliwy adres IPv6 dają kontrolowany błąd;
+  dotychczasowy endpoint bieżący nadal jest dozwolony w API paczki.
+- CLI shadow_source_collection z newline w hoście odrzuca manifest
+  przed brakującymi plikami HTML/PK5, kod 2, bez stdout i tracebacku.
+  Nie zmieniono obsługi błędów innych CLI.
+
+Trzy oryginalne pliki Fix1 pozostają niezmienione. Pełny zestaw testów
+sprawdza istniejący workflow izolowanego PostgreSQL. Brak nowych pobrań,
+zmian kohort, prognoz, modeli, produkcji JWCD 90D, FROZEN, Railway,
+istniejących archiwów, PR #2 i harmonogramów. Nie zmieniono czasu
+dostępności danych; okna 30/60/90D i ranking nadal są niekompletne.

@@ -71,7 +71,15 @@ def read_reference_csv(reference, day, *, require_utc=False):
 
 def validate_source_url(source_url: str, day: str):
     """Check the official RDN endpoint and any declared historical session."""
-    url = urlsplit(source_url)
+    # urlsplit strips leading C0/space and embedded CR/LF/TAB. Reject the
+    # original text first rather than silently rewriting retained provenance.
+    if (not isinstance(source_url, str) or source_url != source_url.strip()
+            or any(ord(char) < 0x20 or ord(char) == 0x7f for char in source_url)):
+        raise ValueError('Unexpected source URL')
+    try:
+        url = urlsplit(source_url)
+    except ValueError as exc:
+        raise ValueError('Unexpected source URL') from exc
     if (url.scheme != 'https' or url.netloc != 'tge.pl' or
             url.path != '/energia-elektryczna-rdn' or url.fragment):
         raise ValueError('Unexpected source URL')
