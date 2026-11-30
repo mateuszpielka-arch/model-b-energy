@@ -7191,3 +7191,44 @@ stanu bazy. Dalsze przypadki newline w hoście, TAB w ścieżce oraz końcowa
 NBSP, które dają się przechować w PostgreSQL, sprawdzają blokadę scoringu
 i trwałą kwarantannę. Wszystkie cztery warianty nadal obejmuje odrzucenie
 wejściowej paczki. Ponowne pełne CI musi potwierdzić wynik tej korekty.
+
+
+## Checkpoint 2026-11-30 — piąty rzeczywisty PK5 dla dostawy 01.12
+
+Zweryfikowano head 585ce1d i CI 46358869242: 771 testów OK, w tym
+wszystkie trzy integracje URL TGE po korekcie testu NUL.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/pse_pk5_delivery_2026-12-01_fifth: oryginalny
+JSON gzip mtime=0 i capture.json, HTTP 200, zgodny URL odpowiedzi,
+24 okresy, 18666 bajtów JSON. Faktyczne pobranie:
+30.11 07:16:12.311905–07:16:22.142616 Europe/Warsaw
+(06:16:12.311905–06:16:22.142616 UTC).
+Publikacja wszystkich okresów: 30.11 07:14:17.511 Europe/Warsaw
+(06:14:17.511 UTC). Publication_ts każdego okresu i oba czasy pobrania
+są przed własnym cutoff: 30.11 09:50 Europe/Warsaw (08:50 UTC).
+
+SHA-256 oryginału:
+5cae92fbe14c0d08a4afa337e3a19cc9e9253f572116c917ab064b02af5708b5.
+Snapshot:
+pk5-capture-sha256:6ea36e9ed79dda75d144d6c8c5fa3b6626112027bfc7450ab37cfc42d1081bcb.
+JWCD H01=12158.00000 MW, H24=12708.00000 MW.
+Wobec każdej z czterech starszych obserwacji zmieniły się wszystkie
+24 wartości; każda publikacja jest nowsza.
+
+Dodano tests/test_pk5_december1_fifth.py: nowy test lokalnie OK;
+razem z regresją czwartej paczki 2/2 testy OK. Niezależne mapy pięciu
+oryginalnych JSON potwierdzają JWCD i publication_ts każdego okresu,
+hashe, rozmiary, daty dostawy, klucze UTC i własny cutoff.
+Sprawdzono dokładne cztery listy po 24 zmiany oraz wybór całego piątego
+profilu na każdej z pięciu pozycji przy obu kierunkach starszych danych
+(dziesięć uporządkowań). Starsze mają SUPERSEDED_JWCD_PUBLICATIONS.
+CLI --require-selection w obu kierunkach daje identyczny pełny JSON,
+kod 0 i pusty stderr. Dziesięć plików źródłowych pozostaje niezmiennych.
+Pełny zestaw sprawdza istniejący workflow izolowanego PostgreSQL.
+
+Brak Fix1 01.12 i nowej pary treningowej. Nie użyto pozostałych zmiennych
+oryginalnego JSON jako cech modeli. Wcześniejsze kohorty, checkpointy,
+modele i prognozy pozostają bez zmian. Nie zmieniono produkcji JWCD 90D,
+FROZEN, Railway, istniejących archiwów, PR #2 ani harmonogramów.
+Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
