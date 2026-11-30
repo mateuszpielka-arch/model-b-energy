@@ -7398,3 +7398,42 @@ sprawdza istniejący workflow izolowanego PostgreSQL.
 Brak zmian produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
 PR #2 i harmonogramów. Ten krok nie zastępuje prognozy 09:50 ani raportu
 18:00. Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — scoring i kwarantanna na źródłach 01.12
+
+Zweryfikowano head 3fab207 i CI 46398163162: 779 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Dodano tests/test_tge_december1_scores.py na zachowanym rzeczywistym
+Fix1 01.12 i siódmym PK5 sprzed własnego D-1 09:50.
+JWCD/20 jest WYŁĄCZNIE syntetyczną kontrolą scoringu, nie wytrenowanym
+modelem, wydaną prognozą ani oceną jej trafności. Nie użyto innych cech.
+Niezależna wyrocznia Fraction łączy etykiety źródłowego JSON PSE i CSV
+Fix1, bez zależności od implementacji metryk. Potwierdza 24 okresy,
+24 niezerowe actual i po zaokrągleniu do 12 miejsc:
+MAE=392.637916666667 PLN/MWh, bias=-392.637916666667 PLN/MWh,
+MAPE=34.104197032920%, WAPE=35.485395470461%.
+Test sprawdza wszystkie cztery metryki i niezmienność pięciu źródeł.
+
+Dwie integracje na istniejącym izolowanym PostgreSQL w CI sprawdzają:
+- INSERT i dwa REPLAY archiwum bez nadpisania danych. Scoring 1 us przed
+  faktyczną dostępnością Fix1 (30.11 11:13:13.695121 Europe/Warsaw)
+  jest blokowany, a dokładnie w tej chwili zapisuje jeden wynik.
+  REPLAY z referencją i bez niej nie dodaje wyników i nie omija
+  wcześniejszego evaluated_at, nawet po zapisaniu wyniku.
+- Syntetyczny konflikt H01 853.80→854.80 z odpowiednimi hashami trafia
+  do kwarantanny bez zmiany cen i scoringu. Powtórny konflikt i powrót
+  oryginału pozostają w kwarantannie. Stary i nowy forecast_id
+  z referencją oraz bez niej są blokowane. Nie jest to obserwacja TGE.
+
+Lokalnie: test metryk OK, dwie integracje pominięte bez testowego DSN.
+Oddzielna lokalna kontrola parsera potwierdziła zmianę wyłącznie H01
+w testowym HTML (853,80→854,80). Nie przedstawiono pominiętych integracji
+jako wykonanych; pełne wykonanie potwierdza istniejące CI fix1_shadow_test.
+Nie użyto sekretów produkcji ani bazy produkcyjnej.
+
+Brak nowych pobrań, zmian wcześniejszych kohort, źródeł i checkpointów,
+modeli, prognoz, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
+PR #2 i harmonogramów. Nie cofnięto czasu dostępności danych.
+Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
