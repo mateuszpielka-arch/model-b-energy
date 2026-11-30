@@ -7138,3 +7138,40 @@ oryginalnego JSON jako cech modeli. Nie zmieniono wcześniejszych kohort,
 checkpointów, modeli, prognoz, produkcji JWCD 90D, FROZEN, Railway,
 istniejących archiwów, PR #2 ani harmonogramów. Okna 30/60/90D oraz
 ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — granica PostgreSQL dla źródłowego URL TGE
+
+Zweryfikowano head eee6f01 i CI 46352021356: 768 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Dodano tests/test_tge_url_postgres_boundary.py: trzy integracje wyłącznie
+na istniejącym izolowanym PostgreSQL fix1_shadow_test w CI.
+Wykorzystują zachowany rzeczywisty Fix1 28.11 i istniejącą syntetyczną
+kontrolę JWCD/20 (nie model ani wydaną prognozę). Nie użyto sekretów
+produkcji ani DATABASE_URL. W tym kroku brak lokalnego wykonawcy;
+wyniku integracji nie założono przed odczytem końcowych logów CI.
+
+Zakres nowych testów:
+- Wejściowe paczki z prefiksem NUL, newline w hoście, TAB w ścieżce lub
+  końcową NBSP są odrzucane przez archive_batch. Pełne rekordy batches,
+  prices, quarantine i scores pozostają identyczne zarówno przy pustym
+  archiwum, jak i po poprawnym INSERT i scoringu. Poprawna paczka nadal
+  przechodzi INSERT/REPLAY.
+- Celowe uszkodzenie source_url wyłącznie w jednorazowej bazie testowej
+  blokuje scoring z CSV i bez CSV, dla istniejącego i nowego forecast_id.
+  Istniejący wynik nie omija kontroli źródła. Powrót poprawnej paczki
+  kieruje wadliwy zapis do kwarantanny z dokładną przyczyną
+  Existing price batch has invalid Fix1 source URL, bez naprawy lub
+  nadpisania cen, źródła i scoringu. Dalszy REPLAY pozostaje w kwarantannie;
+  oba warianty referencji i forecast_id są nadal blokowane.
+- Równoważne kodowanie %64ateShow w obu kolejnościach pierwszego importu
+  przechodzi REPLAY archiwum i scoringu. Zachowuje cały stan i tekst URL
+  pierwszego importu; nie przepisuje dowodów ani wyniku.
+
+Nie zmieniono implementacji modeli ani archiwów zewnętrznych. Celowy
+UPDATE należy wyłącznie do testu uszkodzenia izolowanej bazy; oryginalne
+pliki źródłowe i wcześniejsze checkpointy są tylko odczytywane.
+Brak nowych pobrań, prognoz, zmian produkcji JWCD 90D, FROZEN, Railway,
+PR #2 i harmonogramów. Dla 01.12 nadal brak zachowanego Fix1;
+rzeczywiste okna 30/60/90D oraz ranking pozostają niekompletne.
