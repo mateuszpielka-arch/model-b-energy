@@ -6979,3 +6979,43 @@ nie użyto pozostałych zmiennych jako cech modeli. Wcześniejsze kohorty,
 checkpointy i źródła pozostają niezmienione. Brak wydanej prognozy,
 zmian modeli, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
 PR #2 i harmonogramów. Okna 30/60/90D oraz ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — drugi rzeczywisty PK5 dla dostawy 01.12
+
+Zweryfikowano head 8a6aa4c i CI 46327520210: 762 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/pse_pk5_delivery_2026-12-01_second: oryginalny
+JSON gzip mtime=0 i capture.json, HTTP 200, zgodny URL odpowiedzi,
+24 okresy, 18670 bajtów JSON. Faktyczne pobranie:
+30.11 02:16:48.328745–02:16:55.648750 Europe/Warsaw
+(01:16:48.328745–01:16:55.648750 UTC).
+Publikacje: 30.11 02:04:16.186 Europe/Warsaw dla 10 okresów oraz
+02:13:27.279 dla 14 okresów. Zachowano publication_ts każdego okresu,
+nie zastąpiono ich zbiorczym maksimum. Obie publikacje i oba czasy
+pobrania są przed własnym cutoff: 30.11 09:50 Europe/Warsaw (08:50 UTC).
+
+SHA-256 oryginału:
+5abe677526d4441ed0be77c0468ea3e788d0d368cf9a4d561868c54b14f567ce.
+Snapshot:
+pk5-capture-sha256:fb9013c5c70cb3e3d4094402d5f5710be04ad895e59ba5364178278524ef54fe.
+JWCD H01=11837.00000 MW, H24=12448.00000 MW.
+Wszystkie 24 wartości zmieniły się względem pierwszej obserwacji;
+publication_ts każdego okresu jest nowszy.
+
+Dodano tests/test_pk5_december1_second.py: lokalnie 1/1 test OK.
+Niezależne mapy źródłowych JSON obu paczek potwierdzają JWCD,
+publication_ts, rozmiary, hashe, daty dostawy i 24 klucze UTC.
+Test sprawdza własny cutoff, publikacje przed pobraniem, dokładną listę
+24 zmian i wybór całego drugiego profilu w obu kolejnościach.
+Pierwszy profil pozostaje widoczny jako SUPERSEDED_JWCD_PUBLICATIONS.
+CLI --require-selection w obu kierunkach daje identyczny pełny JSON,
+kod 0 i pusty stderr; cztery pliki źródłowe pozostają niezmienne.
+Pełny zestaw sprawdza istniejące CI izolowanego PostgreSQL.
+
+Brak Fix1 01.12 i nowej pary treningowej. Pozostałych zmiennych
+oryginalnego JSON nie użyto jako cech modeli. Wcześniejsze kohorty,
+checkpointy, źródła, modele i prognozy pozostają bez zmian.
+Nie zmieniono produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
+PR #2 ani harmonogramów. Okna 30/60/90D i ranking są nadal niekompletne.
