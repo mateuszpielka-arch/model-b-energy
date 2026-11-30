@@ -7723,3 +7723,42 @@ wcześniejszej dostępności actual. Pełny zestaw sprawdza istniejące CI.
 Brak nowych pobrań, dopasowania modeli, wydanej prognozy, zmian produkcji
 JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2 lub harmonogramów.
 Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — piąty rzeczywisty PK5 dla dostawy 02.12
+
+Zweryfikowano head 07887ef i CI 46483208108: 792 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/pse_pk5_delivery_2026-12-02_fifth: oryginalny
+JSON gzip mtime=0 i capture.json, HTTP 200, zgodny URL odpowiedzi,
+24 okresy, 18689 bajtów JSON. Faktyczne pobranie:
+30.11 20:11:36.817525–20:11:44.891784 Europe/Warsaw
+(19:11:36.817525–19:11:44.891784 UTC).
+Publikacja wszystkich okresów: 30.11 20:04:31.679 Europe/Warsaw
+(19:04:31.679 UTC). Publication_ts każdego okresu i oba czasy pobrania
+są przed własnym cutoff: 01.12 09:50 Europe/Warsaw (08:50 UTC).
+
+SHA-256 oryginału:
+a6c6d8473340ad4948a73142aeb3dc38f89b178355ed849dd063004cc353e96a.
+Snapshot:
+pk5-capture-sha256:14542b8876946b9d203ac94e2a77cf93735c89970098db4557fd8cf8dbcfe18d.
+JWCD H01=11370.00000 MW, H24=11472.00000 MW.
+Wobec każdej z czterech starszych obserwacji zmieniły się wszystkie
+24 wartości; publication_ts każdego okresu jest nowszy.
+
+Dodano tests/test_pk5_december2_fifth.py: lokalnie 1/1 test OK.
+Niezależne mapy pięciu źródłowych JSON potwierdzają JWCD i publikacje
+każdego okresu, hashe, rozmiary, daty dostawy, klucze UTC i własny cutoff.
+Sprawdzono dokładne cztery listy po 24 zmiany i wybór całego piątego
+profilu na pięciu pozycjach przy obu kierunkach starszych danych
+(dziesięć uporządkowań). Starsze mają SUPERSEDED_JWCD_PUBLICATIONS.
+CLI --require-selection w obu kierunkach daje identyczny pełny JSON,
+kod 0 i pusty stderr. Dziesięć plików źródłowych pozostaje niezmiennych.
+Pełny zestaw sprawdza istniejący workflow izolowanego PostgreSQL.
+
+Brak Fix1 02.12 i nowej pary treningowej. Inne zmienne JSON nie są cechami
+modeli. Nie zmieniono wcześniejszych audytów, kohort, checkpointów
+ani źródeł, modeli i prognoz. Brak zmian produkcji JWCD 90D, FROZEN,
+Railway, istniejących archiwów, PR #2 i harmonogramów.
+Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
