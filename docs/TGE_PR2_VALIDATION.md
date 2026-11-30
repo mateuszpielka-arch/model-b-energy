@@ -7681,3 +7681,45 @@ Wcześniejsze źródła, checkpointy, modele i prognozy pozostają niezmienione.
 Brak zmian produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
 PR #2 i harmonogramów. Ten krok nie zastępuje raportu 18:00 ani prognozy
 09:50. Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — pokrycie źródeł 20.11–02.12 bez pozornych par
+
+Zweryfikowano head 33fcb89 i CI 46470934600: 790 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano nowy docs/validation/source_coverage_2026-11-30.json.
+Raport jest read-only i oparty wyłącznie na jawnie wymienionych ścieżkach
+źródeł z 33fcb89: dziewięć grup wcześniejszego audytu par, dodatkowe
+Fix1 23/29/30.11 oraz cztery zachowane PK5 dla 02.12. Nie zakłada pełnego
+wykazu wszystkich obserwacji poza tą kohortą. Nie zmieniono starszych
+raportów, zwłaszcza zamkniętego audytu dziewięciu par.
+
+Zakres 20.11–02.12: 13 dni, 312 okresów po 24h.
+- Oba źródła: 20/21/22/24/25/26/27/28.11 i 01.12, 9 dni/216 okresów.
+- Sam Fix1: 23/29/30.11, 3 dni/72 okresy. Później pobrany HTML nie
+  uzupełnia dowodu PK5 sprzed własnego cutoff.
+- Sam PK5: 02.12, 1 dzień/24 okresy; brak zachowanego Fix1 tej dostawy.
+- Żaden z obu: zero dni w tej jawnej kohorcie; brak konfliktów cen Fix1.
+65 obserwacji PK5 dla 10 dostaw daje 10 całych wybranych profili/240
+okresów. Zachowano 12 manifestów Fix1 dla 12 dostaw bez konfliktów cen.
+166 oryginalnych plików źródłowych. Koszyki 23h/25h mają zero obserwacji
+w tym zakresie; nie jest to dowód kompletności ani mapowania DST.
+
+Dodano tests/test_source_coverage_november30.py: lokalnie 2/2 testy OK.
+Pełny raport jest reprodukowany w obu kierunkach grup, obserwacji PK5
+i manifestów Fix1. Test sprawdza publikacje i oba czasy pobrania każdego
+PK5 względem własnego D-1 09:50, kompletność i klasyfikację źródeł,
+read_only=true oraz model_readiness_assessed=false. Potwierdzono
+niezmienność 166 źródeł i obu checkpointów (168 plików).
+CLI z --require-selection --fail-on-conflict daje kod 0, pełny identyczny
+JSON i pusty stderr w obu kolejnościach. Dodanie --require-paired-coverage
+daje kod 3 po tym samym pełnym JSON, bo w czterech dniach brakuje jednego
+źródła. Nie emituje pozornego sukcesu kompletnych par ani nowych wierszy.
+
+To audyt obecności źródeł, nie dopuszczenie do treningu lub nowy ranking.
+Nie wnioskowano brakujących czasów publikacji/pobrania, nie zmieniono
+wcześniejszej dostępności actual. Pełny zestaw sprawdza istniejące CI.
+Brak nowych pobrań, dopasowania modeli, wydanej prognozy, zmian produkcji
+JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2 lub harmonogramów.
+Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
