@@ -7803,3 +7803,16 @@ modeli. Nie zmieniono wcześniejszych audytów, kohort, checkpointów
 ani źródeł, modeli i prognoz. Brak zmian produkcji JWCD 90D, FROZEN,
 Railway, istniejących archiwów, PR #2 i harmonogramów.
 Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+### 2026-11-30 — siódmy rzeczywisty odczyt PK5 dla dostawy 2026-12-02
+
+Zweryfikowano aktualny head fbdce9ec03d48f9d7293ce85e09019c79727af2f oraz CI 46504585016: 794 testy OK; PR #2 pozostaje otwarty na oddzielnej gałęzi. Bezpośrednio przed zapisem head nie zmienił się i nie było aktywnego CI.
+
+Dodano nową, niezmienną parę plików w tests/fixtures/pse_pk5_delivery_2026-12-02_seventh: oryginalną odpowiedź PSE w gzip (mtime=0) i capture.json. HTTP 200, dokładny URL filtra business_date=2026-12-02, 24 wiersze, 18689 bajtów po rozpakowaniu. Rzeczywisty początek pobrania 2026-11-30T21:14:44.258667+00:00, zakończenie 21:14:52.054499+00:00 (22:14 Europe/Warsaw). SHA-256 surowych danych bffaa9750b8f8c9815c3baeab56c4c9db03c2fcbb41a94ff3a9690998e5108ca; identyfikator pk5-capture-sha256:2a102bf7a7d3e5924cc7b75f4c14667e746c1657b864a84f342ffc571acae147.
+
+Każdy z 24 wierszy ma publication_ts_utc=2026-11-30T21:04:47.438000+00:00. Indywidualne publikacje, początek i zakończenie pobrania spełniają cutoff D-1 2026-12-01 09:50 Europe/Warsaw (08:50 UTC). Kanoniczne początki okresów: 2026-12-01 23:00 UTC–2026-12-02 22:00 UTC; H01=11448.00000 MW, H24=11550.00000 MW. Względem pierwszego–szóstego odczytu zmieniły się odpowiednio 24/24/24/24/23/8 wartości JWCD, przy nowszej publikacji we wszystkich 24 okresach.
+
+Nowy test tests/test_pk5_december2_seventh.py niezależnie od adaptera odtwarza mapowanie oryginalnych etykiet końca okresu PSE na początki UTC, wartości Decimal i indywidualne publikacje. Sprawdza metadane, hash i rozmiar, pełne listy zmienionych okresów, wybór całego siódmego profilu we wszystkich siedmiu pozycjach przy dwóch kolejnościach wcześniejszych odczytów (14 przypadków), identyczny JSON CLI w obu kierunkach (exit 0, pusty stderr) oraz niezmienność wszystkich 14 plików źródłowych. Lokalnie: 1 test OK (0.264 s). Pełny CI po publikacji: oczekuje; wynik zostanie zachowany w GitHub Actions.
+
+Brak nowego Fix1 dla 2 grudnia, nowego sparowanego dnia treningowego i kompletnego rzeczywistego okna 30/60/90D; ranking nadal nie został wyliczony na niekompletnych danych. Oryginalna odpowiedź PSE pozostaje pełna, natomiast walidacja korzysta wyłącznie z JWCD. Nie zmieniano wcześniejszych fixture ani raportów, produkcji JWCD 90D/FROZEN, konfiguracji, wdrożeń, PR #2 ani automatyzacji.
