@@ -6941,3 +6941,41 @@ Brak nowych pobrań, dopasowania modeli, wydanej prognozy, zmian
 produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2
 lub harmonogramów. Rzeczywiste okna 30/60/90D oraz rzeczywiste pary
 23/25h pozostają niekompletne.
+
+
+## Checkpoint 2026-11-30 — pierwszy rzeczywisty PK5 dla dostawy 01.12
+
+Zweryfikowano head 8366305 i CI 46323022373: 761 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/pse_pk5_delivery_2026-12-01: oryginalny JSON
+w gzip mtime=0 i capture.json, HTTP 200, zgodny URL odpowiedzi,
+24 okresy, 18672 bajty JSON. Faktyczne pobranie:
+30.11 01:11:01.801710–01:11:10.718527 Europe/Warsaw
+(00:11:01.801710–00:11:10.718527 UTC).
+Publikacja wszystkich 24 okresów: 30.11 01:03:57.129 Europe/Warsaw
+(00:03:57.129 UTC). Publication_ts każdego okresu i oba czasy pobrania
+są przed własnym cutoff dostawy: 30.11 09:50 Europe/Warsaw (08:50 UTC).
+
+Oficjalny URL:
+https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27
+SHA-256 oryginału:
+6caafa72a41ec34737a2a76b7ad1c6ef1701a432b0648dad556ace113c15e247.
+Snapshot:
+pk5-capture-sha256:27ec2e9a2be61f194a18620ccd7fb3b65e906dbf295cc2a550b400cfa97cee41.
+JWCD H01=11877.00000 MW, H24=12435.00000 MW.
+
+Dodano tests/test_pk5_december1_sources.py: lokalnie 1/1 test OK.
+Niezależna mapa źródłowego JSON porównuje JWCD i publication_ts każdego
+okresu z loaderem oraz audytem. Test sprawdza hash, rozmiar, dokładne
+czasy pobrania, metadane HTTP/URL, datę dostawy, 24 unikalne klucze UTC
+od 30.11 23:00 do 01.12 22:00, własny cutoff i publikacje przed pobraniem.
+CLI --require-selection zwraca identyczny pełny JSON, kod 0 i pusty stderr.
+Oba pliki źródłowe pozostają niezmienne. Pełny zestaw uruchamia istniejące CI.
+
+Nie dodano Fix1 01.12 ani nowej pary treningowej. Oryginalny JSON zachowano
+w całości, ale do audytu użyto wyłącznie JWCD, okresów i czasów publikacji;
+nie użyto pozostałych zmiennych jako cech modeli. Wcześniejsze kohorty,
+checkpointy i źródła pozostają niezmienione. Brak wydanej prognozy,
+zmian modeli, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
+PR #2 i harmonogramów. Okna 30/60/90D oraz ranking nadal są niekompletne.
