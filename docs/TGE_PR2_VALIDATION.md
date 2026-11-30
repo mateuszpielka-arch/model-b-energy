@@ -7175,3 +7175,19 @@ pliki źródłowe i wcześniejsze checkpointy są tylko odczytywane.
 Brak nowych pobrań, prognoz, zmian produkcji JWCD 90D, FROZEN, Railway,
 PR #2 i harmonogramów. Dla 01.12 nadal brak zachowanego Fix1;
 rzeczywiste okna 30/60/90D oraz ranking pozostają niekompletne.
+
+
+### Korekta testu NUL po pierwszym wykonaniu CI
+
+CI 46358294860 na 5b9265e wykonało 771 testów: jeden błąd nowego testu,
+pozostałe bez błędów. Dwa nowe testy granicy wejściowej i równoważnego URL
+przeszły. Trzeci zatrzymał się przy celowym UPDATE z NUL:
+psycopg.DataError: PostgreSQL text fields cannot contain NUL (0x00) bytes.
+To błędne założenie testu o możliwości zapisania NUL, nie błąd walidacji
+archiwum. Nie przedstawiono tego przebiegu jako sukcesu.
+
+Test skorygowano: dla NUL osobno oczekuje DataError i zachowania pełnego
+stanu bazy. Dalsze przypadki newline w hoście, TAB w ścieżce oraz końcowa
+NBSP, które dają się przechować w PostgreSQL, sprawdzają blokadę scoringu
+i trwałą kwarantannę. Wszystkie cztery warianty nadal obejmuje odrzucenie
+wejściowej paczki. Ponowne pełne CI musi potwierdzić wynik tej korekty.

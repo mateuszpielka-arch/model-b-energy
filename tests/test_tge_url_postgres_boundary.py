@@ -60,12 +60,20 @@ class TGEURLPostgresBoundaryTests(unittest.TestCase):
                              'REPLAY' if accepted else 'INSERT')
 
     def test_stored_invalid_source_blocks_score_replay_and_enters_sticky_quarantine(self):
+        from psycopg import DataError
         for url in self.bad_urls():
             self.reset()
             self.assertEqual(archive_batch(self.conn, self.batch, self.raw), 'INSERT')
             self.assertEqual(self.score(self.reference)[0], 'INSERT')
             # Deliberate corruption only in the disposable, explicitly guarded test DB.
             # No retained fixture or external archive is modified.
+            if '\x00' in url:
+                # PostgreSQL cannot retain NUL in text; verify rejection, not impossible corruption.
+                before = state(self.conn)
+                with self.assertRaisesRegex(DataError, 'NUL'):
+                    self.conn.execute('UPDATE fix1_shadow_test.batches SET source_url = %s', (url,))
+                self.assertEqual(state(self.conn), before)
+                continue
             self.conn.execute('UPDATE fix1_shadow_test.batches SET source_url = %s', (url,))
             corrupted = state(self.conn)
             for reference in (self.reference, None):
