@@ -7097,3 +7097,44 @@ sprawdza istniejący workflow izolowanego PostgreSQL. Brak nowych pobrań,
 zmian kohort, prognoz, modeli, produkcji JWCD 90D, FROZEN, Railway,
 istniejących archiwów, PR #2 i harmonogramów. Nie zmieniono czasu
 dostępności danych; okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — czwarty rzeczywisty PK5 dla dostawy 01.12
+
+Zweryfikowano head ab221cc i CI 46346527298: 767 testów OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano tests/fixtures/pse_pk5_delivery_2026-12-01_fourth: oryginalny
+JSON gzip mtime=0 i capture.json, HTTP 200, zgodny URL odpowiedzi,
+24 okresy, 18669 bajtów JSON. Faktyczne pobranie:
+30.11 05:13:29.434672–05:13:37.157326 Europe/Warsaw
+(04:13:29.434672–04:13:37.157326 UTC).
+Publikacja wszystkich okresów: 30.11 05:05:21.428 Europe/Warsaw
+(04:05:21.428 UTC). Publication_ts każdego okresu i oba czasy pobrania
+są przed własnym cutoff: 30.11 09:50 Europe/Warsaw (08:50 UTC).
+
+SHA-256 oryginału:
+675511d7683647a0f3350f313d6c1c634ee76a4bcd6d9ac141527a2e3affebbc.
+Snapshot:
+pk5-capture-sha256:544224f89b250ef895deea3bb3d055896217cdcc554c0379c4a983cb1699c6db.
+JWCD H01=11839.00000 MW, H24=12444.00000 MW.
+Zmiany wobec pierwszej/drugiej/trzeciej obserwacji: 24/23/21.
+Każda publikacja jest nowsza, także trzech okresów bez zmiany JWCD
+względem trzeciej paczki.
+
+Dodano tests/test_pk5_december1_fourth.py: nowy test lokalnie OK;
+razem ze sprawdzeniem regresji trzeciej paczki 2/2 testy OK.
+Niezależne mapy czterech oryginalnych JSON potwierdzają JWCD i czasy
+publikacji każdego okresu, hashe, rozmiary, daty dostawy, klucze UTC
+i własny cutoff. Test sprawdza dokładne listy 24/23/21 zmian i wybór
+całego czwartego profilu na czterech pozycjach przy obu kierunkach
+starszych paczek (osiem uporządkowań). Starsze obserwacje mają
+SUPERSEDED_JWCD_PUBLICATIONS. CLI --require-selection w obu kierunkach
+daje identyczny pełny JSON, kod 0 i pusty stderr. Osiem plików źródłowych
+pozostaje niezmiennych. Pełny zestaw sprawdza istniejący workflow CI.
+
+Brak Fix1 01.12 i nowej pary treningowej. Nie użyto pozostałych zmiennych
+oryginalnego JSON jako cech modeli. Nie zmieniono wcześniejszych kohort,
+checkpointów, modeli, prognoz, produkcji JWCD 90D, FROZEN, Railway,
+istniejących archiwów, PR #2 ani harmonogramów. Okna 30/60/90D oraz
+ranking nadal są niekompletne.
