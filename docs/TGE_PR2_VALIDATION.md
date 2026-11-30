@@ -7437,3 +7437,45 @@ Brak nowych pobrań, zmian wcześniejszych kohort, źródeł i checkpointów,
 modeli, prognoz, produkcji JWCD 90D, FROZEN, Railway, istniejących archiwów,
 PR #2 i harmonogramów. Nie cofnięto czasu dostępności danych.
 Rzeczywiste okna 30/60/90D i ranking nadal są niekompletne.
+
+
+## Checkpoint 2026-11-30 — wspólny audyt dziewięciu zachowanych par
+
+Zweryfikowano head e1bc1b1 i CI 46407290306: 782 testy OK.
+PR #2 pozostaje otwarty z osobnej gałęzi shadow/tge-parser-validation-20261029.
+
+Zapisano nowy docs/validation/paired_source_audit_2026-12-01.json,
+wyłącznie z niezmiennych źródeł e1bc1b1. Poprzednie checkpointy pozostają
+niezmienione. Kohorta obejmuje dostawy 20/21/22/24/25/26/27/28.11 oraz
+01.12: 61 obserwacji PK5 (1/1/4/6/8/12/13/9/7), dziewięć Fix1,
+149 plików źródłowych, 216 okresów, najdłuższy ciąg pięciu dni.
+Ewaluacja ma rzeczywisty czas dostępności ostatniego Fix1:
+30.11 11:13:13.695121 Europe/Warsaw. Nie cofnięto pobrania.
+
+Jawna tabela actual_availability_by_target zachowuje późny Fix1 28.11:
+na cutoff celów 29 i 30.11 tylko siedem z ośmiu wcześniejszych actual
+jest dostępnych. Na cutoff celu 01.12 jest osiem wcześniejszych par,
+wszystkie actual dostępne; dla kalendarzowego cutoff celu 02.12 dziewięć.
+Ostatnie wyliczenie to kalendarzowa granica, nie prognoza ani obserwacja
+PK5 dla 02.12. Gotowość wierszy nie jest dowodem dostępności na każdym
+wcześniejszym cutoff.
+
+W zakresie celów 23.11–02.12 są cztery brakujące dni: 23,29,30.11 i 02.12;
+sześć dopuszczonych, lecz niescorowanych celów: 24–28.11 i 01.12.
+Zero wspólnych dni/okresów i pusty ranking. Dla celu 01.12 zachowano
+osiem dni wcześniejszej historii, brakuje odpowiednio 22/52/82 dni
+do pełnych okien kalendarzowych 30/60/90D. Nie dopisano sztucznych
+wierszy ani targetów. Sam zachowany Fix1 29.11 bez PK5 sprzed własnego
+cutoff nie jest dołączony do tej kohorty par.
+
+Dodano tests/test_nine_day_source_checkpoint.py: lokalnie 2/2 testy OK.
+Testy reprodukują pełny raport w 18 uporządkowaniach nowej pary,
+weryfikują własne cutoff publication_ts/retrieved_at/zakończenia pobrania,
+rzeczywistą dostępność actual, brak wspólnego rankingu i niezmienność
+149 źródeł oraz obu checkpointów (151 plików). CLI w obu kolejnościach
+daje identyczny pełny JSON, kod 0 diagnostycznie i kod 3 z
+--require-common-sample, pusty stderr. Pełny zestaw sprawdza istniejące CI.
+
+Brak nowych pobrań, dopasowania modeli, wydanej prognozy, zmian produkcji
+JWCD 90D, FROZEN, Railway, istniejących archiwów, PR #2 lub harmonogramów.
+Rzeczywiste okna 30/60/90D i pary 23/25h nadal są niekompletne.
