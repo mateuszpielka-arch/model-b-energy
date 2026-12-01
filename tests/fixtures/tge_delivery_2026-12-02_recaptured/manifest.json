@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "delivery_date": "2026-12-02",
+      "session_date": "2026-12-01",
+      "url": "https://tge.pl/energia-elektryczna-rdn?dateShow=01-12-2026",
+      "retrieval_started_at_utc": "2026-12-01T17:12:56.350531+00:00",
+      "retrieved_at_utc": "2026-12-01T17:13:05.861700+00:00",
+      "http_status": 200,
+      "raw_file": "tge_delivery_2026-12-02.html.gz",
+      "reference_file": "tge_delivery_2026-12-02.csv",
+      "raw_sha256": "4fb0d7de2e8c8dea49fea8a555b8017954217eef36f577829eefa21f9584aa8c",
+      "reference_sha256": "be8285a79f4e3ce68b2b665637835b6c87803520e45943a1aebf1d02ef54c2fa",
+      "reference_method": "independent lxml XPath extraction from SAME official HTML, not independent official export",
+      "hours": 24,
+      "bytes": 425576,
+      "period_basis": "EXPLICIT_UTC"
+    }
+  ],
+  "errors": [],
+  "note": "Historical captures obtained in one run; NOT seven days of operational SHADOW observation."
+}
