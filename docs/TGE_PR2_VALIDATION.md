@@ -7985,3 +7985,16 @@ Nowy tests/test_tge_december2_sources.py: 3 testy OK lokalnie (2.237 s). Parser 
 Wszystkie wiersze mają actual_available_at równe rzeczywistemu zakończeniu pobrania Fix1: 2026-12-01T10:15:07.885070+00:00. Nie przypisano cenom wcześniejszej dostępności przy ich własnym cutoffie. Test pojedynczej nowej pary przed i na granicy dostępności actuals potwierdza brak kompletnego treningu, zero wspólnych dni/okresów i pusty ranking. Dzień 02.12 jest nową parą źródłową, ale nie stanowi kompletnego rzeczywistego okna 30/60/90D. Wcześniejsze kohorty i raporty pozostają niezmienione; pełne przeliczenie kohorty nie było zakresem tego kroku.
 
 Pełny CI po publikacji oczekuje; wynik zostanie zachowany w GitHub Actions. Nie zmieniano produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów. Nie używano Ridge, PV, wiatru ani P1/P2.
+
+
+### 2026-12-01 — scoring i kwarantanna na rzeczywistej parze dla 2026-12-02
+
+Zweryfikowano head 8b47a204f03eafaa6362811d0144b854dad8c219, CI 46624933078 success (810 testów OK), otwarty PR #2 na oddzielnej gałęzi shadow/tge-parser-validation-20261029. Bezpośrednio przed zapisem head niezmieniony; brak aktywnego CI i równoległych modyfikacji w tym cyklu.
+
+Dodano tests/test_tge_december2_scores.py na zachowanych rzeczywistych Fix1 dla 02.12 i osiemnastym PK5 z 01.12 09:19 Europe/Warsaw. Kontrola forecast=JWCD/20 jest jawnie syntetyczna, nie jest prognozą wytrenowanego modelu ani oceną jego trafności. Niezależny oracle Fraction łączy oryginalne etykiety PSE z CSV Fix1; MAE=451.547083333333 PLN/MWh, bias=-448.264583333333 PLN/MWh, MAPE=35.477898120656%, WAPE=39.983803009172%. Wszystkie 24 actuals są niezerowe; wartości metryk porównano po zaokrągleniu do 12 miejsc. Pięć oryginalnych plików źródłowych pozostaje niezmienionych.
+
+Nowe testy PostgreSQL korzystają wyłącznie z jawnego FIX1_SHADOW_TEST_DSN i istniejącego workflow izolowanego PostgreSQL. Pierwszy test sprawdza INSERT i dwa REPLAY archiwum bez zmian cen/batchy/kwarantanny, brak score na mikrosekundę przed rzeczywistym actual_available_at=2026-12-01T10:15:07.885070+00:00 oraz INSERT dokładnie na tej granicy. Ponowienia z referencją CSV i bez niej zwracają ten sam pojedynczy wynik. Istniejący score nie omija granicy dostępności przy wcześniejszym evaluated_at.
+
+Drugi test wytwarza wyłącznie w pamięci celowy konflikt H01 Fix1 854.14→855.14 PLN/MWh ze zgodnym hashem i referencją; sprawdza atomową kwarantannę bez nadpisania zaakceptowanych cen i wyniku scoringu. Ponowienie konfliktu i poprawnego oryginału pozostaje w kwarantannie; scoring dla istniejącego i nowego forecast_id, z CSV i bez, pozostaje zablokowany bez dalszych zmian czterech tabel. Lokalnie zweryfikowano, że mutacja zmienia wyłącznie H01 i przechodzi przygotowanie batcha, bez modyfikacji źródeł.
+
+Lokalny unittest: 1 test metryk OK, 2 testy PostgreSQL pominięte z powodu braku jawnego testowego DSN; pełny CI po publikacji oczekuje. Nie używano sekretów produkcji. Nie zmieniano wcześniejszych źródeł/raportów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów. Rzeczywiste okna 30/60/90D i wspólny ranking nadal niekompletne; syntetyczne metryki nie uzupełniają tych braków.
