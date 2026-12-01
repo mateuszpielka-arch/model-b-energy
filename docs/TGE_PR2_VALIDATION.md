@@ -8013,3 +8013,16 @@ Dostępność wcześniejszych actuals przy cutoffie celu: 29/30 listopada 7 z 8 
 Zakres celów 23.11–03.12 obejmuje 11 dni: brak par 23.11, 29–30.11 i 03.12 (4 dni); 7 obecnych dni pozostaje bez scoringu na wspólnej próbce, zero wspólnych dni/okresów i pusty ranking. Dla celu 02.12 w CSV jest 9 wcześniejszych dni, a nadal brakuje 21/51/81 w oknach 30/60/90D; żaden z tych dziewięciu actuals nie jest późniejszy od cutoffu. Nie skrócono okien ani nie dopisano historii. CLI w obu kierunkach grup zwraca identyczny pełny JSON: diagnostycznie exit 0, z --require-common-sample exit 3 po tym samym raporcie, pusty stderr.
 
 Pełny CI po publikacji oczekuje; wynik zostanie zachowany w GitHub Actions. Nie zmieniano wcześniejszych źródeł/raportów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów. Nie używano Ridge, PV, wiatru ani P1/P2.
+
+
+### 2026-12-01 — drugi rzeczywisty PK5 dla dostawy 2026-12-03
+
+Zweryfikowano head c64533ea50ede04cb122a476eb9df27e741dd69b, pełny CI 46644838204 success (815 testów OK) i otwarty PR #2 na oddzielnej gałęzi shadow/tge-parser-validation-20261029. Bezpośrednio przed zapisem head niezmieniony; brak aktywnego CI i równoległych modyfikacji w tym cyklu.
+
+Dodano nową parę plików tests/fixtures/pse_pk5_delivery_2026-12-03_second: oryginalną odpowiedź PSE w gzip z mtime=0 oraz capture.json. HTTP 200, dokładny URL filtra business_date=2026-12-03, 24 wiersze, 18701 bajtów oryginalnego JSON. Rzeczywiste pobranie: 2026-12-01T13:15:13.015010+00:00–13:15:20.508015+00:00 (14:15 Europe/Warsaw). SHA-256 38a995a1b2d8cd5eac0ffc5aa3df8b2dd9cbcb6da44a4804f8cb4cf045c27336; snapshot_id pk5-capture-sha256:607e21df3ab9b3a51c09e1c23d186d952795075ae7be4bf1421261393b405010.
+
+Indywidualne publication_ts_utc: 2026-12-01T13:04:36.706000+00:00 dla 11 okresów oraz 13:14:07.604000+00:00 dla 13 okresów. Każda publikacja oraz początek i zakończenie pobrania poprzedzają własny cutoff D-1: 2026-12-02 09:50 Europe/Warsaw (08:50 UTC). Kanoniczne początki UTC obejmują 2026-12-02 23:00–2026-12-03 22:00. JWCD H01=11983.00000 MW, H24=13596.00000 MW. W porównaniu z pierwszym odczytem zmieniły się wszystkie 24 wartości i wszystkie indywidualne publikacje są nowsze. Nie odtworzono pozornych odczytów z pominiętych godzin.
+
+Nowy tests/test_pk5_december3_second.py niezależnie od adaptera odtwarza mapy obu oryginalnych JSON (koniec okresu PSE minus godzina, Decimal JWCD, indywidualne publikacje), sprawdza metadane HTTP/URL, hashe, rozmiary, daty i cutoff. Weryfikuje pełną listę 24 zmienionych okresów, wybór całego drugiego profilu w obu kolejnościach, odrzucenie pierwszego jako SUPERSEDED_JWCD_PUBLICATIONS, identyczny JSON CLI --require-selection w obu kierunkach (exit 0, pusty stderr) oraz niezmienność wszystkich czterech plików źródłowych. Lokalnie 1 test OK w 0.160 s; pełny CI po publikacji oczekuje, wynik zostanie zachowany w GitHub Actions.
+
+Brak nowego Fix1 dla 03.12 i nowej pary treningowej. Rzeczywiste okna 30/60/90D i wspólny ranking nadal niekompletne. Zachowano pełny oryginalny JSON, ale testy korzystają tylko z JWCD i dowodów czasowych. Nie zmieniano wcześniejszych źródeł i audytów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów.
