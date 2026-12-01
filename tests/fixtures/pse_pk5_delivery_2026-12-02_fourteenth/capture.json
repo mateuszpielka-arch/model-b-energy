@@ -1,0 +1,13 @@
+{
+  "url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+  "response_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+  "http_status": 200,
+  "delivery_date": "2026-12-02",
+  "retrieved_at_utc": "2026-12-01T04:17:11.379509+00:00",
+  "retrieval_completed_at_utc": "2026-12-01T04:17:17.812901+00:00",
+  "bytes": 18686,
+  "raw_sha256": "5094b09a9ef9714fd661a4e27579cbbcf665100b053d1ebb7d4443fd7c7505c3",
+  "raw_file": "pse_pk5_2026-12-02.json.gz",
+  "rows": 24,
+  "snapshot_id": "pk5-capture-sha256:c502c6cd925a5f44e7553982f981476f3e41d6481a19f9db73bad5ec9d75fdce"
+}
