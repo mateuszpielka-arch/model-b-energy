@@ -8104,3 +8104,16 @@ Każdy z 24 okresów ma publication_ts_utc=2026-12-01T19:06:29.108000+00:00. Ind
 Nowy tests/test_pk5_december3_seventh.py niezależnie od adaptera odtwarza mapy siedmiu oryginalnych JSON (koniec okresu PSE minus godzina, Decimal JWCD, indywidualne publikacje), sprawdza metadane HTTP/URL, hashe, rozmiary, daty i cutoff. Weryfikuje pełne listy zmienionych okresów, wybór całego siódmego profilu w każdej z siedmiu pozycji przy obu kierunkach wcześniejszych odczytów (14 uporządkowań), odrzucenie starszych jako SUPERSEDED_JWCD_PUBLICATIONS, identyczny JSON CLI --require-selection w obu kierunkach (exit 0, pusty stderr) oraz niezmienność wszystkich czternastu plików źródłowych. Lokalnie 1 test OK w 0.263 s; pełny CI po publikacji oczekuje, wynik zostanie zachowany w GitHub Actions.
 
 Brak nowego Fix1 dla 03.12 i nowej pary treningowej. Rzeczywiste okna 30/60/90D i wspólny ranking nadal niekompletne. Zachowano pełny oryginalny JSON, ale testy korzystają tylko z JWCD i dowodów czasowych. Nie zmieniano wcześniejszych źródeł i audytów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów.
+
+
+## 2026-12-01 — ósmy rzeczywisty zapis PK5 dla 2026-12-03
+
+Zweryfikowano head e24c53a428c7fa52b55d379195ec56c70cfef267, checkpoint, PR #2 (otwarty, osobny head) oraz zakończone CI 46724748897: 824 testy OK. Przed zapisem ponownie sprawdzono head i brak aktywnego CI; nie nadpisano cudzych commitów.
+
+Nowy capture: tests/fixtures/pse_pk5_delivery_2026-12-03_eighth/capture.json oraz oryginalny JSON.gz (mtime=0). HTTP 200, dokładny URL PSE z business_date 2026-12-03, 18704 bajty, 24 rekordy. Pobranie 2026-12-01T20:22:34.158877+00:00–20:22:44.794454+00:00 (21:22:34–21:22:44 Europe/Warsaw). SHA-256 surowego JSON: 9636dd02de18f32c59fb64f9a58c1dc1ddc2b5f124843954550ca8fbefe087af. Snapshot: pk5-capture-sha256:b4280877462556f3269272fb2abd99763c3d3d6cb6e06bba06f62ca81383dbdf.
+
+Indywidualne publication_ts_utc: 2026-12-01T20:05:02.236000+00:00 (11 rekordów) i 20:15:11.446000+00:00 (13). Publikacje, początek i koniec pobrania są przed właściwym cutoffem D-1: 2026-12-02 09:50 Europe/Warsaw = 08:50 UTC. H01/H24 JWCD: 11859.00000 / 14125.00000 MW. Wobec kolejnych siedmiu wcześniejszych profili zmieniło się 24/24/24/23/24/24/21 wartości; wszystkie publikacje są nowsze.
+
+Nowy test tests/test_pk5_december3_eighth.py porównuje niezależne mapowanie oryginalnego JSON (koniec okresu PSE minus godzina) z UTC start, Decimal, hash, metadanymi i audytem. Sprawdza wybór całego ósmego profilu we wszystkich 8 pozycjach przy obu kolejnościach wcześniejszych zapisów (16 wariantów), obie kolejności CLI z --require-selection, powody odrzucenia wcześniejszych publikacji i niezmienność 16 plików źródłowych. Lokalnie: 1 test, 0.318 s, OK. Pełne CI zostanie zweryfikowane po publikacji commita.
+
+Brak Fix1 dla 2026-12-03: ten zapis nie dodaje sparowanego dnia treningowego. Raport dziesięciu par i istniejące archiwa pozostają bez zmian; nadal brak pełnych rzeczywistych okien 30/60/90D i wspólnego rankingu. Bez zmian produkcji, JWCD 90D, FROZEN, konfiguracji, wdrożeń, PR #2 i automatyzacji. Nie dopisano fikcyjnych pobrań ani historycznych timestampów.
