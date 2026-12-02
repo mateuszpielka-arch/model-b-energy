@@ -8314,3 +8314,18 @@ Drugi test PostgreSQL tworzy lokalnie jawny konflikt tylko H01: 921.01 -> 922.01
 Lokalnie unittest: 3 testy w 0.026 s, 1 OK i 2 pominięte z powodu braku FIX1_SHADOW_TEST_DSN. Osobno potwierdzono poprawne prepare_batch syntetycznego konfliktu i zmianę dokładnie jednego okresu H01. Integracje PostgreSQL będą zweryfikowane przez istniejące CI z izolowanym PostgreSQL 16; pełne CI oczekuje po publikacji commita, wynik zostanie zachowany w GitHub Actions. Nie używano sekretów produkcyjnych.
 
 Nie zwiększono zbioru danych źródłowych ani liczby par w starym raporcie. Zbiorczy audyt nowej pary pozostaje kolejnym ograniczonym krokiem; nadal brak pełnych rzeczywistych okien 30/60/90D i wspólnego rankingu. Bez zmian wcześniejszych źródeł i audytów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 i harmonogramów.
+
+
+## 2026-12-02 — zbiorczy checkpoint jedenastu rzeczywistych par
+
+Zweryfikowano aktualny head c6a20adf8e558f0aaa122816a24494ed0fa79a4f, checkpoint, PR #2 (otwarty, osobny head) oraz zakończone CI 46869323361: 844 testy OK w 213.697 s, w tym trzy nowe kontrole scoringu/kwarantanny dla 03.12 na izolowanym PostgreSQL. Przed zapisem ponownie sprawdzono head i brak aktywnego CI; brak cudzych nowych commitów.
+
+Nowy, odrębny docs/validation/paired_source_audit_2026-12-03.json (154433 bajty) odtwarza źródła z tego headu. Obejmuje 11 par: 20/21/22/24/25/26/27/28 listopada oraz 1/2/3 grudnia, 99 obserwacji PK5 (1/1/4/6/8/12/13/9/7/18/20), 11 manifestów Fix1, 231 plików źródłowych i 264 unikalne okresy. Stary raport dziesięciu par i wszystkie wcześniejsze źródła pozostają niezmienione. evaluated_at = 2026-12-02T10:13:02.800727+00:00 odpowiada rzeczywistemu końcowi pobrania nowego Fix1.
+
+Audyt: 11 complete_pair_days, 11 model_ready_days, najdłuższy ciąg nadal 5 dni. To wyłącznie standardowe doby 24h; nie rozszerzono dowodów dla 23/25h. Dla każdego okresu PK5 potwierdzono indywidualne publication_ts, początek i koniec pobrania <= własny cutoff D-1 09:50 Europe/Warsaw. Gotowość wierszy nie oznacza dostępności cen przed wcześniejszymi cutoffami: dla celów 29/30.11 dostępnych jest 7 z 8 wcześniejszych dni (Fix1 28.11 pobrano za późno), dla 01.12 8/8, 02.12 9/9, 03.12 10/10, a dla 04.12 11/11. Ostatni zapis to obliczenie cutoffu dla przyszłego celu, nie wydana prognoza.
+
+Walk-forward dla zakresu celów 23.11–04.12: 12 dni kalendarzowych, brak par 23/29/30.11 i 04.12, 8 dopuszczonych lecz niescorowanych dni, zero wspólnych dni/okresów, ranking pusty. Dla celu 03.12 dostępne 10 poprzednich dni w CSV, brakuje 20/50/80 dni do okien 30/60/90D; żaden z tych dziesięciu nie ma Fix1 dostępnego dopiero po cutoffie celu. Nie uzupełniano luk, nie traktowano samodzielnego PK5 dla 04.12 jako pary z Fix1 i nie tworzono prognoz z niepełnych okien.
+
+Nowy tests/test_eleven_day_source_checkpoint.py zawiera dwa testy: odtworzenie raportu przy 11 pozycjach nowej grupy i obu kierunkach wcześniejszych grup (22 uporządkowania), sprawdzenie dostępności, 264 unikalnych okresów i przyczyn niepełnych okien, niezmienność SHA-256 233 plików (231 źródeł, nowy raport i wcześniejszy raport dziesięciu par). CLI w obu kierunkach daje ten sam pełny JSON: domyślnie exit 0, z --require-common-sample exit 3 i pusty stderr. Lokalnie 2 testy OK w 24.401 s; pełne CI oczekuje po publikacji commita, wynik zostanie zachowany w GitHub Actions.
+
+Bez zmian produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 i harmonogramów. Bez sekretów produkcyjnych, Ridge, PV, wiatru i P1/P2.
