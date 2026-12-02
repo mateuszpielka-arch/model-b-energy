@@ -8329,3 +8329,16 @@ Walk-forward dla zakresu celów 23.11–04.12: 12 dni kalendarzowych, brak par 2
 Nowy tests/test_eleven_day_source_checkpoint.py zawiera dwa testy: odtworzenie raportu przy 11 pozycjach nowej grupy i obu kierunkach wcześniejszych grup (22 uporządkowania), sprawdzenie dostępności, 264 unikalnych okresów i przyczyn niepełnych okien, niezmienność SHA-256 233 plików (231 źródeł, nowy raport i wcześniejszy raport dziesięciu par). CLI w obu kierunkach daje ten sam pełny JSON: domyślnie exit 0, z --require-common-sample exit 3 i pusty stderr. Lokalnie 2 testy OK w 24.401 s; pełne CI oczekuje po publikacji commita, wynik zostanie zachowany w GitHub Actions.
 
 Bez zmian produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 i harmonogramów. Bez sekretów produkcyjnych, Ridge, PV, wiatru i P1/P2.
+
+
+## 2026-12-02 — drugi rzeczywisty zapis PK5 dla 2026-12-04
+
+Zweryfikowano aktualny head 92ac0a022bb521e6ac6270e0650d1d605b2ba804, checkpoint, PR #2 (otwarty, osobny head) oraz zakończone CI 46879259043: 846 testów OK w 247.007 s. Przed zapisem ponownie sprawdzono head i brak aktywnego CI; brak cudzych nowych commitów. Zakres: jedna nowa rzeczywista obserwacja i jeden test regresyjny.
+
+Nowe źródła: tests/fixtures/pse_pk5_delivery_2026-12-04_second/capture.json oraz oryginalny JSON.gz (mtime=0). HTTP 200, dokładny URL PSE dla business_date 2026-12-04, 18705 bajtów, 24 rekordy. Pobranie 2026-12-02T13:20:15.575022+00:00–13:20:26.072499+00:00, czyli 14:20:15–14:20:26 Europe/Warsaw. SHA-256 oryginalnego JSON: 7cf816ff20fadd8e335c39d973eb015fe9855a3b82fc3502ec2da70ca03f6911. Snapshot: pk5-capture-sha256:8564151a456a1314d745596de7242337750830d19c3927d8ed1e4b437ccd00ac.
+
+Indywidualne publikacje: 2026-12-02T13:07:52.209000+00:00 (11 rekordów) i 13:16:51.476000+00:00 (13 rekordów). Publication_ts oraz początek i koniec pobrania są przed WŁAŚCIWYM cutoffem D-1 dla dostawy 04.12: 2026-12-03 09:50 Europe/Warsaw = 08:50 UTC. Nie oznaczono ich jako dostępnych przed cutoffem dostawy 03.12. H01/H24 JWCD: 14582.00000 / 15090.00000 MW. Wobec pierwszego profilu zmieniły się wszystkie 24 wartości i wszystkie indywidualne publikacje są nowsze. Nie dopisano fikcyjnych pobrań z przerwy między zapisami.
+
+Nowy tests/test_pk5_december4_second.py niezależnie od adaptera odtwarza mapy obu oryginalnych JSON (koniec okresu PSE minus godzina, Decimal JWCD, publication_ts), sprawdza metadane HTTP/URL, hash, rozmiar, 24 UTC start, datę dostawy i cutoff. Weryfikuje pełną listę zmienionych okresów, wybór całego drugiego profilu w obu kolejnościach, odrzucenie pierwszego jako SUPERSEDED_JWCD_PUBLICATIONS, obie kolejności CLI --require-selection (exit 0, identyczny JSON, pusty stderr) oraz niezmienność wszystkich czterech plików źródłowych. Lokalnie 1 test OK w 0.174 s; pełne CI oczekuje po publikacji commita, wynik zostanie zachowany w GitHub Actions.
+
+Brak nowego Fix1 dla 04.12 i nowej pary treningowej. Zbiorczy raport jedenastu par pozostaje niezmieniony; rzeczywiste okna 30/60/90D i wspólny ranking nadal niekompletne. Zachowano oryginalny JSON, analizy używają tylko JWCD i dowodów czasowych. Nie zmieniano wcześniejszych źródeł i audytów, produkcyjnego JWCD 90D/FROZEN, istniejących archiwów, Railway, konfiguracji, wdrożeń, PR #2 ani harmonogramów. Bez dopisywania historycznych timestampów.
