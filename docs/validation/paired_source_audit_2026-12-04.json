@@ -1,0 +1,3773 @@
+{
+  "source_commit": "163569b5150a4bc7888f1a82c9518713d4e5b0f0",
+  "scope": "Twelve retained standard-day source pairs only. Missing source pairs and target days are not invented. Row readiness does not certify availability at earlier target cutoffs. Calendar cutoffs for future targets are calculations, not issued forecasts. Earlier checkpoints remain immutable.",
+  "evaluated_at_utc": "2026-12-03T10:12:12.894873+00:00",
+  "source_groups": [
+    [
+      "tests/fixtures/tge_delivery_2026-11-20/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-20_second/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-21/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-21_third/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-22/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-22/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-22_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-22_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-22_fourth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-24/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-24_sixth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-25/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-25_eighth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-26/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_ninth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_tenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_eleventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-26_twelfth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-27/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_ninth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_tenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_eleventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_twelfth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-27_thirteenth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-11-28/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-11-28_ninth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-12-01/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-01_seventh/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-12-02/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_ninth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_tenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_eleventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_twelfth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_thirteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_fourteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_fifteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_sixteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_seventeenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-02_eighteenth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-12-03/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_ninth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_tenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_eleventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_twelfth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_thirteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_fourteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_fifteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_sixteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_seventeenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_eighteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_nineteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-03_twentieth/capture.json"
+    ],
+    [
+      "tests/fixtures/tge_delivery_2026-12-04/manifest.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_second/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_third/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_fourth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_fifth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_sixth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_seventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_eighth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_ninth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_tenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_eleventh/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_twelfth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_thirteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_fourteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_fifteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_sixteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_seventeenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_eighteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_nineteenth/capture.json",
+      "tests/fixtures/pse_pk5_delivery_2026-12-04_twentieth/capture.json"
+    ]
+  ],
+  "report": {
+    "periods": 288,
+    "days": [
+      {
+        "delivery_date": "2026-11-20",
+        "periods": 24,
+        "cutoff_utc": "2026-11-19T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:c68cee796a16be93165c5c2f5961cca3184f2099e456c835676de6fe4aa5fe44",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:c68cee796a16be93165c5c2f5961cca3184f2099e456c835676de6fe4aa5fe44",
+            "raw_sha256": "dc2a104bc21897d58fff74b60cf7f5e59546b911ec3b75fbacc13762289aab3b",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-20%27",
+            "retrieved_at_utc": "2026-11-19T08:15:38.199847+00:00",
+            "retrieval_completed_at_utc": "2026-11-19T08:15:43.960574+00:00",
+            "latest_publication_ts_utc": "2026-11-19T08:12:42.315000+00:00",
+            "periods": 24,
+            "selected": true
+          }
+        ],
+        "rejected_captures": [],
+        "fix1_evidence": {
+          "raw_sha256": "6ab99a8520bc0414f84c6be6f3a6fc71536b28e4640d680a26ddc231b34f3b66",
+          "reference_sha256": "e336b1d4a87d6385d62e97c0e1478fb837a33efbe81e7128753a6008e00ad72e",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=19-11-2026",
+          "retrieved_at_utc": "2026-11-19T10:17:54.057511+00:00",
+          "actual_version": "2026-11-20:6ab99a8520bc0414f84c6be6f3a6fc71536b28e4640d680a26ddc231b34f3b66:e336b1d4a87d6385d62e97c0e1478fb837a33efbe81e7128753a6008e00ad72e:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-21",
+        "periods": 24,
+        "cutoff_utc": "2026-11-20T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:7cf8c8c1ef4c8ba36dd9c010e277a2059d6fff675b9d984f929a7021ae4d8969",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:7cf8c8c1ef4c8ba36dd9c010e277a2059d6fff675b9d984f929a7021ae4d8969",
+            "raw_sha256": "4f0202160c8035e2b7d43095cf807a20bfa357ae8ad4965a466eab607209cb5a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-21%27",
+            "retrieved_at_utc": "2026-11-20T08:13:37.534340+00:00",
+            "retrieval_completed_at_utc": "2026-11-20T08:13:47.559972+00:00",
+            "latest_publication_ts_utc": "2026-11-20T08:12:56.224000+00:00",
+            "periods": 24,
+            "selected": true
+          }
+        ],
+        "rejected_captures": [],
+        "fix1_evidence": {
+          "raw_sha256": "a2eb6068abbca961fcba56f17a9cca5f183b1d890fd0066aa7831e2109faa9e5",
+          "reference_sha256": "5c19435fcfe1e883b16b860bf2beec71a3a17f06e5cb9833595ade98097fb708",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=20-11-2026",
+          "retrieved_at_utc": "2026-11-20T10:14:16.158611+00:00",
+          "actual_version": "2026-11-21:a2eb6068abbca961fcba56f17a9cca5f183b1d890fd0066aa7831e2109faa9e5:5c19435fcfe1e883b16b860bf2beec71a3a17f06e5cb9833595ade98097fb708:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-22",
+        "periods": 24,
+        "cutoff_utc": "2026-11-21T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:87a12da1695f4575dc28a369da9283691a4673fab7a702ac681ac23bf958158d",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:54176dabc93d9cb165c8c31d2f767b27c2609faa7f475029e100104e9dac8dc8",
+            "raw_sha256": "a73dd820bfd6f81b077c9f344ba16c2a47a13bab66c0f8477131df3dae33898a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-22%27",
+            "retrieved_at_utc": "2026-11-21T01:14:07.280190+00:00",
+            "retrieval_completed_at_utc": "2026-11-21T01:14:14.746482+00:00",
+            "latest_publication_ts_utc": "2026-11-21T01:12:31.438000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:555145722b8862a1c42dcecf387a208c74d8b068950542d9c833a6789000e044",
+            "raw_sha256": "ab47fe9dd17f9f13df01963097c616227f305f3578de291f8793722633ac8892",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-22%27",
+            "retrieved_at_utc": "2026-11-20T20:20:32.063933+00:00",
+            "retrieval_completed_at_utc": "2026-11-20T20:20:40.007491+00:00",
+            "latest_publication_ts_utc": "2026-11-20T20:02:37.114000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:87a12da1695f4575dc28a369da9283691a4673fab7a702ac681ac23bf958158d",
+            "raw_sha256": "a34eb8ec73462006cc7c43e509de77c685605b3c4ea82307cb06df466ebe398f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-22%27",
+            "retrieved_at_utc": "2026-11-21T07:14:34.192048+00:00",
+            "retrieval_completed_at_utc": "2026-11-21T07:14:41.928655+00:00",
+            "latest_publication_ts_utc": "2026-11-21T07:02:42.387000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:d7294947e12dca830fee4386b9c22033b7f24365bfa60e5cc199c5efcd03c35e",
+            "raw_sha256": "368fbb5c84305d6b7e4da4739b2b65ee68496658ec84633779bc5a90b8c05bdc",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-22%27",
+            "retrieved_at_utc": "2026-11-21T05:18:25.318220+00:00",
+            "retrieval_completed_at_utc": "2026-11-21T05:18:32.987931+00:00",
+            "latest_publication_ts_utc": "2026-11-21T05:13:06.353000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:54176dabc93d9cb165c8c31d2f767b27c2609faa7f475029e100104e9dac8dc8",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:555145722b8862a1c42dcecf387a208c74d8b068950542d9c833a6789000e044",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:d7294947e12dca830fee4386b9c22033b7f24365bfa60e5cc199c5efcd03c35e",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "6435b1a6171a4c65bf04a3fa6aaf944e5c492651869d6146c645a2703a63291b",
+          "reference_sha256": "f8fa69544585150148c84cf9114afb16faf5246c6062ac424f91a5ee7c1b8847",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=21-11-2026",
+          "retrieved_at_utc": "2026-11-21T10:19:39.063666+00:00",
+          "actual_version": "2026-11-22:6435b1a6171a4c65bf04a3fa6aaf944e5c492651869d6146c645a2703a63291b:f8fa69544585150148c84cf9114afb16faf5246c6062ac424f91a5ee7c1b8847:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-24",
+        "periods": 24,
+        "cutoff_utc": "2026-11-23T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:c6fde113a3de2d6714c221404f38890e6ed1c5736cd50ae809a2d669cc5738b4",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:5e8bd37d651c7608c20935969b96a3ba5f115a81cecfe209c0536ab252eeb4b6",
+            "raw_sha256": "5bc11ccd1a56b700fbffafb9d208c0b2ca95dc0bc6d47dc880304aa09c1fdc77",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-23T07:18:12.912361+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T07:18:19.542186+00:00",
+            "latest_publication_ts_utc": "2026-11-23T07:13:42.104000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7b073cbe000adecf5232208a45d48bc1430e17ca11f7d038e501819967e19e10",
+            "raw_sha256": "f3a18364f4a41446dc67b163c3b258c5ce7665dd43ede9f0f705cc7ed88b55c5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-22T21:12:48.103863+00:00",
+            "retrieval_completed_at_utc": "2026-11-22T21:12:55.417751+00:00",
+            "latest_publication_ts_utc": "2026-11-22T21:05:07.376000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:82207eb47c997127091073af89607944eb67dfffd8e0f97c914c4d983530374a",
+            "raw_sha256": "8b585dc921d36ff5cf1acda0f3e0163d754161f8fba6248eae2657dbf6c37e7d",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-23T01:18:59.865233+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T01:19:09.192381+00:00",
+            "latest_publication_ts_utc": "2026-11-23T01:13:27.462000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:84fc58e86395342b9d10855b5a36f38616e3ddec5844907048887642056ab498",
+            "raw_sha256": "b52e3be34a8134c6d138e1678a9a1c8e06b3b1534894fc4b760f7249f93262a7",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-23T04:16:33.099925+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T04:16:40.125791+00:00",
+            "latest_publication_ts_utc": "2026-11-23T04:13:37.112000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c6fde113a3de2d6714c221404f38890e6ed1c5736cd50ae809a2d669cc5738b4",
+            "raw_sha256": "1bfff18989de46fe2fb00df77e8dd936551e47d3875db3f90ee996bb103c05c6",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-23T08:19:27.368850+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T08:19:34.382677+00:00",
+            "latest_publication_ts_utc": "2026-11-23T08:13:42.117000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f19185d51f1e25ddfbde34e69fd3edef88cbb1b3db277ddf6654ac41e3863ad1",
+            "raw_sha256": "ee1a8d8ff8066f343265285f2ba1fdc087a6d04369a020e0284e38dac1b98699",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-24%27",
+            "retrieved_at_utc": "2026-11-22T23:16:29.078131+00:00",
+            "retrieval_completed_at_utc": "2026-11-22T23:16:38.369227+00:00",
+            "latest_publication_ts_utc": "2026-11-22T23:14:20.888000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:5e8bd37d651c7608c20935969b96a3ba5f115a81cecfe209c0536ab252eeb4b6",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7b073cbe000adecf5232208a45d48bc1430e17ca11f7d038e501819967e19e10",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:82207eb47c997127091073af89607944eb67dfffd8e0f97c914c4d983530374a",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:84fc58e86395342b9d10855b5a36f38616e3ddec5844907048887642056ab498",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f19185d51f1e25ddfbde34e69fd3edef88cbb1b3db277ddf6654ac41e3863ad1",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "4c5dfb6aaea7e753dabe720595abd59962b5047334105d6dcb42b8a262ca3279",
+          "reference_sha256": "484d664e1f954e30545cb9c9842a41708cc8a9c723e4bc70ecb59b210c058488",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=23-11-2026",
+          "retrieved_at_utc": "2026-11-23T10:14:34.948376+00:00",
+          "actual_version": "2026-11-24:4c5dfb6aaea7e753dabe720595abd59962b5047334105d6dcb42b8a262ca3279:484d664e1f954e30545cb9c9842a41708cc8a9c723e4bc70ecb59b210c058488:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-25",
+        "periods": 24,
+        "cutoff_utc": "2026-11-24T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:5a6a8f9d84c3f487924a0a2061e7ab28f92f047e2cb23148e9675fa958591e38",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:0cbbb9cbc0710615ea462198bb1f834023c2b8a0548eec64707260133577ad13",
+            "raw_sha256": "d79a3599e74f5802fc5ab3bb1805afa509b01aa4550d11bf93f0bc00b43867f7",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-23T21:18:47.522200+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T21:18:55.444056+00:00",
+            "latest_publication_ts_utc": "2026-11-23T21:05:12.606000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:11ef8931e59888236d1b09c8c9d93ef019a66f03c74a5b0dec8ccc3f3e6b6925",
+            "raw_sha256": "f3a0c170dc8dbd7ac2a2d154097d32c14d77d0e92813a88635e9c8ee5d2226d5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-24T03:16:14.783582+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T03:16:20.337291+00:00",
+            "latest_publication_ts_utc": "2026-11-24T03:03:47.646000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:26a2426a2757adc18edbffdbd5fa07f44a576cf9c45a5de6716f1cc9b0dd726c",
+            "raw_sha256": "9b1347e9eecfcf6cb35d0af391e71771b5620b6741a016537950c049a5aecb82",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-24T01:16:30.285815+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T01:16:35.247501+00:00",
+            "latest_publication_ts_utc": "2026-11-24T01:12:57.179000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:319f72ac7c9d463b433577cd10982f146e72aef85b5896b2af569a0560bb3c4d",
+            "raw_sha256": "3b0386623f9984e6a5be31d538adbd27cf5521c360fd0a135435421cce7c78af",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-23T20:16:14.449130+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T20:16:22.749083+00:00",
+            "latest_publication_ts_utc": "2026-11-23T20:03:47.599000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:55689b2cccb61e5667821a7a8317aa4eadc5aff88cfa80905d541007b5380e6b",
+            "raw_sha256": "bf1d0ce19d44913440e949c374071ac5c5fc1d9fd32f6faf4e31c7cd146884e1",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-23T23:16:19.726697+00:00",
+            "retrieval_completed_at_utc": "2026-11-23T23:16:28.652854+00:00",
+            "latest_publication_ts_utc": "2026-11-23T23:14:26.244000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5a6a8f9d84c3f487924a0a2061e7ab28f92f047e2cb23148e9675fa958591e38",
+            "raw_sha256": "34c8dbfbc916541e42dddef6da7a73be445fcad76cd50c1a2f6d850c8071a2de",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-24T08:18:20.140222+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T08:18:28.158427+00:00",
+            "latest_publication_ts_utc": "2026-11-24T08:13:57.386000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:716b000b37b3fc3294182ceffb2d2300ac0eb7587128ad1c360c5793eb4eb2fb",
+            "raw_sha256": "f3ab78f8da2ab07349deacded0b0e3f8fb3f300f3e88c1ec928760ac84dec748",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-24T07:16:30.883246+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T07:16:39.727764+00:00",
+            "latest_publication_ts_utc": "2026-11-24T07:13:52.330000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:729a97def009adcb5d37fae268857cd97fa35df9b23ce100ba55b32d0066fd5a",
+            "raw_sha256": "95cd2852bd810ed723dcfca17bc57d5125c58a26aca2b90acbed1511ad4398e7",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-25%27",
+            "retrieved_at_utc": "2026-11-24T05:16:10.611465+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T05:16:17.793439+00:00",
+            "latest_publication_ts_utc": "2026-11-24T05:13:17.249000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:0cbbb9cbc0710615ea462198bb1f834023c2b8a0548eec64707260133577ad13",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:11ef8931e59888236d1b09c8c9d93ef019a66f03c74a5b0dec8ccc3f3e6b6925",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:26a2426a2757adc18edbffdbd5fa07f44a576cf9c45a5de6716f1cc9b0dd726c",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:319f72ac7c9d463b433577cd10982f146e72aef85b5896b2af569a0560bb3c4d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:55689b2cccb61e5667821a7a8317aa4eadc5aff88cfa80905d541007b5380e6b",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:716b000b37b3fc3294182ceffb2d2300ac0eb7587128ad1c360c5793eb4eb2fb",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:729a97def009adcb5d37fae268857cd97fa35df9b23ce100ba55b32d0066fd5a",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "54aa29b1c7fc331fa90fad975faacc4f9f08864705e621be61adcd821c527e11",
+          "reference_sha256": "c955d5c1e260fb7687b62a737d27d48c47ffe56d9736b464f315f14ab653c9ca",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=24-11-2026",
+          "retrieved_at_utc": "2026-11-24T10:15:51.127696+00:00",
+          "actual_version": "2026-11-25:54aa29b1c7fc331fa90fad975faacc4f9f08864705e621be61adcd821c527e11:c955d5c1e260fb7687b62a737d27d48c47ffe56d9736b464f315f14ab653c9ca:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-26",
+        "periods": 24,
+        "cutoff_utc": "2026-11-25T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:75a701bffe9f79b38839b75c6213c6ddba0783fd7331f253e046fb42627d5b0f",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:1b6bb2595a5afe24461195c9d4692527ddd16386f3d6c2af4a0b8bc5546fe6e8",
+            "raw_sha256": "90c5599c0737602a84407f836889b97b225bd9181381f265a28b1493e6d27c03",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T05:17:11.110248+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T05:17:18.085849+00:00",
+            "latest_publication_ts_utc": "2026-11-25T05:13:01.452000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:1e9e2024cf786c97227e9c4ae81cbb744f8d0c387ca00be30f618f45e24cc3ff",
+            "raw_sha256": "687565dbbd1838969e9a5a862cdf8e59c80166f90907bb0ca8cb86271bd7c138",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-24T20:15:51.986013+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T20:15:58.941358+00:00",
+            "latest_publication_ts_utc": "2026-11-24T20:03:37.156000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:37e87f0ee7dfa033979d980d110f47e9a1e3218d8f58dee24e5e90b26e00062d",
+            "raw_sha256": "2851732b4c7d568ba84832ef86c1d80c3d081d430013c3da4c4b5bbc11cc1ba0",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T02:15:57.706188+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T02:16:05.807576+00:00",
+            "latest_publication_ts_utc": "2026-11-25T02:13:17.023000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:39b7e03589491fecf75e1180679b43a602c83d643b8fa4c0a349d31ad41dd860",
+            "raw_sha256": "f412b5ea08cbca4076b0b2d8b3b3344152b727bc88da01d84f4482a3048ea43a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T06:15:10.795033+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T06:15:18.130773+00:00",
+            "latest_publication_ts_utc": "2026-11-25T06:12:31.241000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:448d67d63ad28d7bfd0618f7f50dd20b04ad59ab813696d0d5c017dfc1aceff8",
+            "raw_sha256": "1aceca37a8417226986eda0a64227ee74901e5c3cc366d287dede1c5ad376670",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-24T22:15:49.712318+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T22:15:56.748125+00:00",
+            "latest_publication_ts_utc": "2026-11-24T22:13:32.407000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5f4e085ac37c4852d6207a8f391bacb3037eb1382ee5cb4e4b46a7aac7dba873",
+            "raw_sha256": "e1478f352a662a5e7c79e54143a0c1b5cc688cbb3d547f900198923aab3b0c9a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-24T16:16:03.557295+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T16:16:10.615456+00:00",
+            "latest_publication_ts_utc": "2026-11-24T16:03:47.487000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:75a701bffe9f79b38839b75c6213c6ddba0783fd7331f253e046fb42627d5b0f",
+            "raw_sha256": "949fa732b8a9450058747d952578f89280f7c9f399da0f3975689e60811050b2",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T08:18:38.059345+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T08:18:45.960798+00:00",
+            "latest_publication_ts_utc": "2026-11-25T08:13:16.396000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8934706605a66edc27caf6bd4a9e57628433d21313cd106802c1865c2be778e8",
+            "raw_sha256": "2b2dd523d43a7b3f48e689c9b1f2bf714147397b1f387607d5b2b38ece83c8a3",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-24T17:15:53.543207+00:00",
+            "retrieval_completed_at_utc": "2026-11-24T17:16:01.875893+00:00",
+            "latest_publication_ts_utc": "2026-11-24T17:13:27.320000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8cf52b0377b429b43def553f884b517b631d89172b49b661d951a819a78f3a3d",
+            "raw_sha256": "1043f7c480486a51a770f152334f1125dd51e63f08992471ae9b903176c9019f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T03:15:56.052018+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T03:16:03.531061+00:00",
+            "latest_publication_ts_utc": "2026-11-25T03:04:23.552000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:965f23ed3a0a49b140b73852b24a13bf3eb18e6e0c481c567cec95cfe59534d1",
+            "raw_sha256": "e7de15e01060e6858078c9d17e8d7d76bb6635b0d730084cd234943edd7ae2ea",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T07:12:48.388265+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T07:12:55.917532+00:00",
+            "latest_publication_ts_utc": "2026-11-25T07:03:57.326000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9d545a7db8e423d95b189e644128224ecca9eabf60adf07d8104b1212426abe4",
+            "raw_sha256": "c0c6c87d0b4a0c0ae270177d68e6e5cdb61fdb1d05461b675e8a098cbc7a04e5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T00:15:54.642393+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T00:16:00.813056+00:00",
+            "latest_publication_ts_utc": "2026-11-25T00:13:07.508000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ff29c624959980cd1d866ed9b58c1fdfe0c2b0c4127a22e56eb9db5a98423825",
+            "raw_sha256": "8e28cc5c81133aa1117548fe5874aa6622d7a29d542f2218955b3afacaf27908",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-26%27",
+            "retrieved_at_utc": "2026-11-25T01:16:05.973684+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T01:16:13.065497+00:00",
+            "latest_publication_ts_utc": "2026-11-25T01:13:21.490000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:1b6bb2595a5afe24461195c9d4692527ddd16386f3d6c2af4a0b8bc5546fe6e8",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:1e9e2024cf786c97227e9c4ae81cbb744f8d0c387ca00be30f618f45e24cc3ff",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:37e87f0ee7dfa033979d980d110f47e9a1e3218d8f58dee24e5e90b26e00062d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:39b7e03589491fecf75e1180679b43a602c83d643b8fa4c0a349d31ad41dd860",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:448d67d63ad28d7bfd0618f7f50dd20b04ad59ab813696d0d5c017dfc1aceff8",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5f4e085ac37c4852d6207a8f391bacb3037eb1382ee5cb4e4b46a7aac7dba873",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8934706605a66edc27caf6bd4a9e57628433d21313cd106802c1865c2be778e8",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8cf52b0377b429b43def553f884b517b631d89172b49b661d951a819a78f3a3d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:965f23ed3a0a49b140b73852b24a13bf3eb18e6e0c481c567cec95cfe59534d1",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9d545a7db8e423d95b189e644128224ecca9eabf60adf07d8104b1212426abe4",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ff29c624959980cd1d866ed9b58c1fdfe0c2b0c4127a22e56eb9db5a98423825",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "bcde630ab8ac4175e7cae26d44fee3eda443ef4dadaee6e2e8a08f278d78d9b9",
+          "reference_sha256": "b9cde57d7bc107edcfcd010e0f4aff06456001740f94b7a1139bf4e25ee373e0",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=25-11-2026",
+          "retrieved_at_utc": "2026-11-25T10:15:02.707749+00:00",
+          "actual_version": "2026-11-26:bcde630ab8ac4175e7cae26d44fee3eda443ef4dadaee6e2e8a08f278d78d9b9:b9cde57d7bc107edcfcd010e0f4aff06456001740f94b7a1139bf4e25ee373e0:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-27",
+        "periods": 24,
+        "cutoff_utc": "2026-11-26T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:d0fb094ed1fa1e5291259f8ae7161738d4078134be5cd6d9d4c013875cbedba9",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:22de18bb9b5158a9453f1e1989a39c1e61745de8630c38b4d22dbe76ffbed897",
+            "raw_sha256": "1d76724a0935ec669b5385b5b994bae3d3b03968527dca5cbee7d2f4fb43e518",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-25T20:13:02.336651+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T20:13:08.920533+00:00",
+            "latest_publication_ts_utc": "2026-11-25T20:03:27.278000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:24bb1e6aa155681afe91fd857528a8ab495412a022e11c440493844f3b162a90",
+            "raw_sha256": "4cfa9eff74e5ea333d280abab9adaeb64beabc67fa4819c5673105ab4bbd583a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T02:14:40.019804+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T02:14:47.606266+00:00",
+            "latest_publication_ts_utc": "2026-11-26T02:03:52.476000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:68d33e010d8307bab7a31d4ab22446288b998fee87830e7f6f6b9cdefc580e08",
+            "raw_sha256": "563c6f7e879b5ed0bc30124b8163fc781cc156cc1d2826420454573b763df79e",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-25T16:13:15.988805+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T16:13:23.223141+00:00",
+            "latest_publication_ts_utc": "2026-11-25T16:03:52.439000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:801cb6c8d2f66afacc59964d28d0c0c25fe9fce2f2a895b69899374a8d62744d",
+            "raw_sha256": "e29c8be31c7d449485239855d0d9901185c14ad3c853356fa46c258251c0258a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T06:16:22.366000+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T06:16:29.703066+00:00",
+            "latest_publication_ts_utc": "2026-11-26T06:13:11.465000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:93c655b4d6a0760309cd71695ba97fe93aec5d0269aaa78912f46313c783304b",
+            "raw_sha256": "3c4f81e6fbe54dfc0caa49a3ad7767f8b472a7a3e0e348b12f27fd1ecc665aa9",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-25T15:15:09.919466+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T15:15:18.185876+00:00",
+            "latest_publication_ts_utc": "2026-11-25T15:04:02.447000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9818157290c826f1e1735431722f13651f9e7f0cfe6d6169a900f79f8ae7dfbf",
+            "raw_sha256": "0832891b74bd81e5a1e9b29cbf11ba030a0afab80e2288c1ad206495883c945a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-25T22:14:15.115804+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T22:14:23.824098+00:00",
+            "latest_publication_ts_utc": "2026-11-25T22:13:27.097000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:98857900c7eb1f16add0f329ac4d8cbbde711e03bd226911ab268cb16c8d8102",
+            "raw_sha256": "48963f555cd5a90eab77747c078bc2482db75368ed5807776f3f69f18bbffd87",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-25T18:12:41.927081+00:00",
+            "retrieval_completed_at_utc": "2026-11-25T18:12:49.283269+00:00",
+            "latest_publication_ts_utc": "2026-11-25T18:03:57.513000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:bbb4fa8b4b7d220973cd20afc85c59406459eeb19544dad45f255bce71508db6",
+            "raw_sha256": "f1495a25b13b3974fedb2a265d872d2a71e692df158a35f7a48af0c7207b6896",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T05:12:37.973921+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T05:12:43.937133+00:00",
+            "latest_publication_ts_utc": "2026-11-26T05:03:52.085000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:d0fb094ed1fa1e5291259f8ae7161738d4078134be5cd6d9d4c013875cbedba9",
+            "raw_sha256": "428ae2db4f2146db18aee74e2e1f2d557a934e8ba25565b5962655c65b3ae177",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T08:21:04.543036+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T08:21:11.752957+00:00",
+            "latest_publication_ts_utc": "2026-11-26T08:03:36.323000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:dbb34e91037aa7bf8fe11705ef98e630d2123c19f390813d7a64740d654e924a",
+            "raw_sha256": "d4594cd64e6cff8aa0ac10188ef9ec9d60154574e527374c0a87fda7d08044f8",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T07:20:03.066619+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T07:20:10.646739+00:00",
+            "latest_publication_ts_utc": "2026-11-26T07:13:27.298000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e3a2a8b649f5940b94ef938f665e1f4df71f69fd0a2abc28d51ffb7b395f2a27",
+            "raw_sha256": "71f97e75831994dfb95bb82844f7eca27f86ae65662e3b87d3a267b2d1e6e07f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T00:16:33.517238+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T00:16:40.318288+00:00",
+            "latest_publication_ts_utc": "2026-11-26T00:13:12.610000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e53332308f0c6385233d25efae394fdbe187b34cb2e598863533075682a647e3",
+            "raw_sha256": "b9b58ea12fdc45096739ac548900e487584ec991986f21da59aefe41541cf021",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T01:15:26.345479+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T01:15:34.216920+00:00",
+            "latest_publication_ts_utc": "2026-11-26T01:12:47.190000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fc6de196ccc8e369867982ea448719323aa533b3055b9fcab2307ba3098be264",
+            "raw_sha256": "d21352a10ebe79b171f10d707a41f32ebe7576279c049ab6ab23ee9cce6ec3e2",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-27%27",
+            "retrieved_at_utc": "2026-11-26T04:22:49.559999+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T04:22:57.837823+00:00",
+            "latest_publication_ts_utc": "2026-11-26T04:13:37.512000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:22de18bb9b5158a9453f1e1989a39c1e61745de8630c38b4d22dbe76ffbed897",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:24bb1e6aa155681afe91fd857528a8ab495412a022e11c440493844f3b162a90",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:68d33e010d8307bab7a31d4ab22446288b998fee87830e7f6f6b9cdefc580e08",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:801cb6c8d2f66afacc59964d28d0c0c25fe9fce2f2a895b69899374a8d62744d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:93c655b4d6a0760309cd71695ba97fe93aec5d0269aaa78912f46313c783304b",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9818157290c826f1e1735431722f13651f9e7f0cfe6d6169a900f79f8ae7dfbf",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:98857900c7eb1f16add0f329ac4d8cbbde711e03bd226911ab268cb16c8d8102",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:bbb4fa8b4b7d220973cd20afc85c59406459eeb19544dad45f255bce71508db6",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:dbb34e91037aa7bf8fe11705ef98e630d2123c19f390813d7a64740d654e924a",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e3a2a8b649f5940b94ef938f665e1f4df71f69fd0a2abc28d51ffb7b395f2a27",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e53332308f0c6385233d25efae394fdbe187b34cb2e598863533075682a647e3",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fc6de196ccc8e369867982ea448719323aa533b3055b9fcab2307ba3098be264",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "3239ef47607f917b260c43d05bb76de50a6a8c74f5bf35ff1c33026130457a74",
+          "reference_sha256": "db24cca2ba520f406f6475208c31f05663fb6b17a678b639103a336b0d6808b8",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=26-11-2026",
+          "retrieved_at_utc": "2026-11-26T10:16:20.196066+00:00",
+          "actual_version": "2026-11-27:3239ef47607f917b260c43d05bb76de50a6a8c74f5bf35ff1c33026130457a74:db24cca2ba520f406f6475208c31f05663fb6b17a678b639103a336b0d6808b8:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-11-28",
+        "periods": 24,
+        "cutoff_utc": "2026-11-27T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:e03cda126c263661a8b614fd913a540d88bb3e3ce797ca1bb8e52bf82f9c7f0d",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:885fc0de1054500cf04c92bd0fd3a2a7b8e7d610681bd3b2dabfca97e963f633",
+            "raw_sha256": "f7df3decd73410291d39658ef952726b7193cef4b03acc08072262c9e3a7cdef",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T23:21:09.166891+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T23:21:16.645223+00:00",
+            "latest_publication_ts_utc": "2026-11-26T23:13:06.563000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8eef3a9295bae040687e264201c74738447e8eef7baf482d6cc62515c651b219",
+            "raw_sha256": "73055eddb91567307e392a6521b61537691a115d8fd2ddf2921a9a1aa4ec7823",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T17:20:54.927598+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T17:21:02.476620+00:00",
+            "latest_publication_ts_utc": "2026-11-26T17:13:26.292000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:97cbb4377dae19c6ce1c00ce3ec664229d6d57bb8a13133ad154d35581e2c686",
+            "raw_sha256": "0ef28a71def11e80963b6056441377a71b866883f0d8907eeabdee50925ba1fc",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T19:15:14.572086+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T19:15:22.486073+00:00",
+            "latest_publication_ts_utc": "2026-11-26T19:13:31.248000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:995b658b9f324f934accd7a5ed717f7ce8ed2ff1987d407cfc5765f0ed9fd346",
+            "raw_sha256": "a7a1c5c01b8a9633908ab01c1a98d32dd6806af121072d4a8a81888c063bcf05",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T20:18:05.077258+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T20:18:12.771230+00:00",
+            "latest_publication_ts_utc": "2026-11-26T20:13:22.513000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a6869557766dd472d15dd090a4fe954ec1f226f53828ddbb4a9009d4bd76cea8",
+            "raw_sha256": "88f465bd6b0c049b794d1700ff0f039a9bfdcdc5fd14c0fbf17c3c5c2e6d18f8",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T16:16:29.582342+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T16:16:36.383713+00:00",
+            "latest_publication_ts_utc": "2026-11-26T16:03:57.271000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ab3534aef4eda6df6d8f7d5dd2e3a5923b9ad8267e22c4367516762e43422335",
+            "raw_sha256": "ffcdf33e410e76c5b75cbffa96065981791a6af8edd5f1ffc2cf85e5355f48b7",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T21:15:15.187373+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T21:15:24.840037+00:00",
+            "latest_publication_ts_utc": "2026-11-26T21:04:47.799000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e03cda126c263661a8b614fd913a540d88bb3e3ce797ca1bb8e52bf82f9c7f0d",
+            "raw_sha256": "a16782bea200643a2cd8e687b061a9f600036007a26f29bd8652e613bf69acda",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-27T00:18:17.804593+00:00",
+            "retrieval_completed_at_utc": "2026-11-27T00:18:24.110361+00:00",
+            "latest_publication_ts_utc": "2026-11-27T00:13:46.403000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:eb9e2d653c08c041130f948d967b5f61a29955d6eb740bd9f40c1e0e93315e07",
+            "raw_sha256": "2954401339b2d8525b157c3f4d6fd72789b3a942bf56288aa4777a12ebe17f2a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T14:17:59.642095+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T14:18:08.037847+00:00",
+            "latest_publication_ts_utc": "2026-11-26T14:04:02.370000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f69c8bc735b063d6eb2c00580193b4445165c290f665c353a913af76bae1af95",
+            "raw_sha256": "03033987060f73b1b0ef8c07c7f24bf814ba0b41ed7f719ae450994593b1385f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-11-28%27",
+            "retrieved_at_utc": "2026-11-26T15:12:28.581813+00:00",
+            "retrieval_completed_at_utc": "2026-11-26T15:12:37.472420+00:00",
+            "latest_publication_ts_utc": "2026-11-26T15:04:02.295000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:885fc0de1054500cf04c92bd0fd3a2a7b8e7d610681bd3b2dabfca97e963f633",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8eef3a9295bae040687e264201c74738447e8eef7baf482d6cc62515c651b219",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:97cbb4377dae19c6ce1c00ce3ec664229d6d57bb8a13133ad154d35581e2c686",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:995b658b9f324f934accd7a5ed717f7ce8ed2ff1987d407cfc5765f0ed9fd346",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a6869557766dd472d15dd090a4fe954ec1f226f53828ddbb4a9009d4bd76cea8",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ab3534aef4eda6df6d8f7d5dd2e3a5923b9ad8267e22c4367516762e43422335",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:eb9e2d653c08c041130f948d967b5f61a29955d6eb740bd9f40c1e0e93315e07",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f69c8bc735b063d6eb2c00580193b4445165c290f665c353a913af76bae1af95",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "375cc1586a72dcead155b9acc2171247a41b0736a8218a90ab2a3f6f30b7291c",
+          "reference_sha256": "f6f5dae884eef9d5595ba217d8c3853cd9e2bc0aea10d970c5fdb1e2c4cc2e12",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=27-11-2026",
+          "retrieved_at_utc": "2026-11-29T21:15:07.301535+00:00",
+          "actual_version": "2026-11-28:375cc1586a72dcead155b9acc2171247a41b0736a8218a90ab2a3f6f30b7291c:f6f5dae884eef9d5595ba217d8c3853cd9e2bc0aea10d970c5fdb1e2c4cc2e12:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-12-01",
+        "periods": 24,
+        "cutoff_utc": "2026-11-30T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:4303e3ef556e0c31dafe13debe458ebc8de911f729f7649dffa87bdb144dcbdd",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:27ec2e9a2be61f194a18620ccd7fb3b65e906dbf295cc2a550b400cfa97cee41",
+            "raw_sha256": "6caafa72a41ec34737a2a76b7ad1c6ef1701a432b0648dad556ace113c15e247",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T00:11:01.801710+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T00:11:10.718527+00:00",
+            "latest_publication_ts_utc": "2026-11-30T00:03:57.129000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4303e3ef556e0c31dafe13debe458ebc8de911f729f7649dffa87bdb144dcbdd",
+            "raw_sha256": "2ecffb6c5ecec8157a68bd83e94256a955875f1355ac163f1a8d49a48bc7a6fc",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T08:15:57.363301+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T08:16:05.698257+00:00",
+            "latest_publication_ts_utc": "2026-11-30T08:14:01.383000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4d65ff6a3bb55817343e4726491dc379276affdb9eef1a27378e4635ed056fa2",
+            "raw_sha256": "dd3d9d21540578ab88f74a204f6ec3b7bd89d203791760b96d5e81eb1109630c",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T07:18:09.270552+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T07:18:17.117875+00:00",
+            "latest_publication_ts_utc": "2026-11-30T07:13:51.636000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:544224f89b250ef895deea3bb3d055896217cdcc554c0379c4a983cb1699c6db",
+            "raw_sha256": "675511d7683647a0f3350f313d6c1c634ee76a4bcd6d9ac141527a2e3affebbc",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T04:13:29.434672+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T04:13:37.157326+00:00",
+            "latest_publication_ts_utc": "2026-11-30T04:05:21.428000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:6ea36e9ed79dda75d144d6c8c5fa3b6626112027bfc7450ab37cfc42d1081bcb",
+            "raw_sha256": "5cae92fbe14c0d08a4afa337e3a19cc9e9253f572116c917ab064b02af5708b5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T06:16:12.311905+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T06:16:22.142616+00:00",
+            "latest_publication_ts_utc": "2026-11-30T06:14:17.511000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c4fd90d017270a04dddb9e89a29fba8313d564d97b9cc99975872f3760f46f91",
+            "raw_sha256": "721de6f0377ba5cf2340de1682fa8c259a9493f8e48759712618c2c487a7b170",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T02:15:47.666204+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T02:15:55.943612+00:00",
+            "latest_publication_ts_utc": "2026-11-30T02:13:47.186000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fb9013c5c70cb3e3d4094402d5f5710be04ad895e59ba5364178278524ef54fe",
+            "raw_sha256": "5abe677526d4441ed0be77c0468ea3e788d0d368cf9a4d561868c54b14f567ce",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-01%27",
+            "retrieved_at_utc": "2026-11-30T01:16:48.328745+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T01:16:55.648750+00:00",
+            "latest_publication_ts_utc": "2026-11-30T01:13:27.279000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:27ec2e9a2be61f194a18620ccd7fb3b65e906dbf295cc2a550b400cfa97cee41",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4d65ff6a3bb55817343e4726491dc379276affdb9eef1a27378e4635ed056fa2",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:544224f89b250ef895deea3bb3d055896217cdcc554c0379c4a983cb1699c6db",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:6ea36e9ed79dda75d144d6c8c5fa3b6626112027bfc7450ab37cfc42d1081bcb",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c4fd90d017270a04dddb9e89a29fba8313d564d97b9cc99975872f3760f46f91",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fb9013c5c70cb3e3d4094402d5f5710be04ad895e59ba5364178278524ef54fe",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "d17f59950c10025c3d0d5fac990ec975a193d6726d4fc81ffae91c95f61505af",
+          "reference_sha256": "2de41b94138c12450045caf3901847d19974c81428e85e7642fc2b0f50f82889",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=30-11-2026",
+          "retrieved_at_utc": "2026-11-30T10:13:13.695121+00:00",
+          "actual_version": "2026-12-01:d17f59950c10025c3d0d5fac990ec975a193d6726d4fc81ffae91c95f61505af:2de41b94138c12450045caf3901847d19974c81428e85e7642fc2b0f50f82889:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-12-02",
+        "periods": 24,
+        "cutoff_utc": "2026-12-01T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:e7c8d26bb6c986324a69fa82033d63641e472a8d7965cb9dff53eb3b19ce69ee",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:14542b8876946b9d203ac94e2a77cf93735c89970098db4557fd8cf8dbcfe18d",
+            "raw_sha256": "a6c6d8473340ad4948a73142aeb3dc38f89b178355ed849dd063004cc353e96a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T19:11:36.817525+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T19:11:44.891784+00:00",
+            "latest_publication_ts_utc": "2026-11-30T19:04:31.679000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:23a49cf94e4f34088b03c52708565d79387c1f1c072f84b997b684f05f340bf0",
+            "raw_sha256": "68bb74cafa9eee411aa186eef2a936d774cb5ff307ae687a62d8d4b91c722abf",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T16:18:38.731586+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T16:18:47.472836+00:00",
+            "latest_publication_ts_utc": "2026-11-30T16:04:32.632000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:2a102bf7a7d3e5924cc7b75f4c14667e746c1657b864a84f342ffc571acae147",
+            "raw_sha256": "bffaa9750b8f8c9815c3baeab56c4c9db03c2fcbb41a94ff3a9690998e5108ca",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T21:14:44.258667+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T21:14:52.054499+00:00",
+            "latest_publication_ts_utc": "2026-11-30T21:04:47.438000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:2eeabd28dbc14a257ee74435d22557b8b4e6458d8c351f8bcd8ebfc7b394c0b5",
+            "raw_sha256": "7909a62fc6856e9bd6132cd8bacda67c2e267a46b1b2b5d749e3a1080fe2fcd2",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T14:13:47.869621+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T14:13:56.732318+00:00",
+            "latest_publication_ts_utc": "2026-11-30T14:04:46.191000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4c8e9ff08cd8865583e0e1d75fba9fed3940606bfc3a4159da34a0e5e0bfa5fb",
+            "raw_sha256": "1efa9779f1c833c89f18641eacb3e7b03b69622596dbf28b0807b342ee66d600",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T00:16:35.821741+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T00:16:42.212771+00:00",
+            "latest_publication_ts_utc": "2026-12-01T00:14:42.194000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:53d4333502fcbf87eddc53b7e106362683fa5df718a912b342d4fc1352a8432c",
+            "raw_sha256": "d4b369dc25d113b3b702c28368b09c4679c9b1030da19a75dadcc3236092f2b4",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T15:16:48.417341+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T15:16:56.830114+00:00",
+            "latest_publication_ts_utc": "2026-11-30T15:13:51.746000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:75387d590929faee778e03727790565d6ea93cd48fbb51f2c44db1c66e7e5247",
+            "raw_sha256": "ce1ea56fd8d738e25dea775b64c52571254473b4f35ed0cea06e863b56d0260c",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T13:13:21.448038+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T13:13:32.848758+00:00",
+            "latest_publication_ts_utc": "2026-11-30T13:04:57.418000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7811d62f24afc96c30286e924dd4b6223ad3c8caf69d78a326fe182d0eace3c3",
+            "raw_sha256": "5208111992fdf13cd8e77b744d6fea438c6aae7d78dcea78af462f2155f93202",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T06:15:03.151006+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T06:15:11.835398+00:00",
+            "latest_publication_ts_utc": "2026-12-01T06:13:56.285000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9059e7a22a34cb95a0aa6996bd96e0791a2d9895cf6433dd1eaab0ef32e255b6",
+            "raw_sha256": "db64a4061a29901747b146150a1b3ddfcbcb45e2c63a1afdbeeb9dc84ef2a1e8",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T01:17:21.403070+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T01:17:28.213702+00:00",
+            "latest_publication_ts_utc": "2026-12-01T01:14:26.473000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:91d885151ab3ea60197e50bda26fadf00a8b23361290a0052e5eda78a4a6d4f6",
+            "raw_sha256": "b32ddfd8c78517bd125f380c1e1cec829e78d403db16a49d1f578d7ada3ed894",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T03:12:50.161860+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T03:12:56.957912+00:00",
+            "latest_publication_ts_utc": "2026-12-01T03:03:57.432000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9ea73292e2045251ec6ffeb10c4cbeeeb6f0b1123b79f93057e6faab5f3e3185",
+            "raw_sha256": "70927163da534465b908e96f45de3f60581fbbeb9dc12047ba82bbb22c7f5e50",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T23:17:58.322077+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T23:18:04.994724+00:00",
+            "latest_publication_ts_utc": "2026-11-30T23:14:32.298000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a95432f99cfccd3243dcfdea528cbe8f0cc1bd1286f73a294f5bc2fcfec5a140",
+            "raw_sha256": "63eaa9ccf9ee3e0699b7b39838ae1d11cdb479d50db7edb58b5b4f485b13b486",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T02:20:13.782064+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T02:20:20.628595+00:00",
+            "latest_publication_ts_utc": "2026-12-01T02:03:52.585000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c502c6cd925a5f44e7553982f981476f3e41d6481a19f9db73bad5ec9d75fdce",
+            "raw_sha256": "5094b09a9ef9714fd661a4e27579cbbcf665100b053d1ebb7d4443fd7c7505c3",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T04:17:11.379509+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T04:17:17.812901+00:00",
+            "latest_publication_ts_utc": "2026-12-01T04:14:42.146000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c53df257ae32e3cc92fec83bc7ff7c7ae39e14bd68c99d0423761ccb1eaa4d89",
+            "raw_sha256": "120c70eb2433578ba43ef492a23b381eaf22c854ded0cd3f6f47554059364ce1",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T22:15:37.416618+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T22:15:44.561168+00:00",
+            "latest_publication_ts_utc": "2026-11-30T22:13:52.546000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:d56ec281c27946c28643026fa62ccb01bf2d8bc898985a0bf8de7a872e9f0133",
+            "raw_sha256": "0c8c811bb0c270be020db713634808c67489088d03201ca05f97159d561a68d9",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-11-30T20:16:25.112750+00:00",
+            "retrieval_completed_at_utc": "2026-11-30T20:16:31.952605+00:00",
+            "latest_publication_ts_utc": "2026-11-30T20:14:37.515000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e77bc22c8ea00c342864d33472b6a21725ef960014c4858282bc0e94ab049d90",
+            "raw_sha256": "3266fc442c9bf17eca11807c55e9c1b76d36d9a3be3f5df5d22aa372c0aaa69a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T05:12:20.758446+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T05:12:29.911235+00:00",
+            "latest_publication_ts_utc": "2026-12-01T05:03:37.273000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e7c8d26bb6c986324a69fa82033d63641e472a8d7965cb9dff53eb3b19ce69ee",
+            "raw_sha256": "022221ef6680e9c10a071103a14df81d9a066c82cbebfe49fbdd07b06b1ac38f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T08:19:20.890883+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T08:19:29.913645+00:00",
+            "latest_publication_ts_utc": "2026-12-01T08:13:07.116000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ffac6099295efc568194923bd4f9a0087b7f4e3bc35b3bd156eb9553b54e87be",
+            "raw_sha256": "a68d7342bc969b0a51cb0d42a7a119e101f47ab61591d2b8e5796169c6b8ba3f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-02%27",
+            "retrieved_at_utc": "2026-12-01T07:20:24.938733+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T07:20:31.392968+00:00",
+            "latest_publication_ts_utc": "2026-12-01T07:13:16.246000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:14542b8876946b9d203ac94e2a77cf93735c89970098db4557fd8cf8dbcfe18d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:23a49cf94e4f34088b03c52708565d79387c1f1c072f84b997b684f05f340bf0",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:2a102bf7a7d3e5924cc7b75f4c14667e746c1657b864a84f342ffc571acae147",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:2eeabd28dbc14a257ee74435d22557b8b4e6458d8c351f8bcd8ebfc7b394c0b5",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4c8e9ff08cd8865583e0e1d75fba9fed3940606bfc3a4159da34a0e5e0bfa5fb",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:53d4333502fcbf87eddc53b7e106362683fa5df718a912b342d4fc1352a8432c",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:75387d590929faee778e03727790565d6ea93cd48fbb51f2c44db1c66e7e5247",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7811d62f24afc96c30286e924dd4b6223ad3c8caf69d78a326fe182d0eace3c3",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9059e7a22a34cb95a0aa6996bd96e0791a2d9895cf6433dd1eaab0ef32e255b6",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:91d885151ab3ea60197e50bda26fadf00a8b23361290a0052e5eda78a4a6d4f6",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:9ea73292e2045251ec6ffeb10c4cbeeeb6f0b1123b79f93057e6faab5f3e3185",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a95432f99cfccd3243dcfdea528cbe8f0cc1bd1286f73a294f5bc2fcfec5a140",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c502c6cd925a5f44e7553982f981476f3e41d6481a19f9db73bad5ec9d75fdce",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c53df257ae32e3cc92fec83bc7ff7c7ae39e14bd68c99d0423761ccb1eaa4d89",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:d56ec281c27946c28643026fa62ccb01bf2d8bc898985a0bf8de7a872e9f0133",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e77bc22c8ea00c342864d33472b6a21725ef960014c4858282bc0e94ab049d90",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:ffac6099295efc568194923bd4f9a0087b7f4e3bc35b3bd156eb9553b54e87be",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "2043aeb6e4b2602c335cdfc9ceefa30d47ce775b42b61c8075530f08d5a62399",
+          "reference_sha256": "be8285a79f4e3ce68b2b665637835b6c87803520e45943a1aebf1d02ef54c2fa",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=01-12-2026",
+          "retrieved_at_utc": "2026-12-01T10:15:07.885070+00:00",
+          "actual_version": "2026-12-02:2043aeb6e4b2602c335cdfc9ceefa30d47ce775b42b61c8075530f08d5a62399:be8285a79f4e3ce68b2b665637835b6c87803520e45943a1aebf1d02ef54c2fa:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-12-03",
+        "periods": 24,
+        "cutoff_utc": "2026-12-02T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:05a9c755afacf14f7e9ddc1622ad2c1c828cd946e934b0ab56af93823fff79bb",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:0332cde0d21d0441da50ec5e8d0459d0d9567e59f0e0ac794926685260513195",
+            "raw_sha256": "41b7cbd86a776e7e510519bdb62246cebe6e56a76d3ad6ba32e6a4b6349859c6",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T09:19:00.151031+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T09:19:05.965116+00:00",
+            "latest_publication_ts_utc": "2026-12-01T09:04:11.556000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:05a9c755afacf14f7e9ddc1622ad2c1c828cd946e934b0ab56af93823fff79bb",
+            "raw_sha256": "30f0832b5a7efbb766045b7e779f39192697174c8db0564ed8c99eac285705d6",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T08:21:14.426545+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T08:21:20.030450+00:00",
+            "latest_publication_ts_utc": "2026-12-02T08:05:41.216000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:0fa554f791e444f087f87f36c1c39b1bbccf9e6c4ced30be819840a0b0cae778",
+            "raw_sha256": "b91670f16836509ee4e5aaeefbd770637108f0c0fc9981948b17aed1cd6a38c5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T02:18:23.589105+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T02:18:29.147124+00:00",
+            "latest_publication_ts_utc": "2026-12-02T02:15:27.021000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:464438e1af38f44e3856d1760fd96a8c12a21ec41f337128e104b59385d932fb",
+            "raw_sha256": "26f6b700ae81e7c7236e642317951fd1069508f5f44b4df0e85d76d16a1d3028",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T15:17:06.521376+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T15:17:13.451362+00:00",
+            "latest_publication_ts_utc": "2026-12-01T15:15:51.439000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4f4e8f9b572bffad0c41550c94efbda10d71ed45918ec1d413bfe95eac4afc35",
+            "raw_sha256": "6a7ff562ce117899e9dfbb5b5a3ef4b87b068f8968e7cc1673e1002170a0cda8",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T05:19:27.279657+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T05:19:33.747681+00:00",
+            "latest_publication_ts_utc": "2026-12-02T05:15:41.477000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:543f53810bfa13ddb682f6a91fa86f6f13a7524c53510e350b788a98766a1aa4",
+            "raw_sha256": "e84f94f8e578b42aaafeeda4634495a1553960ebf1eecd728743c8111a1e1983",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T21:19:08.405660+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T21:19:16.273568+00:00",
+            "latest_publication_ts_utc": "2026-12-01T21:16:12.786000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5af2b40a652419e1bac80953d60367f66af3ef533c26c8d275dec47f72289364",
+            "raw_sha256": "e5dbccac61fb2d9aa3fbf0702c1864d788dee4b7c4b2d1002915088beae37237",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T23:18:23.105405+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T23:18:29.623077+00:00",
+            "latest_publication_ts_utc": "2026-12-01T23:15:31.245000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:607e21df3ab9b3a51c09e1c23d186d952795075ae7be4bf1421261393b405010",
+            "raw_sha256": "38a995a1b2d8cd5eac0ffc5aa3df8b2dd9cbcb6da44a4804f8cb4cf045c27336",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T13:15:13.015010+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T13:15:20.508015+00:00",
+            "latest_publication_ts_utc": "2026-12-01T13:14:07.604000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:6cd508d403788ca9153e7a11d81a4b5013243b0eea7f4f6ac066c1006b088868",
+            "raw_sha256": "690931de3e6552f285a720b75df5153d34736d613e0f1c9014b9b72209e4bc6c",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T19:16:55.528585+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T19:17:02.212726+00:00",
+            "latest_publication_ts_utc": "2026-12-01T19:06:29.108000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:78a598ccf8e2ccc602e169eba2f758cb1e15fbf8af99fa76ee2323acd2546c09",
+            "raw_sha256": "20591fd9503f6a91f312dfbf550c1995c8097693b2a59cc2cbdd1acf3482062b",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T06:17:35.993707+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T06:17:42.626221+00:00",
+            "latest_publication_ts_utc": "2026-12-02T06:16:32.531000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7c6979878084d7602800e28e2a1e2b3d4a33a634ffbc5d99742707d7d76c0868",
+            "raw_sha256": "9ee00e074ef6550574a5e0a1fb36754e64a971256c4beb3c3dc0521636a47bf1",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T18:14:53.200321+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T18:15:07.509998+00:00",
+            "latest_publication_ts_utc": "2026-12-01T18:05:47.533000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8ba794b3d867abc1ab4c1bfd24a70fe31afe771a43c976a7090daceed364df55",
+            "raw_sha256": "def67aba5db652be6636e054ce10fc1883ad57288db35414bfb915e08e4e514b",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T01:17:08.486691+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T01:17:15.602298+00:00",
+            "latest_publication_ts_utc": "2026-12-02T01:15:03.247000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a9d778d31b364d5f687b83421e527de72d8147834b1dee4d2934cc8119a351ba",
+            "raw_sha256": "b9f9fae13db7b43f32f27799bf31eb4cbdd87b189ba928212179f32634a7adb6",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T04:19:25.930415+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T04:19:32.584562+00:00",
+            "latest_publication_ts_utc": "2026-12-02T04:05:57.396000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:b4280877462556f3269272fb2abd99763c3d3d6cb6e06bba06f62ca81383dbdf",
+            "raw_sha256": "9636dd02de18f32c59fb64f9a58c1dc1ddc2b5f124843954550ca8fbefe087af",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T20:22:34.158877+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T20:22:44.794454+00:00",
+            "latest_publication_ts_utc": "2026-12-01T20:15:11.446000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:bd218976ca113e8c36c29ce5e77f4a49176bcdf6f47364614741ce11ead99470",
+            "raw_sha256": "8ead95f1cb9ae5e206ef9cc119c58ce0b2f80aa80b6c5f2d1342cffda46f5dc5",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T03:19:21.276385+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T03:19:27.598845+00:00",
+            "latest_publication_ts_utc": "2026-12-02T03:05:47.338000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c379bcb71ca5ca1c7aefb0d1cbf8ae0b72638aeaabe1cf67aded3d8cbcf43b0f",
+            "raw_sha256": "247190056c02f98a40f2c2e14e22ce748507834a66f9e7536868ca0ceb53a847",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T07:14:03.458529+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T07:14:11.098489+00:00",
+            "latest_publication_ts_utc": "2026-12-02T07:06:28.217000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c60fdd6da806844f9e2e304f65afc05c7814903eea807a08647185b5e1c54978",
+            "raw_sha256": "32024c0cc89248b4b76d3d8df103e60e7b505f1924780ae353ec6feb253b56dd",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T16:16:04.260653+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T16:16:11.339097+00:00",
+            "latest_publication_ts_utc": "2026-12-01T16:15:17.528000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e6159f2dbf3853da1af26ca7ad8ec28d175d2090499e6e6f7b4624fcac3016fa",
+            "raw_sha256": "6d21a89ca67ffa08d3e8d21f450383aa9ae554485ba08abd16aacdf6ee0911e0",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-02T00:12:18.186510+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T00:12:25.263880+00:00",
+            "latest_publication_ts_utc": "2026-12-02T00:06:57.135000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e77445cb6ff105d37fe42c1b684016151565ffcc6b3900b0adf6b65a01a511de",
+            "raw_sha256": "94bdf293ad3ca381e08b4d8f10a0439751dc39322c5ef02550323442a72c9bde",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T14:15:09.353049+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T14:15:16.614934+00:00",
+            "latest_publication_ts_utc": "2026-12-01T14:03:31.483000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f1fe315119939115ae85b1d1133a841cf44671d27717658b384d884e2d672ca6",
+            "raw_sha256": "1d4e234155c99ced07e9291c1d3b49085fcec929de86b80a05ca83969005516c",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-03%27",
+            "retrieved_at_utc": "2026-12-01T22:21:00.256403+00:00",
+            "retrieval_completed_at_utc": "2026-12-01T22:21:07.547417+00:00",
+            "latest_publication_ts_utc": "2026-12-01T22:05:42.928000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:0332cde0d21d0441da50ec5e8d0459d0d9567e59f0e0ac794926685260513195",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:0fa554f791e444f087f87f36c1c39b1bbccf9e6c4ced30be819840a0b0cae778",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:464438e1af38f44e3856d1760fd96a8c12a21ec41f337128e104b59385d932fb",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4f4e8f9b572bffad0c41550c94efbda10d71ed45918ec1d413bfe95eac4afc35",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:543f53810bfa13ddb682f6a91fa86f6f13a7524c53510e350b788a98766a1aa4",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5af2b40a652419e1bac80953d60367f66af3ef533c26c8d275dec47f72289364",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:607e21df3ab9b3a51c09e1c23d186d952795075ae7be4bf1421261393b405010",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:6cd508d403788ca9153e7a11d81a4b5013243b0eea7f4f6ac066c1006b088868",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:78a598ccf8e2ccc602e169eba2f758cb1e15fbf8af99fa76ee2323acd2546c09",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7c6979878084d7602800e28e2a1e2b3d4a33a634ffbc5d99742707d7d76c0868",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8ba794b3d867abc1ab4c1bfd24a70fe31afe771a43c976a7090daceed364df55",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a9d778d31b364d5f687b83421e527de72d8147834b1dee4d2934cc8119a351ba",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:b4280877462556f3269272fb2abd99763c3d3d6cb6e06bba06f62ca81383dbdf",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:bd218976ca113e8c36c29ce5e77f4a49176bcdf6f47364614741ce11ead99470",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c379bcb71ca5ca1c7aefb0d1cbf8ae0b72638aeaabe1cf67aded3d8cbcf43b0f",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c60fdd6da806844f9e2e304f65afc05c7814903eea807a08647185b5e1c54978",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e6159f2dbf3853da1af26ca7ad8ec28d175d2090499e6e6f7b4624fcac3016fa",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:e77445cb6ff105d37fe42c1b684016151565ffcc6b3900b0adf6b65a01a511de",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f1fe315119939115ae85b1d1133a841cf44671d27717658b384d884e2d672ca6",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "b3fae8618d936e185fa713fba6f9decff9c727478c7239b93229935cce02b716",
+          "reference_sha256": "0f271789f6dddeb39187c58197ff62d53dd377be5f4665ab66d51041dd2993f1",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=02-12-2026",
+          "retrieved_at_utc": "2026-12-02T10:13:02.800727+00:00",
+          "actual_version": "2026-12-03:b3fae8618d936e185fa713fba6f9decff9c727478c7239b93229935cce02b716:0f271789f6dddeb39187c58197ff62d53dd377be5f4665ab66d51041dd2993f1:rdn-layout-shadow-v2"
+        }
+      },
+      {
+        "delivery_date": "2026-12-04",
+        "periods": 24,
+        "cutoff_utc": "2026-12-03T08:50:00+00:00",
+        "selected_snapshot_id": "pk5-capture-sha256:dac6fb370a08a74c8ce55c2be45b6b849ebd895428869b62e8b827369a56cddb",
+        "pk5_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:10db5543d2c6becafc8fdf67aab6da62feee2b6f7319ce3053afd24d5e4d28a4",
+            "raw_sha256": "4383012ffd080680461b7abe742c613766f87ce40ed5c4d1f2a700fa8870c7c1",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T23:15:52.679977+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T23:16:02.750424+00:00",
+            "latest_publication_ts_utc": "2026-12-02T23:14:52.251000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:32f5463853d176f8725c6cdf6081ab5099f980fad5dcb64796ad95877378ba85",
+            "raw_sha256": "d20b429950ba5bdac87c4a0ad9b248b1230990920aa435d48967b3faa121116c",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T15:12:36.914895+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T15:12:45.062406+00:00",
+            "latest_publication_ts_utc": "2026-12-02T15:06:46.450000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:3b2a620a2930ea13ad8be4284fcfc60b31e77f16a70abb31dd8e7cd8949c0d99",
+            "raw_sha256": "c8ee3cf558690e14070fd4a2ec8dd071d4fc1f5109135171163ab38b3fed49d4",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T03:16:25.857196+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T03:16:32.105029+00:00",
+            "latest_publication_ts_utc": "2026-12-03T03:06:57.444000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4b7c0918d4870d06a0e09097d4780c262b64b2d88425a81a5fca58b8da563560",
+            "raw_sha256": "f3e2971575edb6ca3f0cb2b9b00b5eae389d1f60e9ec1d8d90189e6f9d8e99bc",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T18:17:23.752720+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T18:17:32.306416+00:00",
+            "latest_publication_ts_utc": "2026-12-02T18:05:21.692000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4fbfbde52945dde498ca764efe022fe43e687cb2c056654b2c2d12d8e233154d",
+            "raw_sha256": "bb313aa340136451338a151d4721b027bbd59ef57e43b77a677791fcf913f00f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T05:13:28.439148+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T05:13:33.616355+00:00",
+            "latest_publication_ts_utc": "2026-12-03T05:05:16.254000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:507a5a13f91e510f0f68cd669f4bac8b344522bcf6e62b7a29346d2788dbe974",
+            "raw_sha256": "6ca7aea33b88d1a2d4a3ea2a884874f03149f0ad48f7075da0506c0d256d3a40",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T07:20:06.861176+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T07:20:15.921638+00:00",
+            "latest_publication_ts_utc": "2026-12-03T07:15:12.374000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:59f6b03672a32637dcd07962c1dc62f746a70bad8e5c0fded1f46b10ac79113b",
+            "raw_sha256": "29aa2faf74674827a3f9457a74975a39658e3881f54b8cd4bfd1518a2384172a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T09:19:21.983590+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T09:19:28.824160+00:00",
+            "latest_publication_ts_utc": "2026-12-02T09:15:17.445000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5da009af660990c7accfb61737e482e8ed5b7487ba762c9985b7a043063b9cf0",
+            "raw_sha256": "7545c973b512af08365c174ff2a8d63a5a6459f5897ad2ea8cd8f6f56dd6daf4",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T16:15:19.505784+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T16:15:26.754732+00:00",
+            "latest_publication_ts_utc": "2026-12-02T16:05:13.674000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:62efd04d86e6b4e38953281629933a188655303ab33a6c1e33412f2b497ace5c",
+            "raw_sha256": "182a95d37fae210d549f8c65e10421dbfb644484bce0d79ca408ddd18cd59d14",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T04:19:35.223172+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T04:19:41.880139+00:00",
+            "latest_publication_ts_utc": "2026-12-03T04:15:41.460000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7017480941c8a701d0f93fe042970157f3fba2b01e6e3d6b803e3b328537151e",
+            "raw_sha256": "dafbba94be67933df7322c96fdae3fe053a8d5e6022d897078a5f179b782883a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T14:19:13.257558+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T14:19:21.680989+00:00",
+            "latest_publication_ts_utc": "2026-12-02T14:06:07.919000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:78c2c60f7f2784efa2a10820991436f30d65225e306da9373c156729f06213de",
+            "raw_sha256": "8281802b9faa982aa31626328a13c98ac76d01a9ea1c0977cfcd71c8eac4930a",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T06:17:05.689694+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T06:17:13.253082+00:00",
+            "latest_publication_ts_utc": "2026-12-03T06:15:32.499000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8564151a456a1314d745596de7242337750830d19c3927d8ed1e4b437ccd00ac",
+            "raw_sha256": "7cf816ff20fadd8e335c39d973eb015fe9855a3b82fc3502ec2da70ca03f6911",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T13:20:15.575022+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T13:20:26.072499+00:00",
+            "latest_publication_ts_utc": "2026-12-02T13:16:51.476000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8d0a4ca68726428ee60edddee2bc71d5be43da67b7db710039df181056f89d38",
+            "raw_sha256": "63e984f9a367103bfb48aae08f55bc61ca988ece5a53c24d0bccb70c45c4065f",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T22:12:20.220502+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T22:12:27.747958+00:00",
+            "latest_publication_ts_utc": "2026-12-02T22:06:02.690000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a8728471d67627d27a1e31ee331b04308dc86bb285b3e048915e6a3175ce1125",
+            "raw_sha256": "1699ecb8a1b29fa0e3772387a2a51cdb6d448ddb791fcbdf283392b39330ff24",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T19:18:57.735646+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T19:19:05.816025+00:00",
+            "latest_publication_ts_utc": "2026-12-02T19:14:57.563000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:b38695eae72c44d128c963659cfe2799681a5601300f74ddcb343a646a9e7c70",
+            "raw_sha256": "7fc7f5dc8c54d20564758ac1236e021f656519f6ade995ce08a319c8aec29961",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T20:16:49.463543+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T20:16:58.133773+00:00",
+            "latest_publication_ts_utc": "2026-12-02T20:15:42.387000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c317f5a97bfee193308ac78372dcd4604e7bf2b81de19238ef0c897be1417c96",
+            "raw_sha256": "3013cfd6734ceb8a5254291040d22fd80180262aac5ada37679ed09247905eac",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T02:15:02.147750+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T02:15:10.475472+00:00",
+            "latest_publication_ts_utc": "2026-12-03T02:05:51.286000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:cf4de4242132e6a373c1a91ce8e32b5e7ea2beb958f2ca5244ecbfb103ebdea3",
+            "raw_sha256": "2125658fbaf78e8770f43ea003c90f2bd10d62841f7ab5d80e8cc54ee1f54c8e",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T01:15:56.477931+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T01:16:03.223126+00:00",
+            "latest_publication_ts_utc": "2026-12-03T01:15:31.318000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:dac6fb370a08a74c8ce55c2be45b6b849ebd895428869b62e8b827369a56cddb",
+            "raw_sha256": "68641f7c8099b8879462b9a7bf1bc4d9577311a5dcd17df9d0ee80166c199e6d",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T08:12:03.175808+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T08:12:13.343373+00:00",
+            "latest_publication_ts_utc": "2026-12-03T08:06:47.206000+00:00",
+            "periods": 24,
+            "selected": true
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f826a730a19b03356d22ac36e2f71ece72d65c4eb66e98344eefdbb4e3d0ea33",
+            "raw_sha256": "21bb66fee5ac7b6ecdf11275878094902cc20f4ef19afa5b3463b39b10410566",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-03T00:14:50.840521+00:00",
+            "retrieval_completed_at_utc": "2026-12-03T00:14:57.708008+00:00",
+            "latest_publication_ts_utc": "2026-12-03T00:06:27.297000+00:00",
+            "periods": 24,
+            "selected": false
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fc5e8befa87270da745eb52f6a2b8ffcc873992c4f7d87d0a3abda09b20ecc80",
+            "raw_sha256": "ec643797a5be0793ac5ea276056259d9ea8c457167d4a2000ee7b9edbb71ee00",
+            "source_url": "https://api.raporty.pse.pl/api/pk5l-wp?%24filter=business_date+eq+%272026-12-04%27",
+            "retrieved_at_utc": "2026-12-02T21:18:11.239971+00:00",
+            "retrieval_completed_at_utc": "2026-12-02T21:18:19.237577+00:00",
+            "latest_publication_ts_utc": "2026-12-02T21:07:46.405000+00:00",
+            "periods": 24,
+            "selected": false
+          }
+        ],
+        "rejected_captures": [
+          {
+            "snapshot_id": "pk5-capture-sha256:10db5543d2c6becafc8fdf67aab6da62feee2b6f7319ce3053afd24d5e4d28a4",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:32f5463853d176f8725c6cdf6081ab5099f980fad5dcb64796ad95877378ba85",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:3b2a620a2930ea13ad8be4284fcfc60b31e77f16a70abb31dd8e7cd8949c0d99",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4b7c0918d4870d06a0e09097d4780c262b64b2d88425a81a5fca58b8da563560",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:4fbfbde52945dde498ca764efe022fe43e687cb2c056654b2c2d12d8e233154d",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:507a5a13f91e510f0f68cd669f4bac8b344522bcf6e62b7a29346d2788dbe974",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:59f6b03672a32637dcd07962c1dc62f746a70bad8e5c0fded1f46b10ac79113b",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:5da009af660990c7accfb61737e482e8ed5b7487ba762c9985b7a043063b9cf0",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:62efd04d86e6b4e38953281629933a188655303ab33a6c1e33412f2b497ace5c",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:7017480941c8a701d0f93fe042970157f3fba2b01e6e3d6b803e3b328537151e",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:78c2c60f7f2784efa2a10820991436f30d65225e306da9373c156729f06213de",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8564151a456a1314d745596de7242337750830d19c3927d8ed1e4b437ccd00ac",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:8d0a4ca68726428ee60edddee2bc71d5be43da67b7db710039df181056f89d38",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:a8728471d67627d27a1e31ee331b04308dc86bb285b3e048915e6a3175ce1125",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:b38695eae72c44d128c963659cfe2799681a5601300f74ddcb343a646a9e7c70",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:c317f5a97bfee193308ac78372dcd4604e7bf2b81de19238ef0c897be1417c96",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:cf4de4242132e6a373c1a91ce8e32b5e7ea2beb958f2ca5244ecbfb103ebdea3",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:f826a730a19b03356d22ac36e2f71ece72d65c4eb66e98344eefdbb4e3d0ea33",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          },
+          {
+            "snapshot_id": "pk5-capture-sha256:fc5e8befa87270da745eb52f6a2b8ffcc873992c4f7d87d0a3abda09b20ecc80",
+            "reason": "SUPERSEDED_JWCD_PUBLICATIONS"
+          }
+        ],
+        "fix1_evidence": {
+          "raw_sha256": "1be9570e96d19fdd5fbc82a710da90ead0212e27131bcf72061710e66a5d34a9",
+          "reference_sha256": "1e5a9435d7613d9fb2c58444bee01e8d47f40b181c7fd97f8b6a2cc5b7d5306a",
+          "parser_version": "rdn-layout-shadow-v2",
+          "source_url": "https://tge.pl/energia-elektryczna-rdn?dateShow=03-12-2026",
+          "retrieved_at_utc": "2026-12-03T10:12:12.894873+00:00",
+          "actual_version": "2026-12-04:1be9570e96d19fdd5fbc82a710da90ead0212e27131bcf72061710e66a5d34a9:1e5a9435d7613d9fb2c58444bee01e8d47f40b181c7fd97f8b6a2cc5b7d5306a:rdn-layout-shadow-v2"
+        }
+      }
+    ],
+    "history_audit": {
+      "days": [
+        {
+          "day": "2026-11-20",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-21",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-22",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-24",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-25",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-26",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-27",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-11-28",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-12-01",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-12-02",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-12-03",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        },
+        {
+          "day": "2026-12-04",
+          "expected_periods": 24,
+          "rows": 24,
+          "unique_periods": 24,
+          "complete_periods": true,
+          "missing_periods_utc": [],
+          "unexpected_periods_utc": [],
+          "duplicate_periods_utc": [],
+          "observed_periods_without_valid_fix1_utc": [],
+          "observed_periods_without_valid_jwcd_utc": [],
+          "observed_periods_with_conflicting_fix1_rows_utc": [],
+          "observed_periods_with_conflicting_jwcd_rows_utc": [],
+          "observed_periods_without_timely_jwcd_timestamps_utc": [],
+          "observed_periods_without_post_cutoff_fix1_timestamp_utc": [],
+          "conflicting_fix1_periods_utc": [],
+          "complete_pairs": true,
+          "valid_fix1_rows": 24,
+          "valid_jwcd_rows": 24,
+          "actual_after_issuance_rows": 24,
+          "actual_availability_invalid_timestamp_rows": 0,
+          "actual_availability_invalid_timestamp_periods_utc": [],
+          "actual_availability_at_or_before_cutoff_rows": 0,
+          "actual_availability_at_or_before_cutoff_periods_utc": [],
+          "availability_proven_rows": 24,
+          "verified_actual_rows": 24,
+          "availability_missing_timestamp_rows": 0,
+          "missing_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0,
+            "actual_available_at": 0
+          },
+          "missing_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": [],
+            "actual_available_at": []
+          },
+          "availability_invalid_timestamp_rows": 0,
+          "invalid_jwcd_timestamp_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "invalid_jwcd_timestamp_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "retrieval_start_after_completion_rows": 0,
+          "publication_after_completion_rows": 0,
+          "retrieval_start_after_completion_periods_utc": [],
+          "publication_after_completion_periods_utc": [],
+          "availability_after_cutoff_rows": 0,
+          "after_cutoff_rows_by_field": {
+            "publication_ts": 0,
+            "retrieved_at": 0,
+            "retrieval_completed_at": 0
+          },
+          "after_cutoff_periods_utc_by_field": {
+            "publication_ts": [],
+            "retrieved_at": [],
+            "retrieval_completed_at": []
+          },
+          "model_ready": true,
+          "issues": []
+        }
+      ],
+      "invalid_date_rows": 0,
+      "missing_timestamp_rows_by_field": {
+        "publication_ts": 0,
+        "retrieved_at": 0,
+        "retrieval_completed_at": 0,
+        "actual_available_at": 0
+      },
+      "after_cutoff_rows_by_field": {
+        "publication_ts": 0,
+        "retrieved_at": 0,
+        "retrieval_completed_at": 0
+      },
+      "invalid_jwcd_timestamp_rows_by_field": {
+        "publication_ts": 0,
+        "retrieved_at": 0,
+        "retrieval_completed_at": 0
+      },
+      "retrieval_start_after_completion_rows": 0,
+      "publication_after_completion_rows": 0,
+      "actual_availability_invalid_timestamp_rows": 0,
+      "actual_availability_at_or_before_cutoff_rows": 0,
+      "complete_pair_days": 12,
+      "model_ready_days": 12,
+      "longest_model_ready_run": 5,
+      "first_comparison_candidate": {
+        "30D": null,
+        "60D": null,
+        "90D": null
+      },
+      "comparison_candidates": {
+        "30D": [],
+        "60D": [],
+        "90D": []
+      },
+      "comparison_blocked_by_late_fix1": {
+        "30D": {},
+        "60D": {},
+        "90D": {}
+      },
+      "missing_days_for_first_comparison": {
+        "30D": 26,
+        "60D": 56,
+        "90D": 86
+      }
+    },
+    "walkforward": {
+      "skipped_days_by_stage": {
+        "ols30": [
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04"
+        ]
+      },
+      "simulation": true,
+      "evaluated_at": "2026-12-03T10:12:12.894873+00:00",
+      "requested_days": 9,
+      "common_days": 0,
+      "requested_periods": 216,
+      "excluded_periods": 216,
+      "coverage_by_hours": {
+        "23": {
+          "requested_days": 0,
+          "common_days": 0,
+          "excluded_days": 0,
+          "requested_periods": 0,
+          "common_periods": 0,
+          "excluded_periods": 0
+        },
+        "24": {
+          "requested_days": 9,
+          "common_days": 0,
+          "excluded_days": 9,
+          "requested_periods": 216,
+          "common_periods": 0,
+          "excluded_periods": 216
+        },
+        "25": {
+          "requested_days": 0,
+          "common_days": 0,
+          "excluded_days": 0,
+          "requested_periods": 0,
+          "common_periods": 0,
+          "excluded_periods": 0
+        }
+      },
+      "common_days_by_hours": {
+        "23": 0,
+        "24": 0,
+        "25": 0
+      },
+      "common_periods": 0,
+      "accepted": [],
+      "skipped": [
+        {
+          "day": "2026-11-24",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-10-25",
+          "missing_training_days": [
+            "2026-10-25",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-10-25",
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 27,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 3,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 57,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 3,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 87,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 3,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-11-25",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-10-26",
+          "missing_training_days": [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-10-26",
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 26,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 4,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 56,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 4,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 86,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 4,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-11-26",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-10-27",
+          "missing_training_days": [
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-10-27",
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 25,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 5,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 55,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 5,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 85,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 5,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-11-27",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-10-28",
+          "missing_training_days": [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-10-28",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 24,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 6,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 54,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 6,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 84,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 6,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-11-28",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-10-29",
+          "missing_training_days": [
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-10-29",
+            "2026-10-30",
+            "2026-10-31",
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 23,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 7,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 53,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 7,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 83,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 7,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-12-01",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-11-01",
+          "missing_training_days": [
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-11-01",
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 22,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 8,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 52,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 8,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 82,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 8,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-12-02",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-11-02",
+          "missing_training_days": [
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-11-02",
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 21,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 9,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 51,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 9,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 81,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 9,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-12-03",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-11-03",
+          "missing_training_days": [
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-11-03",
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 20,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 10,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 50,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 10,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 80,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 10,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        },
+        {
+          "day": "2026-12-04",
+          "stage": "ols30",
+          "reason": "Incomplete calendar training window: first missing day 2026-11-04",
+          "missing_training_days": [
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_days_excluded_by_csv_audit": {},
+          "training_days_absent_from_csv": [
+            "2026-11-04",
+            "2026-11-05",
+            "2026-11-06",
+            "2026-11-07",
+            "2026-11-08",
+            "2026-11-09",
+            "2026-11-10",
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-14",
+            "2026-11-15",
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-23",
+            "2026-11-29",
+            "2026-11-30"
+          ],
+          "training_csv_coverage_by_window": {
+            "30D": {
+              "absent_from_csv_days": 19,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 11,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "60D": {
+              "absent_from_csv_days": 49,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 11,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            },
+            "90D": {
+              "absent_from_csv_days": 79,
+              "excluded_by_csv_audit_days": 0,
+              "admitted_by_csv_audit_days": 11,
+              "admitted_with_fix1_after_target_cutoff_days": 0,
+              "fix1_available_after_target_cutoff_utc_by_day": {}
+            }
+          }
+        }
+      ],
+      "unreadable_packets": {},
+      "ranking_metric": "mae",
+      "ranking": [],
+      "ranking_by_hours": {
+        "23": [],
+        "24": [],
+        "25": []
+      },
+      "ranking_by_day_type": {
+        "weekday": [],
+        "weekend": []
+      },
+      "ranking_by_local_hour": {},
+      "targets_excluded_by_csv_audit": {},
+      "target_from": "2026-11-23",
+      "target_to": "2026-12-05",
+      "target_missing_ranges": [
+        {
+          "start_day": "2026-11-23",
+          "end_day": "2026-11-23",
+          "days": 1
+        },
+        {
+          "start_day": "2026-11-29",
+          "end_day": "2026-11-30",
+          "days": 2
+        },
+        {
+          "start_day": "2026-12-05",
+          "end_day": "2026-12-05",
+          "days": 1
+        }
+      ],
+      "target_coverage": {
+        "calendar_days": 13,
+        "absent_from_csv_days": 4,
+        "excluded_by_csv_audit_days": 0,
+        "admitted_but_unscored_days": 9,
+        "scored_on_common_sample_days": 0
+      },
+      "observed_target_coverage_by_hours": {
+        "23": {
+          "observed_days": 0,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 0,
+          "scored_on_common_sample_days": 0
+        },
+        "24": {
+          "observed_days": 9,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 9,
+          "scored_on_common_sample_days": 0
+        },
+        "25": {
+          "observed_days": 0,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 0,
+          "scored_on_common_sample_days": 0
+        }
+      },
+      "calendar_target_coverage_by_hours": {
+        "23": {
+          "observed_days": 0,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 0,
+          "scored_on_common_sample_days": 0,
+          "calendar_days": 0,
+          "absent_from_csv_days": 0,
+          "calendar_periods": 0,
+          "scored_on_common_sample_periods": 0,
+          "unscored_periods": 0
+        },
+        "24": {
+          "observed_days": 9,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 9,
+          "scored_on_common_sample_days": 0,
+          "calendar_days": 13,
+          "absent_from_csv_days": 4,
+          "calendar_periods": 312,
+          "scored_on_common_sample_periods": 0,
+          "unscored_periods": 312
+        },
+        "25": {
+          "observed_days": 0,
+          "excluded_by_csv_audit_days": 0,
+          "admitted_but_unscored_days": 0,
+          "scored_on_common_sample_days": 0,
+          "calendar_days": 0,
+          "absent_from_csv_days": 0,
+          "calendar_periods": 0,
+          "scored_on_common_sample_periods": 0,
+          "unscored_periods": 0
+        }
+      }
+    }
+  },
+  "actual_availability_by_target": {
+    "2026-11-29": {
+      "cutoff_utc": "2026-11-28T08:50:00+00:00",
+      "retained_prior_days": 8,
+      "actual_available_by_cutoff_days": 7,
+      "actual_after_cutoff_utc_by_day": {
+        "2026-11-28": "2026-11-29T21:15:07.301535+00:00"
+      }
+    },
+    "2026-11-30": {
+      "cutoff_utc": "2026-11-29T08:50:00+00:00",
+      "retained_prior_days": 8,
+      "actual_available_by_cutoff_days": 7,
+      "actual_after_cutoff_utc_by_day": {
+        "2026-11-28": "2026-11-29T21:15:07.301535+00:00"
+      }
+    },
+    "2026-12-01": {
+      "cutoff_utc": "2026-11-30T08:50:00+00:00",
+      "retained_prior_days": 8,
+      "actual_available_by_cutoff_days": 8,
+      "actual_after_cutoff_utc_by_day": {}
+    },
+    "2026-12-02": {
+      "cutoff_utc": "2026-12-01T08:50:00+00:00",
+      "retained_prior_days": 9,
+      "actual_available_by_cutoff_days": 9,
+      "actual_after_cutoff_utc_by_day": {}
+    },
+    "2026-12-03": {
+      "cutoff_utc": "2026-12-02T08:50:00+00:00",
+      "retained_prior_days": 10,
+      "actual_available_by_cutoff_days": 10,
+      "actual_after_cutoff_utc_by_day": {}
+    },
+    "2026-12-04": {
+      "cutoff_utc": "2026-12-03T08:50:00+00:00",
+      "retained_prior_days": 11,
+      "actual_available_by_cutoff_days": 11,
+      "actual_after_cutoff_utc_by_day": {}
+    },
+    "2026-12-05": {
+      "cutoff_utc": "2026-12-04T08:50:00+00:00",
+      "retained_prior_days": 12,
+      "actual_available_by_cutoff_days": 12,
+      "actual_after_cutoff_utc_by_day": {}
+    }
+  }
+}
