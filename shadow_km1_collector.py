@@ -1,14 +1,37 @@
 """One-shot KM1 acceptance entry point. Production and FROZEN are never touched."""
 import argparse
+from contextlib import contextmanager, ExitStack
 from datetime import date
+import fcntl
 import json
 import os
 from pathlib import Path
 import sys
+import stat
 from tempfile import mkdtemp
 
 from shadow_ingest_manifest import ingest_manifest
 from tools.capture_tge_validation import capture, write_manifest
+
+
+@contextmanager
+def _capture_lease(root):
+    """One active capture per shared local evidence root; never unlink the inode."""
+    path = Path(root) / '.km1-capture.lock'
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_CLOEXEC |
+                         os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_mode & 0o077:
+            raise ValueError('Capture lease requires a private regular file without hard links')
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
+    finally:
+        os.close(descriptor)
 
 
 def main(argv=None):
@@ -29,9 +52,18 @@ def main(argv=None):
         cli.error("--write-test requires FIX1_SHADOW_TEST_DSN; DATABASE_URL is never used")
     manifest = args.manifest
     retry_delays = []
+    lease = ExitStack()
     phase = "capture"
     try:
         if args.capture is not None:
+            phase = "capture_lease"
+            if not lease.enter_context(_capture_lease(args.evidence_root)):
+                print(json.dumps({"event": "km1_collector_acceptance", "status": "SKIPPED",
+                                  "reason": "COLLECTOR_ALREADY_RUNNING", "manifest": None,
+                                  "inserted_periods": 0, "lock_retries": 0,
+                                  "lock_retry_delays_seconds": []}, sort_keys=True))
+                return 0
+            phase = "capture"
             evidence = Path(mkdtemp(prefix=f"fix1-{args.capture}-", dir=args.evidence_root))
             entry = capture(args.capture, evidence)
             write_manifest(evidence, {"entries": [entry], "errors": []})
@@ -65,6 +97,8 @@ def main(argv=None):
                           "lock_retries": len(retry_delays),
                           "lock_retry_delays_seconds": retry_delays}), file=sys.stderr)
         return 1
+    finally:
+        lease.close()
 
 
 if __name__ == "__main__":

@@ -54,3 +54,11 @@ configured evidence root before scheduler exit 2. Failure to retain/sync this
 event returns exit 1 / `DST_EVENT_NOT_PERSISTED`; it never opens HTTP or the
 archive. These files are refusal events, not price/PK5 captures or database
 quarantine. See the durable-calendar-event contract in the rehearsal document.
+
+
+Capture mode now excludes overlapping cooperating processes sharing one local
+evidence root. An active lease produces exit 0 / SKIPPED /
+COLLECTOR_ALREADY_RUNNING before HTTP/DB; it does not certify an archived day.
+The lease spans the isolated transaction and is released on process death.
+See the rehearsal document for topology limits and the source-level integration
+comparison with the unchanged legacy collector/scoring path.

@@ -154,3 +154,56 @@ The tests exercise both real filesystem publication/sync and injected link/sync
 errors. This validates the Linux/POSIX protocol, not survival of an actual
 power failure or the durability of an unreviewed deployment volume. Production
 storage/monitoring and the read-only archive comparison remain acceptance gates.
+
+
+## Overlapping capture invocations
+
+Capture mode takes a nonblocking Linux/POSIX flock on a private regular lease
+file in the existing evidence root before creating a capture directory or
+making HTTP/DB calls. It holds the descriptor through validation, the complete
+isolated write/retry transaction and result handling. An already-running
+capture yields exit 0 with status SKIPPED, reason COLLECTOR_ALREADY_RUNNING,
+inserted_periods=0 and manifest=null. This skip does not certify day completeness;
+monitor the status/reason, not just the process exit code.
+
+The empty lease file is kept in place after closing the descriptor. Never
+unlink/replace it while collectors may run: a new inode could bypass the
+older process's lock. The kernel releases the lock on normal return, exceptions
+and process death; there is no stale PID file to clear. Symlinks, non-regular
+files, multiple hard links and group/other-readable/writable lease files are
+rejected before capture with phase capture_lease. Existing contents/permissions
+are not rewritten. Capture errors retain their prior evidence as before.
+
+Tests use separate real Python processes, including a killed lock holder.
+An additional test probes from a separate process during the restricted
+PostgreSQL write and after commit, proving the lease covers the write phase.
+Offline --manifest replay does not take this capture lease; existing PostgreSQL
+transaction/day locks still serialize archive writes.
+
+This is local exclusion for cooperating invocations using the SAME evidence
+root and filesystem. It does not coordinate separate replica filesystems,
+different roots, the legacy collector or arbitrary writers. The configured
+volume/process topology must be reviewed before production approval; no
+replica, volume, schedule or Railway configuration was changed here.
+
+## Source-level integration boundary
+
+Read-only review of tge_collector.py at parent commit
+4f358b232f4245fe428c6215b64df316df86753d confirms these differences. This is a
+repository comparison, not a read-back of the deployed Railway command.
+
+| Contract | Legacy tge_collector.py | Isolated candidate |
+| --- | --- | --- |
+| Scheduler invocation | No arguments, 10:35 Warsaw gate | No arguments, same gate via shadow_km1_cron.py |
+| Delivery date | DELIVERY_DATE override or tomorrow | Tomorrow in Warsaw; explicit dates through collector CLI for controlled replay/capture |
+| Connection | DATABASE_URL | Explicit loopback FIX1_SHADOW_TEST_DSN only |
+| Archive | actual.tge_fix1, ON CONFLICT DO UPDATE | Separate test archive, INSERT/REPLAY/sticky quarantine |
+| Scoring | Calls legacy score() for FROZEN forecast | No production scoring call |
+| DST | 24-label assumption | Explicit 23/25h refusal with durable event |
+
+The candidate is not a drop-in replacement for the live service. Source
+inspection does not establish archive contents or deployment state. A future
+approved integration must preserve the production scoring/forecast contract,
+reconcile the existing archive read-only and use a separately reviewed target
+adapter; pointing this guarded test adapter at a production DSN is refused.
+Legacy code and FROZEN remain untouched.

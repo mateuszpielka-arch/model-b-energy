@@ -215,6 +215,21 @@ with patch('tools.capture_tge_validation._fetch_session', return_value=(200, fix
             connect.assert_not_called()
         self.assertEqual(self.counts(), (0, 0, 0))
 
+    def test_capture_lease_is_held_during_restricted_database_write_and_released_after_commit(self):
+        from test_km1_capture_lease import probe_lease
+        observed = []
+        def write_and_probe(*args):
+            result = archive_batch(*args)
+            observed.append(probe_lease(self.tmp.name))
+            return result
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)), patch(
+            'shadow_postgres_archive.archive_batch', side_effect=write_and_probe
+        ):
+            code, result = tick()
+        self.assertEqual((code, result['inserted_periods'], observed), (0, 24, ['BUSY']))
+        self.assertEqual(self.counts(), (1, 24, 0))
+        self.assertEqual(probe_lease(self.tmp.name), 'LOCKED')
+
     def test_real_day_lock_retries_under_restricted_scheduler_login(self):
         from psycopg.conninfo import make_conninfo
         key = date(2026, 12, 5).toordinal()
