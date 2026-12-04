@@ -53,7 +53,8 @@ subprocess entry point are real. No new downloaded snapshots are required.
 - Both 23h and 25h delivery days return exit 2 with
   `UNSUPPORTED_DST_DELIVERY`, expected period count and `archive_written=false`,
   before HTTP/DB access. This is explicit refusal, not successful DST ingestion
-  or a persisted database quarantine record. Monitoring must retain this event.
+  or a persisted database quarantine record. A private event file now retains
+  the refusal; see the durable-calendar-event contract below.
 
 Collector exit 0 means validated/accepted/replayed; 1 means failure; 2 means
 blocked/quarantined. Keep stdout/stderr events and the evidence directory.
@@ -121,3 +122,35 @@ forbidden. It verifies all evidence file bytes, the accepted raw hash and
 original retrieved_at_utc remain unchanged, and no credentials appear in the
 error event. Non-lock failures remain immediate failures with zero retries;
 conflict quarantine still requires investigation and is not cleared by replay.
+
+
+## Durable calendar-refusal evidence
+
+After the collection gate, an unsupported 23h/25h delivery day requires an
+existing writable `FIX1_KM1_EVIDENCE_ROOT` even in dry-run mode. The scheduler
+creates a unique `km1-blocked-DELIVERY_DATE-*/event.json` before returning exit 2.
+The directory is private (0700), the file is private (0600), and publication
+uses the same exclusive atomic hard-link helper as capture evidence. The file
+is flushed/fsynced, then its directory and the evidence parent directory are
+fsynced before stdout reports `event_persisted=true` and `event_file`.
+Subsequent ticks create separate events and leave earlier bytes intact.
+
+The event records the expected 23/25 periods, `archive_written=false`, the
+scheduling instant as `scheduler_at_utc`, and the actual event creation time as
+`recorded_at_utc`. It contains no prices, market publication/retrieval timestamps
+or PK5 evidence. HTTP, the collector and the database are never called on this
+path. This is a retained refusal, not successful DST ingestion, database
+quarantine, source capture or model-history admission.
+
+Missing/unusable evidence storage, publication failure or directory-sync
+failure now returns exit 1 / FAILED / `DST_EVENT_NOT_PERSISTED` with
+`event_persisted=false`, the period count and sanitized error type. It still
+refuses HTTP/DB work. This explicitly replaces the former stdout-only exit 2
+when an evidence directory was absent. A full event file may remain after a
+directory-sync failure; keep it for investigation and treat the failed exit as
+unconfirmed durability. Do not remove prior evidence or auto-import the event.
+
+The tests exercise both real filesystem publication/sync and injected link/sync
+errors. This validates the Linux/POSIX protocol, not survival of an actual
+power failure or the durability of an unreviewed deployment volume. Production
+storage/monitoring and the read-only archive comparison remain acceptance gates.

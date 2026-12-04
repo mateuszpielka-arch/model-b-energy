@@ -48,7 +48,9 @@ class KM1CronTests(unittest.TestCase):
             ("2026-03-28T09:45:00+00:00", "2026-03-29", 23),
             ("2026-10-24T08:45:00+00:00", "2026-10-25", 25),
         ):
-            with self.subTest(day=day), patch("shadow_km1_cron.accept") as accept:
+            with self.subTest(day=day), TemporaryDirectory() as root, patch.dict(os.environ, {
+                "FIX1_KM1_EVIDENCE_ROOT": root
+            }), patch("shadow_km1_cron.accept") as accept:
                 code, result = run_at(instant)
                 self.assertEqual((code, result["status"], result["delivery_date"],
                                   result["expected_periods"], result["archive_written"]),

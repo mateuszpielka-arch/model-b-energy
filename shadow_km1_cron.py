@@ -1,11 +1,14 @@
 """No-argument Railway-shaped KM1 rehearsal; never connects to production."""
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 import json
 import os
+from pathlib import Path
+from tempfile import mkdtemp
 from zoneinfo import ZoneInfo
 
 from shadow_km1_collector import main as accept
 from shadow_scoring import expected_periods
+from tools.capture_tge_validation import _write_new_evidence
 
 WARSAW = ZoneInfo("Europe/Warsaw")
 CUTOFF = time(10, 35)
@@ -14,6 +17,31 @@ CUTOFF = time(10, 35)
 def _notice(status, day, **detail):
     print(json.dumps({"event": "km1_cron_rehearsal", "status": status,
                       "delivery_date": day.isoformat(), **detail}, sort_keys=True))
+
+
+def _sync_directory(path):
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _persist_dst_notice(root, day, periods, scheduler_at):
+    """Retain an unsupported-calendar event, never a price/PK5 observation."""
+    directory = Path(mkdtemp(prefix=f"km1-blocked-{day}-", dir=root))
+    path = directory / "event.json"
+    payload = {
+        "event": "km1_cron_rehearsal", "status": "QUARANTINED",
+        "delivery_date": day.isoformat(), "reason": "UNSUPPORTED_DST_DELIVERY",
+        "expected_periods": periods, "archive_written": False,
+        "scheduler_at_utc": scheduler_at.astimezone(timezone.utc).isoformat(),
+        "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    _write_new_evidence(path, (json.dumps(payload, sort_keys=True) + "\n").encode('utf-8'))
+    _sync_directory(directory)
+    _sync_directory(directory.parent)
+    return path, payload
 
 
 def main(*, now=None):
@@ -26,12 +54,23 @@ def main(*, now=None):
         _notice("SKIPPED", day, reason="BEFORE_WARSAW_1035")
         return 0
     periods = len(expected_periods(day))
+    root = os.getenv("FIX1_KM1_EVIDENCE_ROOT")
     if periods != 24:
-        _notice("QUARANTINED", day, reason="UNSUPPORTED_DST_DELIVERY",
-                expected_periods=periods, archive_written=False)
+        if not root:
+            _notice("FAILED", day, reason="DST_EVENT_NOT_PERSISTED",
+                    error_type="MissingEvidenceRoot", expected_periods=periods,
+                    archive_written=False, event_persisted=False)
+            return 1
+        try:
+            path, payload = _persist_dst_notice(root, day, periods, now)
+        except OSError as exc:
+            _notice("FAILED", day, reason="DST_EVENT_NOT_PERSISTED",
+                    error_type=type(exc).__name__, expected_periods=periods,
+                    archive_written=False, event_persisted=False)
+            return 1
+        print(json.dumps({**payload, "event_file": str(path), "event_persisted": True}, sort_keys=True))
         return 2
 
-    root = os.getenv("FIX1_KM1_EVIDENCE_ROOT")
     if not root:
         _notice("FAILED", day, reason="MISSING_EVIDENCE_ROOT")
         return 1

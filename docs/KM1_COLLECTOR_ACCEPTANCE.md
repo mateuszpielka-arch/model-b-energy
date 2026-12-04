@@ -47,3 +47,10 @@ restricted scheduler login, including exhausted retries and offline resume.
 Collector JSON reports `lock_retries`, `lock_retry_delays_seconds`, and the
 preserved `manifest` on write failure. Resume that same manifest after resolving
 the error; do not replace its acquisition timestamps with a new download.
+
+
+Unsupported 23h/25h dates now retain a private atomic `event.json` below the
+configured evidence root before scheduler exit 2. Failure to retain/sync this
+event returns exit 1 / `DST_EVENT_NOT_PERSISTED`; it never opens HTTP or the
+archive. These files are refusal events, not price/PK5 captures or database
+quarantine. See the durable-calendar-event contract in the rehearsal document.
