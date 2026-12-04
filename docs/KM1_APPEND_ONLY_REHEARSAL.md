@@ -207,3 +207,9 @@ approved integration must preserve the production scoring/forecast contract,
 reconcile the existing archive read-only and use a separately reviewed target
 adapter; pointing this guarded test adapter at a production DSN is refused.
 Legacy code and FROZEN remain untouched.
+
+
+For bounded reconciliation of the verified 18-day reference with the legacy
+archive shape, see [KM1_ARCHIVE_RECONCILIATION.md](KM1_ARCHIVE_RECONCILIATION.md).
+The new command is read-only and excludes PK5/model tables. A real archive
+report remains a gate until authorized access or an export is available.

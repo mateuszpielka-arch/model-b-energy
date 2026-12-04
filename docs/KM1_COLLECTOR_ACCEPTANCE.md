@@ -62,3 +62,9 @@ COLLECTOR_ALREADY_RUNNING before HTTP/DB; it does not certify an archived day.
 The lease spans the isolated transaction and is released on process death.
 See the rehearsal document for topology limits and the source-level integration
 comparison with the unchanged legacy collector/scoring path.
+
+
+The price-only read-only reconciliation entry point now validates the complete
+TGE manifest/HTML/CSV before connecting and reports missing, invalid and differing
+legacy archive prices without repair. See [KM1_ARCHIVE_RECONCILIATION.md](KM1_ARCHIVE_RECONCILIATION.md).
+Its isolated tests do not constitute a live archive difference report.
