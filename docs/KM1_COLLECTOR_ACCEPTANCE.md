@@ -1,0 +1,36 @@
+# KM1 collector acceptance
+
+The production service still executes the legacy collector. This change is
+isolated: no service deployment and no production writes. This command wraps
+the existing capture, independent column extraction, manifest verification
+and isolated PostgreSQL archive in one entry point; no new parsing logic.
+
+```sh
+python shadow_km1_collector.py --capture 2026-11-23 --evidence-root /tmp
+python shadow_km1_collector.py --manifest tests/fixtures/km1_gap_prices_2026_11/manifest.json
+# With an existing disposable loopback fix1_shadow_test database only:
+python shadow_km1_collector.py --manifest tests/fixtures/km1_gap_prices_2026_11/manifest.json --write-test
+```
+
+Exit 0: evidence validated and, in explicit test mode, accepted or replayed.
+Exit 1: phase failed; no unverified prices were written.
+Exit 2: the isolated archive quarantined conflicting evidence or detected an
+existing quarantine; do not score or promote that date. Retain the manifest
+and files; replay them to reproduce, not a new download standing in for them.
+The XPath comparison uses a different extractor on the same official HTML,
+not a separate publication. `DATABASE_URL` is never read by this command.
+
+The new fixture preserves 432 actual prices for 5–19, 23, 29 and 30 November
+(24 each) with original HTML, independent extraction, raw and CSV hashes, and
+real acquisition timestamps. It does not create missing pre-cutoff PK5
+captures, prove production archive completeness, or close those dates for
+a time-valid backtest. The archived TGE source must not be overwritten.
+
+Before requesting a production cutover: test the actual deployment entry
+point on isolated PostgreSQL with the scheduling identity and least-privilege
+credentials; verify daylight-saving days or configure explicit quarantine
+rather than truncating them; reconcile the old archive with a read-only
+difference manifest; confirm monitored replay/conflict behaviour and plan
+a rollback of the service without rewriting accepted rows. Only the
+user-approved production cutover may alter Railway. Do not block testing the
+collector on having a complete 30/60/90-day model-comparison dataset.
