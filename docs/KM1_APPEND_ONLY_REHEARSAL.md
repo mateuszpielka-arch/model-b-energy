@@ -1,0 +1,95 @@
+# KM1: append-only scheduler acceptance (isolated only)
+
+This is a release-candidate rehearsal, not a production deployment or KM1
+sign-off. The adapter still rejects every non-loopback or non-test database.
+No Railway configuration or existing schedule has been changed.
+
+Run the existing no-argument entry point `python shadow_km1_cron.py` with:
+
+| Variable | Isolated acceptance value |
+| --- | --- |
+| `FIX1_KM1_EVIDENCE_ROOT` | Existing writable directory for immutable captures |
+| `FIX1_KM1_WRITE_ISOLATED` | `1` |
+| `FIX1_KM1_REQUIRE_APPEND_ONLY` | `1` |
+| `FIX1_SHADOW_TEST_DSN` | Dedicated loopback `fix1_shadow_test*` database, restricted login |
+
+The strict mode must be enabled for acceptance. The previous default remains
+a dry run; the older isolated write mode without the flag is retained for
+development compatibility and is not sufficient for acceptance. The equivalent
+offline replay is `python shadow_km1_collector.py --manifest PATH --write-test
+--require-append-only`; it makes no HTTP request and preserves the capture time.
+Never supply production credentials. `DATABASE_URL` is not used.
+
+Provision schema/tables separately with an isolated administrator using
+`shadow_postgres_archive.initialize`. Give the dedicated non-owner LOGIN only
+schema USAGE, table SELECT/INSERT on batches/prices/quarantine, and USAGE/SELECT
+on `batches_id_seq`. Do not grant schema CREATE, table ownership, UPDATE,
+DELETE, TRUNCATE, TRIGGER, superuser, role administration or membership of an
+owner role. The runtime verifies effective privileges, including inherited,
+PUBLIC and per-column UPDATE grants, before archive DDL or data writes. The
+test suite creates a fresh disposable login and connects as that login, rather
+than merely checking SQL strings or exercising the administrator's connection.
+These checks assume administrators do not change grants concurrently; they
+are not an audit of arbitrary security-definer functions in another database.
+
+## Acceptance evidence
+
+`tests/test_km1_append_only_acceptance.py` exercises the existing scheduler,
+capture, XPath/reference validation and transaction adapter together. HTTP and
+the scheduling instant are controlled; PostgreSQL, roles, evidence files and
+subprocess entry point are real. No new downloaded snapshots are required.
+
+- First tick inserts 24 prices; the next tick replays without changing the
+  first accepted price rows, batch identity or acquisition time.
+- Real SQL UPDATE/DELETE/TRUNCATE is refused for all three archive tables.
+  Owner, column UPDATE and inherited DELETE identities fail before writing.
+- An injected failure after the full batch insert rolls back both raw evidence
+  and prices in PostgreSQL. Files remain available for an offline retry.
+- A retryable lock exception rolls back the first attempt, retries the same
+  validated capture once, and commits one batch/24 prices. This injection tests
+  retry/rollback wiring; existing adapter tests cover real advisory locks.
+- A controlled conflicting price creates a quarantine record without changing
+  accepted prices. Replaying the original cannot clear that quarantine.
+- Both 23h and 25h delivery days return exit 2 with
+  `UNSUPPORTED_DST_DELIVERY`, expected period count and `archive_written=false`,
+  before HTTP/DB access. This is explicit refusal, not successful DST ingestion
+  or a persisted database quarantine record. Monitoring must retain this event.
+
+Collector exit 0 means validated/accepted/replayed; 1 means failure; 2 means
+blocked/quarantined. Keep stdout/stderr events and the evidence directory.
+Investigate exit 1/2; do not auto-clear quarantine or overwrite accepted rows.
+The scheduler's 10:35 Warsaw collection gate is distinct from the model's
+D-1 09:50 evidence gate. Neither publication nor acquisition timestamps may
+be backdated to turn recovered reference prices into pre-cutoff PK5 evidence.
+
+## Read-only reconciliation and remaining acceptance gates
+
+The existing 18-day fixture contains 432 reference TGE prices; it adds no PK5
+timestamps. A live archive difference report has not been produced in this
+cycle: no authorized read-only DSN file was provided or read. Do not fetch
+production variables to manufacture one. When authorized access is available,
+the existing `shadow_readonly_audit.py --dsn-file PRIVATE_PATH --start-day
+2026-11-05 --end-day 2026-11-30 --reference CSV_PATHS...` accepts those reference
+CSVs and enforces a read-only transaction. Keep missing, differing and invalid
+days visible; do not import the comparison into the existing archive.
+
+Remaining gates before a production approval request: review the read-only
+reconciliation; map this tested invocation/role contract to the actual service
+entry point without changing the active schedule; confirm external monitoring
+of errors/DST refusal and evidence durability; review the target production
+adapter and role grants. Complete 30/60/90-day model windows are not a KM1
+collector acceptance prerequisite. This isolated adapter cannot be deployed
+against production simply by changing its DSN.
+
+## Rollback plan for review (not executed)
+
+1. Before an approved cutover, record the current service revision, command and
+   schedule, and retain immutable evidence plus a read-only archive report.
+2. On error/quarantine or missed collection, stop the new writer first and keep
+   its events/files. Prevent overlapping old/new collectors.
+3. After approval, restore the recorded previous service revision/command and
+   scheduling configuration. Verify one collector and its health checks.
+4. Do not reverse database rows, delete evidence or clear quarantine. Reconcile
+   any uncertain date read-only; any repair requires a separate reviewed action.
+
+This cycle does not request or imply permission for a production cutover.

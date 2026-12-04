@@ -58,6 +58,34 @@ def _guard(conn):
         raise ValueError('Dedicated autocommit connection required for transaction ownership')
 
 
+def require_append_only_writer(conn):
+    """Fail closed before ingest if the effective identity can rewrite evidence.
+
+    Provision the schema separately with an administrator. This verifies effective
+    privileges (including PUBLIC, inherited roles and column grants), not a role name.
+    The transaction and runtime adapter remain restricted to the isolated database.
+    """
+    _guard(conn)
+    if conn.execute('SELECT rolsuper OR rolcreaterole FROM pg_roles WHERE rolname = current_user').fetchone()[0]:
+        raise ValueError('Append-only writer must not administer roles')
+    for table in ('batches', 'prices', 'quarantine'):
+        relation = 'fix1_shadow_test.' + table
+        ready = conn.execute('SELECT to_regclass(%s)', (relation,)).fetchone()[0]
+        if ready is None:
+            raise ValueError('Administrator must provision the isolated archive first')
+        allowed, forbidden = conn.execute('''
+            SELECT has_table_privilege(current_user, %s, 'SELECT')
+                   AND has_table_privilege(current_user, %s, 'INSERT'),
+                   has_table_privilege(current_user, %s, 'UPDATE,DELETE,TRUNCATE,TRIGGER')
+                   OR has_any_column_privilege(current_user, %s, 'UPDATE')
+                   OR pg_has_role(current_user, (SELECT relowner FROM pg_class WHERE oid = %s::regclass), 'MEMBER')
+        ''', (relation,) * 5).fetchone()
+        if not allowed or forbidden:
+            raise ValueError('Archive writer requires SELECT/INSERT without mutation or ownership privileges')
+    if conn.execute("SELECT has_schema_privilege(current_user, 'fix1_shadow_test', 'CREATE')").fetchone()[0]:
+        raise ValueError('Archive writer must not create archive objects')
+
+
 def _lock_delivery_day(conn, day):
     # Reads after the lock must see writes committed while waiting for it.
     isolation = conn.execute('SHOW transaction_isolation').fetchone()[0]

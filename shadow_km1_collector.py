@@ -18,7 +18,10 @@ def main(argv=None):
     source.add_argument("--manifest", type=Path, help="Reuse an immutable capture without a network request")
     cli.add_argument("--evidence-root", type=Path, help="Parent for a unique capture directory")
     cli.add_argument("--write-test", action="store_true", help="Write only to explicit loopback fix1_shadow_test")
+    cli.add_argument("--require-append-only", action="store_true", help="Require pre-provisioned SELECT/INSERT identity before writing")
     args = cli.parse_args(argv)
+    if args.require_append_only and not args.write_test:
+        cli.error("--require-append-only requires --write-test")
     if (args.capture is None) != (args.evidence_root is None):
         cli.error("--evidence-root is required with --capture and forbidden with --manifest")
     dsn = os.getenv("FIX1_SHADOW_TEST_DSN") if args.write_test else None
@@ -39,6 +42,11 @@ def main(argv=None):
             phase = "isolated_write"
             from shadow_postgres_archive import connect_test_database
             with connect_test_database(dsn) as conn:
+                if args.require_append_only:
+                    phase = "writer_permissions"
+                    from shadow_postgres_archive import require_append_only_writer
+                    require_append_only_writer(conn)
+                    phase = "isolated_write"
                 result = ingest_manifest(manifest, conn=conn, retry_lock=True)
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",

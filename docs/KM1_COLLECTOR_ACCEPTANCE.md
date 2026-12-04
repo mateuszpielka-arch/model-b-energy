@@ -34,3 +34,9 @@ difference manifest; confirm monitored replay/conflict behaviour and plan
 a rollback of the service without rewriting accepted rows. Only the
 user-approved production cutover may alter Railway. Do not block testing the
 collector on having a complete 30/60/90-day model-comparison dataset.
+
+
+The strict scheduling-login rehearsal, tested privilege contract, remaining gates
+and rollback procedure are documented in [KM1_APPEND_ONLY_REHEARSAL.md](KM1_APPEND_ONLY_REHEARSAL.md).
+Enable `FIX1_KM1_REQUIRE_APPEND_ONLY=1` together with isolated write mode for
+this acceptance; the compatibility write mode alone does not certify permissions.
