@@ -1,6 +1,7 @@
 """KM1 scheduler acceptance under a real, non-owner PostgreSQL login."""
 from contextlib import redirect_stdout, redirect_stderr
-from datetime import datetime
+from datetime import date, datetime
+from hashlib import sha256
 from io import StringIO
 import json
 import os
@@ -15,6 +16,7 @@ from uuid import uuid4
 from shadow_km1_cron import main
 from shadow_postgres_archive import archive_batch, connect_test_database, initialize
 from test_shadow_km1_cron import fixture_raw
+from test_shadow_km1_collector import run_cli
 
 DSN = os.getenv('FIX1_SHADOW_TEST_DSN')
 INSTANT = datetime.fromisoformat('2026-12-04T09:45:00+00:00')
@@ -118,9 +120,11 @@ class AppendOnlyAcceptanceTests(unittest.TestCase):
         ):
             code, result = tick()
         self.assertEqual((code, result['phase']), (1, 'isolated_write'))
+        self.assertEqual((result['lock_retries'], result['lock_retry_delays_seconds']), (0, []))
         self.assertEqual(self.counts(), (0, 0, 0))
         saved = list(Path(self.tmp.name).glob('*/manifest.json'))
         self.assertEqual(len(saved), 1)  # Original capture remains available for an offline retry.
+        self.assertEqual(Path(result['manifest']), saved[0])
         with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)):
             code, result = tick()
         self.assertEqual((code, result['inserted_periods'], self.counts()), (0, 24, (1, 24, 0)))
@@ -210,3 +214,71 @@ with patch('tools.capture_tge_validation._fetch_session', return_value=(200, fix
             fetch.assert_not_called()
             connect.assert_not_called()
         self.assertEqual(self.counts(), (0, 0, 0))
+
+    def test_real_day_lock_retries_under_restricted_scheduler_login(self):
+        from psycopg.conninfo import make_conninfo
+        key = date(2026, 12, 5).toordinal()
+        self.admin.execute('SELECT pg_advisory_lock(716101, %s)', (key,))
+        observed = []
+        def unlock_after_rollback(delay):
+            observed.append(delay)
+            self.assertEqual(self.counts(), (0, 0, 0))
+            self.assertTrue(self.admin.execute('SELECT pg_advisory_unlock(716101, %s)', (key,)).fetchone()[0])
+        try:
+            with patch.dict(os.environ, {'FIX1_SHADOW_TEST_DSN': make_conninfo(
+                self.writer_dsn, options='-c lock_timeout=100ms'
+            )}), patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)) as fetch, patch(
+                'shadow_ingest_manifest.sleep', side_effect=unlock_after_rollback
+            ) as wait:
+                code, result = tick()
+            self.assertEqual((code, result['lock_retries'], result['lock_retry_delays_seconds']), (0, 1, [0.25]))
+            self.assertEqual(observed, [0.25])
+            self.assertEqual((result['days_by_status'], self.counts()), ({'INSERT': 1}, (1, 24, 0)))
+            fetch.assert_called_once()
+            wait.assert_called_once_with(0.25)
+        finally:
+            self.admin.execute('SELECT pg_advisory_unlock_all()')
+
+    def test_exhausted_real_lock_preserves_manifest_for_offline_resume(self):
+        from psycopg.conninfo import make_conninfo
+        key = date(2026, 12, 5).toordinal()
+        self.admin.execute('SELECT pg_advisory_lock(716101, %s)', (key,))
+        observed = []
+        def observe_rollback(delay):
+            observed.append(delay)
+            self.assertEqual(self.counts(), (0, 0, 0))
+        try:
+            with patch.dict(os.environ, {'FIX1_SHADOW_TEST_DSN': make_conninfo(
+                self.writer_dsn, options='-c lock_timeout=100ms'
+            )}), patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)) as fetch, patch(
+                'shadow_ingest_manifest.sleep', side_effect=observe_rollback
+            ) as wait:
+                code, failed = tick()
+            self.assertEqual((code, failed['phase'], failed['error_type']), (1, 'isolated_write', 'LockNotAvailable'))
+            self.assertEqual((failed['lock_retries'], failed['lock_retry_delays_seconds']), (2, [0.25, 0.5]))
+            self.assertEqual(observed, [0.25, 0.5])
+            self.assertEqual(wait.call_count, 2)
+            self.assertEqual(self.counts(), (0, 0, 0))
+            fetch.assert_called_once()
+            manifest = Path(failed['manifest'])
+            self.assertTrue(manifest.is_file())
+            self.assertEqual(list(Path(self.tmp.name).glob('*/manifest.json')), [manifest])
+            evidence = {p: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}
+            metadata = json.loads(evidence[manifest])['entries'][0]
+            self.assertEqual(metadata['raw_sha256'], sha256(self.raw).hexdigest())
+            self.assertNotIn(self.password, json.dumps(failed))
+            self.assertNotIn(self.writer_dsn, json.dumps(failed))
+        finally:
+            self.admin.execute('SELECT pg_advisory_unlock_all()')
+
+        with patch('tools.capture_tge_validation._fetch_session', side_effect=AssertionError('offline resume must not fetch')) as fetch:
+            for status, inserted in (('INSERT', 24), ('REPLAY', 0)):
+                code, result = run_cli('--manifest', manifest, '--write-test', '--require-append-only')
+                self.assertEqual((code, result['days_by_status'], result['inserted_periods']), (0, {status: 1}, inserted))
+                self.assertEqual((result['lock_retries'], result['lock_retry_delays_seconds']), (0, []))
+                self.assertEqual(result['results'][0]['accepted_capture']['raw_sha256'], metadata['raw_sha256'])
+                accepted = self.admin.execute('SELECT retrieved_at::text FROM fix1_shadow_test.batches').fetchone()[0]
+                self.assertEqual(datetime.fromisoformat(accepted), datetime.fromisoformat(metadata['retrieved_at_utc']))
+            fetch.assert_not_called()
+        self.assertEqual(self.counts(), (1, 24, 0))
+        self.assertEqual({p: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}, evidence)

@@ -93,3 +93,31 @@ against production simply by changing its DSN.
    any uncertain date read-only; any repair requires a separate reviewed action.
 
 This cycle does not request or imply permission for a production cutover.
+
+
+## Real lock contention and offline resume
+
+The scheduler acceptance now also uses a real PostgreSQL advisory lock held
+by another connection. Its restricted writer connection has a stricter 100ms
+lock timeout; the adapter preserves it. Releasing the lock after the first
+rolled-back attempt allows the same captured evidence to commit once.
+Keeping the lock through all three attempts yields exit 1, zero batch/price/
+quarantine rows, and an intact manifest. These cases do not inject database
+exceptions; only the retry sleep is controlled to observe/release the lock.
+The earlier injected-failure test remains a separate atomicity check.
+
+Collector success and failure JSON now includes `lock_retries` and
+`lock_retry_delays_seconds`. The two permitted retry delays are 0.25 and 0.5
+seconds (three total attempts). The retry observer receives only a delay after
+transaction rollback; no exception text or DSN is passed to it. Failure JSON
+also includes `manifest` when a capture/manifest path is available; a failure
+before a manifest exists reports null. Keep existing event/status/phase fields
+when monitoring. No additional automatic download or repair is performed.
+
+After resolving the contention, use the returned immutable manifest with
+`python shadow_km1_collector.py --manifest PATH --write-test --require-append-only`.
+The acceptance test executes this offline INSERT, then REPLAY, with HTTP
+forbidden. It verifies all evidence file bytes, the accepted raw hash and
+original retrieved_at_utc remain unchanged, and no credentials appear in the
+error event. Non-lock failures remain immediate failures with zero retries;
+conflict quarantine still requires investigation and is not cleared by replay.

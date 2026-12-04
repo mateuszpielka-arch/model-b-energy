@@ -28,6 +28,7 @@ def main(argv=None):
     if args.write_test and not dsn:
         cli.error("--write-test requires FIX1_SHADOW_TEST_DSN; DATABASE_URL is never used")
     manifest = args.manifest
+    retry_delays = []
     phase = "capture"
     try:
         if args.capture is not None:
@@ -47,16 +48,22 @@ def main(argv=None):
                     from shadow_postgres_archive import require_append_only_writer
                     require_append_only_writer(conn)
                     phase = "isolated_write"
-                result = ingest_manifest(manifest, conn=conn, retry_lock=True)
+                result = ingest_manifest(manifest, conn=conn, retry_lock=True,
+                                         retry_observer=retry_delays.append)
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",
                           "status": "BLOCKED_BY_QUARANTINE" if blocked else "OK",
+                          "lock_retries": len(retry_delays),
+                          "lock_retry_delays_seconds": retry_delays,
                           "manifest": str(manifest), **result}, sort_keys=True))
         return 2 if blocked else 0
     except Exception as exc:
         # Never publish a DSN, local traceback or exception text from a database driver.
         print(json.dumps({"event": "km1_collector_acceptance", "status": "FAILED",
-                          "phase": phase, "error_type": type(exc).__name__}), file=sys.stderr)
+                          "phase": phase, "error_type": type(exc).__name__,
+                          "manifest": str(manifest) if manifest is not None else None,
+                          "lock_retries": len(retry_delays),
+                          "lock_retry_delays_seconds": retry_delays}), file=sys.stderr)
         return 1
 
 

@@ -40,3 +40,10 @@ The strict scheduling-login rehearsal, tested privilege contract, remaining gate
 and rollback procedure are documented in [KM1_APPEND_ONLY_REHEARSAL.md](KM1_APPEND_ONLY_REHEARSAL.md).
 Enable `FIX1_KM1_REQUIRE_APPEND_ONLY=1` together with isolated write mode for
 this acceptance; the compatibility write mode alone does not certify permissions.
+
+
+Lock-contention acceptance now covers real PostgreSQL locks through the
+restricted scheduler login, including exhausted retries and offline resume.
+Collector JSON reports `lock_retries`, `lock_retry_delays_seconds`, and the
+preserved `manifest` on write failure. Resume that same manifest after resolving
+the error; do not replace its acquisition timestamps with a new download.

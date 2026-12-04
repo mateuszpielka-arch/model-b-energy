@@ -155,7 +155,13 @@ def load_batches(manifest_path):
     return tuple(sorted(batches,key=lambda b:b[0].delivery_date))
 
 
-def ingest_manifest(manifest_path, *, conn=None, retry_lock=False):
+def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observer=None):
+    """Validate all evidence, then ingest; optionally observe bounded lock retries.
+
+    The observer receives only the upcoming delay, after the failed transaction
+    has rolled back. It receives no driver exception, connection or credentials.
+    Exhausting the final attempt propagates the original database error.
+    """
     # ALL file evidence is validated before opening any write transaction/DDL.
     batches = load_batches(manifest_path)
     if not retry_lock:
@@ -172,6 +178,8 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False):
             return _ingest_batches(batches, conn)
         except LockNotAvailable:
             # The failed transaction has already rolled back; retry the whole manifest.
+            if retry_observer is not None:
+                retry_observer(delay)
             sleep(delay)
     return _ingest_batches(batches, conn)
 
