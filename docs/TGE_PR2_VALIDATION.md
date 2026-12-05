@@ -9287,3 +9287,45 @@ integration acceptance still remain to close KM1; no production approval asked.
 
 No new snapshot-only work, backtest/ranking, filled PK5 timestamps, Railway or
 production/archive/FROZEN configuration changes, PR mutations or automations.
+
+
+## 2026-12-05 — KM1 standalone isolated candidate package
+
+Verified head 67a34aa7d621c1028648136beb58c7e4603a10d9 and PR #2 open with
+separate unchanged head. Prior CI 47488555263 completed success:
+1002 tests OK in 356.143s; no prior job running. Fresh branch head checked
+before writing via expected-head CAS. No parallel modification or deployment.
+
+Added shadow_km1_package.py: fixed reviewed source closure, static local import
+check, no production collector/model/config/fixtures/environment values, fixed
+ZIP order/timestamps/permissions, per-source hashes and exclusive atomic
+publication without replacing existing output. CLI checks clean tracked sources
+and compares captured bytes to the declared full Git revision before publication.
+Manifest/receipt explicitly distinguish verified Git source from a caller label.
+Package main invokes the existing no-argument scheduler; all isolated connection
+guards and fixed schemas remain unchanged. This is not a production adapter.
+
+Added requirements-km1-candidate.txt with versions observed in prior successful
+CI: lxml 6.2.1, psycopg/binary 3.3.9, typing_extensions 4.16.0. Production
+requirements.txt is unchanged. Existing test-branch CI uses those pins, runs
+the full suite, builds the verified package and retains a 14-day Actions artifact
+only after successful tests. No new workflow, service or automation is created.
+
+Seven new tests cover deterministic contents/hash closure, no overwrite,
+missing/symlink/unreviewed imports, actual Git verification, ZIP-origin imports
+from outside the checkout, standard-day/DST scheduler behaviour and restricted
+PostgreSQL insert/replay into both isolated archives with unchanged model
+sentinels. PYTHONPATH is cleared; HTTP is fixture-controlled; no production
+modules/credentials are included. Runtime evidence stays outside the package.
+
+Local Python compilation and an actual bundle build from fetched current sources
+passed: deterministic bytes, manifest hashes and no-overwrite checks. Local
+Git verification/isolated PostgreSQL execution are not claimed; full CI will
+execute those tests and the build/upload stages. Inspect terminal status and
+artifact receipt before claiming this candidate accepted. Documentation and
+backout boundaries: docs/KM1_ISOLATED_CANDIDATE.md.
+
+No new PK5 snapshots or times, backtest/ranking, Railway changes, production/
+archive/FROZEN changes, deployments or PR mutations. Actual archive differences,
+target integration/storage/topology/monitoring remain to close KM1; no production
+approval requested. Existing 18-day TGE evidence stays reference-only.

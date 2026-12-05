@@ -1,0 +1,5 @@
+# Versions observed in successful isolated CI 47488555263 (Python 3.12/Linux).
+# Separate candidate dependencies; production requirements.txt is unchanged.
+lxml==6.2.1
+psycopg[binary]==3.3.9
+typing_extensions==4.16.0

@@ -6,6 +6,7 @@ on:
       - 'shadow_*.py'
       - 'tge_*.py'
       - 'tests/**'
+      - 'requirements-km1-candidate.txt'
       - '.github/workflows/fix1-shadow-postgres.yml'
 permissions:
   contents: read
@@ -34,5 +35,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'psycopg[binary]>=3.2,<4' lxml
+      - run: python -m pip install -r requirements-km1-candidate.txt
       - run: python -m unittest discover -s tests -v
+      - name: Build isolated KM1 source candidate
+        run: python shadow_km1_package.py --output "$RUNNER_TEMP/km1-candidate.pyz"
+      - name: Retain isolated KM1 source candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: km1-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/km1-candidate.pyz
+          if-no-files-found: error
+          retention-days: 14

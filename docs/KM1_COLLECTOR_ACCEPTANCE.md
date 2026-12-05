@@ -115,3 +115,9 @@ The archive-difference path now also accepts a bounded explicit price export,
 without opening a database. See [KM1_EXPORT_RECONCILIATION.md](KM1_EXPORT_RECONCILIATION.md).
 The supplied SQL is exercised with a SELECT-only login in isolation; a real
 authorized archive export/report is still outstanding.
+
+
+The collector now has a fixed-source standalone Python candidate build and
+outside-checkout scheduler acceptance. See [KM1_ISOLATED_CANDIDATE.md](KM1_ISOLATED_CANDIDATE.md)
+for Git/hash verification, pinned test dependencies, CI artifact and runtime/
+backout limits. This remains an isolated package, not a production adapter.
