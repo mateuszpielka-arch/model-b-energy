@@ -51,8 +51,12 @@ class BootstrapPostgresTests(unittest.TestCase):
         from psycopg import sql
         from psycopg.conninfo import make_conninfo
         from psycopg.errors import InsufficientPrivilege
+        # A working app login must not depend on PUBLIC's database CONNECT grant.
+        self.admin.execute(sql.SQL("REVOKE CONNECT ON DATABASE {} FROM PUBLIC").format(sql.Identifier(self.database)))
         self.apply()
         self.assert_original_data()
+        self.assertTrue(self.admin.execute("SELECT has_database_privilege(%s,current_database(),'CONNECT')",
+                                           (self.writer,)).fetchone()[0])
         self.assertEqual(self.admin.execute("SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls FROM pg_roles WHERE rolname=%s",
                                            (self.writer,)).fetchone(), (True, False, False, False, False))
         self.assertFalse(self.admin.execute("SELECT pg_has_role(%s,%s,'MEMBER')", (self.writer,self.owner)).fetchone()[0])
@@ -112,6 +116,19 @@ class BootstrapPostgresTests(unittest.TestCase):
             self.apply()
         self.assertEqual(self.admin.execute("SELECT nspowner FROM pg_namespace WHERE nspname='fix1_evidence'").fetchone()[0], owner_before)
         self.assertIsNone(self.admin.execute("SELECT to_regclass('fix1_evidence.batches')").fetchone()[0])
+        self.assertEqual(self.admin.execute("SELECT count(*) FROM pg_roles WHERE rolname IN (%s,%s)",
+                                           (self.writer,self.owner)).fetchone()[0], 0)
+        self.assert_original_data()
+
+    def test_public_database_create_privilege_is_refused_without_rewriting_acl(self):
+        from psycopg import sql
+        from psycopg.errors import RaiseException
+        self.admin.execute(sql.SQL("GRANT CREATE ON DATABASE {} TO PUBLIC").format(sql.Identifier(self.database)))
+        before = self.admin.execute("SELECT datacl::text FROM pg_database WHERE datname=current_database()").fetchone()[0]
+        with self.assertRaises(RaiseException):
+            self.apply()
+        self.assertEqual(self.admin.execute("SELECT datacl::text FROM pg_database WHERE datname=current_database()").fetchone()[0], before)
+        self.assert_not_provisioned()
         self.assertEqual(self.admin.execute("SELECT count(*) FROM pg_roles WHERE rolname IN (%s,%s)",
                                            (self.writer,self.owner)).fetchone()[0], 0)
         self.assert_original_data()

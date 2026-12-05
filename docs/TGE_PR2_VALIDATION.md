@@ -9459,3 +9459,26 @@ monitoring and reviewed cutover/approval remain open. See KM1_BOOTSTRAP_PLAN.md
 for precise scope and backout without dropping evidence or rewriting archives.
 No new PK5 snapshots/times, backtest/ranking, Railway changes, deployments,
 existing archive/FROZEN changes or PR mutations were performed.
+
+
+### Confirmed bootstrap-plan acceptance and explicit database access
+
+Initial CI 47504385326 completed SUCCESS: focused bootstrap tests and full
+1031-test suite passed (see retained job logs). Review SQL and verified source
+package were built/uploaded. Before further writes, that job was terminal and
+the branch head was rechecked.
+
+A review then found the initial provisioning/login test depended on default
+PUBLIC CONNECT. The SQL now explicitly grants CONNECT on its exact quoted bound
+database. The positive login test revokes PUBLIC CONNECT only in its disposable
+database before applying the plan; the new role must still connect and insert.
+One additional case gives PUBLIC database CREATE in a disposable database and
+requires refusal/rollback without rewriting that pre-existing ACL. The plan
+checks effective database CREATE as well as schema/sequence privileges.
+
+Backout documentation now makes stopped collection the safe default until an
+older writer's UPDATE/UPSERT credentials are reviewed; a broad-privilege legacy
+writer is not automatically restored against preserved accepted prices.
+The change is submitted to the focused/native checks and full regression again;
+no result of that rerun is claimed before terminal completion. No production
+database ACL, role, archive, runtime mapping or service was changed.

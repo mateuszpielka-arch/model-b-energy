@@ -29,10 +29,10 @@ advisory lock. All statements are enclosed by one BEGIN/COMMIT.
 - A fixed fix1_evidence namespace owned by the owner role, with batches,
   UTC-period prices and quarantine tables matching the established ledger
   column/identity/key/FK contract.
-- Writer USAGE on the evidence/actual namespaces, SELECT/INSERT on the three
+- Writer CONNECT on the bound database, USAGE on the evidence/actual namespaces, SELECT/INSERT on the three
   evidence tables and existing actual.tge_fix1, and USAGE/SELECT on the batch
   sequence. No UPDATE/DELETE/TRUNCATE/TRIGGER, ownership or schema CREATE is
-  granted. Effective column/inherited/public privileges are checked.
+  granted. Effective database CREATE and column/inherited/public privileges are checked.
 - The existing actual.tge_fix1 is inspected for the exact seven-column contract,
   ordinary-table/no-RLS/no-rules/no-active-user-trigger behaviour and immediate
   primary key. No legacy price/time/hash row or model table is changed.
@@ -58,6 +58,9 @@ databases. They preserve 432 reference-seeded legacy prices and a FROZEN
 sentinel, exercise the new non-owner login's complete 24-period evidence INSERT
 and quarantine permission, and verify direct UPDATE/DELETE/TRUNCATE denial.
 
+The login test removes PUBLIC CONNECT in its disposable database, proving the
+explicit writer CONNECT grant is sufficient. Another case grants PUBLIC database
+CREATE and requires refusal/rollback with that pre-existing ACL left unchanged.
 Rerunning the plan must preserve existing evidence and legacy rows. Wrong
 database binding, an unsafe pre-existing role, an unreviewed namespace owner,
 evidence type drift and an active actual-table trigger must refuse without
@@ -89,3 +92,12 @@ accepted rows and quarantine; do not DROP a schema or rewrite prices to undo a
 code rollout. Credential provisioning or removal of newly granted access needs
 separate reviewed authorization. A failed transactional preparation is rolled
 back; it does not justify broad cleanup of an existing archive.
+
+
+Safe default during backout is to keep the new collector stopped and preserve
+forecast read-only access. A previous writer may resume only after reviewing
+its UPDATE/UPSERT path and credentials against the preserved accepted archive;
+do not automatically restore an older broad-privilege writer that can overwrite
+those rows. The new restricted login alone cannot safely run a legacy UPSERT
+that requires UPDATE. This is a cutover review gate, not a production action
+performed by this task.

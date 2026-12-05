@@ -140,6 +140,7 @@ BEGIN
  END IF;
 END;
 $km1_schema$;
+GRANT CONNECT ON DATABASE "{database}" TO {writer};
 GRANT USAGE ON SCHEMA fix1_evidence,actual TO {writer};
 GRANT SELECT,INSERT ON fix1_evidence.batches,fix1_evidence.prices,
                        fix1_evidence.quarantine,actual.tge_fix1 TO {writer};
@@ -157,10 +158,11 @@ BEGIN
    RAISE EXCEPTION 'KM1 effective privileges are not append-only';
   END IF;
  END LOOP;
- IF has_schema_privilege('{writer}','actual','CREATE')
+ IF has_database_privilege('{writer}',current_database(),'CREATE')
+    OR has_schema_privilege('{writer}','actual','CREATE')
     OR has_schema_privilege('{writer}','fix1_evidence','CREATE')
     OR has_sequence_privilege('{writer}','fix1_evidence.batches_id_seq','UPDATE') THEN
-  RAISE EXCEPTION 'KM1 schema/sequence privileges are excessive';
+  RAISE EXCEPTION 'KM1 database/schema/sequence privileges are excessive';
  END IF;
 END;
 $km1_permissions$;
