@@ -72,16 +72,19 @@ The existing test-branch CI performs the focused bootstrap check, then the full
 regression suite. Only success builds the source candidate and the review-only
 SQL in the same Actions artifact. The published SQL is bound to
 fix1_shadow_test, not a production database. Its hash appears in the job log.
-The plan is an additional review document; it is not embedded into or executed
-by the scheduler ZIP.
+The full plan remains a review artifact and is never executed by the scheduler.
+The candidate includes the render-only module to reuse its catalog-validation
+fragment; runtime never runs its role, DDL or grant statements.
 
 ## Remaining integration and backout
 
-The current guarded runtime still uses fix1_shadow_test as its canonical ledger.
-It is **not yet wired to fix1_evidence**. Do not start a service against this
-new namespace by assumption. Runtime mapping/preflight, a usable authorized
-read-only archive difference report, target storage/topology/monitoring and
-an explicit approved cutover remain necessary before production readiness.
+The guarded runtime defaults to fix1_shadow_test. The explicit test-only
+mapping and preflight for fix1_evidence are documented in
+[KM1_EVIDENCE_CONTRACT_REHEARSAL.md](KM1_EVIDENCE_CONTRACT_REHEARSAL.md).
+Both modes still refuse remote/non-test databases. A reviewed production adapter,
+a usable authorized read-only archive difference report, target storage/topology/
+monitoring and an explicit approved cutover remain necessary before production
+readiness.
 No complete 30/60/90-day model dataset is required for these preparation tests.
 
 Before approved application, retain the previous command/revision/schedule,

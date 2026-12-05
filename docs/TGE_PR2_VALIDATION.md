@@ -9523,3 +9523,39 @@ See docs/KM1_EVIDENCE_CONTRACT_REHEARSAL.md for invocation and backout limits.
 No production secrets, Railway mutations, PR changes or fabricated PK5 times.
 Live authorized archive export/difference report and production adapter remain
 outstanding; no production readiness or completed KM1 claim.
+
+
+### 2026-12-05 — prepared ledger acceptance receipt
+
+Implementation commit: d2362366e68942007d04229f3e8300f46e94ebbf.
+[CI run 47509643210](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47509643210),
+job 145641779234: completed/success, including build and artifact upload.
+Logs: 11 bootstrap tests in 4.806s, 12 new prepared-ledger tests in 7.161s,
+1044 full-suite tests in 342.841s, all OK. No native tests were replaced
+with local mocks; the native run used the existing disposable PostgreSQL16 CI.
+
+[Candidate artifact 15928004540](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47509643210/artifacts/15928004540)
+contains the 17-file source candidate and review SQL. Inner PYZ SHA256:
+faea7ceaf9a6c542de73a025d2d6c20983e7515aacbbe149333915017f69e462;
+source_revision_verified=true for implementation commit above.
+Outer Actions ZIP digest (not PYZ digest):
+ca624b2d03b585eb4efa73478de7ca0b99a662d3f331241c36036b3ad65c700b.
+
+Confirmed scheduler insert/replay through provisioned fix1_evidence + actual
+contracts with a restricted login, no old canonical namespace, preserved raw
+bytes/first metadata, transactional source/H12-target failures followed by
+offline same-manifest recovery, sticky partial-target quarantine, drift refusal,
+real day-lock retry from an idle session after rollback, and durable 23/25h
+refusals. Existing 432 reference fixture prices and FROZEN sentinel preserved.
+
+This receipt is documentation-only; executable revision/artifact remain the
+implementation commit. The bootstrap guide's obsolete runtime-mapping and
+package-content statements were corrected. Railway, production archive,
+production configuration, FROZEN and PR #2 were not modified.
+Remaining KM1 gates: reviewed remote production adapter, authenticated effective
+target privileges/catalog/authorized read-only archive differences, durable
+volume/single-writer cutover and explicit production approval. No production
+approval requested before those concrete release gates are ready.
+
+Review SQL SHA256 (bound to disposable fix1_shadow_test, never applied remotely):
+ac03ea1cd9d6a0fc0c9f88d4488a3a6f7f6bf41f9a5a3383dd6d96231641e0f4.

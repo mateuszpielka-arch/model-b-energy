@@ -63,9 +63,10 @@ sentinel are checked for preservation. Six additional local tests cover guard,
 missing schema/no DDL, flag pairing and read-only catalog-fragment reuse.
 
 At implementation commit, local checks: 6 new + 4 bootstrap-plan + 8 config
-tests passed, and deterministic 17-file candidate build passed. Native
-PostgreSQL/full-suite CI outcome is recorded separately in the progress
-checkpoint after execution; this document does not predeclare success.
+tests passed, and deterministic 17-file candidate build passed. Native PostgreSQL CI run 47509643210 passed: 11 bootstrap tests, 12 prepared-ledger
+tests and 1044 full-suite tests. Build/upload succeeded for executable revision
+d2362366e68942007d04229f3e8300f46e94ebbf. Artifact 15928004540 contains the
+candidate and review SQL; detailed hashes and timings are in the checkpoint.
 
 Backout in isolation: stop the candidate and retain all evidence/manifests,
 accepted rows and quarantine; inspect sanitized outcome and resume that same
