@@ -120,11 +120,15 @@ def connection_parameters(contract, fields):
                 autocommit=True)
 
 
-def connect_transport(contract, dsn):
+def connect_transport(contract, dsn, *, read_only=False):
     """Open/verify transport; archive guards remain unchanged, including loopback."""
+    if type(read_only) is not bool:
+        raise ValueError("Read-only transport mode requires an explicit boolean")
     import psycopg
     from psycopg.conninfo import conninfo_to_dict
     parameters = connection_parameters(contract, conninfo_to_dict(dsn))
+    if read_only:
+        parameters["options"] += " -c default_transaction_read_only=on -c statement_timeout=30000"
     certificate = _certificate(contract)
     # libpq reads a private verified snapshot, eliminating a pin/open replacement race.
     # A connection reset after this snapshot is removed fails closed; reopen instead.
@@ -136,6 +140,8 @@ def connect_transport(contract, dsn):
         if not conn.pgconn.ssl_in_use or (conn.info.dbname, conn.info.user, conn.info.host, conn.info.hostaddr, conn.info.port) != (
                 contract.database, contract.user, contract.host, contract.hostaddr, contract.port):
             raise ValueError("Connected transport differs from reviewed identity or TLS contract")
+        if read_only and conn.execute("SHOW default_transaction_read_only").fetchone()[0] != "on":
+            raise ValueError("Database did not enforce read-only connection defaults")
         with conn.transaction():
             conn.execute("SET TRANSACTION READ ONLY")
             observed = conn.execute("""SELECT current_database(),session_user,current_user,ssl,version,
@@ -150,11 +156,13 @@ def connect_transport(contract, dsn):
         raise
 
 
-def connect_archive_session(contract, dsn):
+def connect_archive_session(contract, dsn, *, read_only=False):
     """Explicit candidate API; verify transport and provisioned append-only target."""
+    if type(read_only) is not bool:
+        raise ValueError("Read-only archive mode requires an explicit boolean")
     from shadow_postgres_archive import _CandidateArchiveConnection, _CANDIDATE_HANDOFF, require_append_only_writer
     from shadow_km1_legacy_projection import require_legacy_test_writer
-    raw = connect_transport(contract, dsn)
+    raw = connect_transport(contract, dsn, **({"read_only": True} if read_only else {}))
     try:
         session = _CandidateArchiveConnection(raw, contract, _CANDIDATE_HANDOFF)
         require_append_only_writer(session)

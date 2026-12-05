@@ -9897,3 +9897,29 @@ review with explicit production approval. The isolated variant and documented
 stop/preserve/same-manifest recovery are ready for that review; no live approval
 request or production invocation in this stage. No 30/60/90-day dataset gate was
 used to postpone collector acceptance.
+
+
+### 2026-12-05 — startup-read-only target preflight and price audit (CI pending)
+
+Fresh baseline dfbd9e35b850a1a68223a9284b86b0e3efcc9596; previous CI
+47536444136 completed/success with 1096 full tests; PR #2 open/separate.
+Added explicit read_only boolean to verified transport/archive factory:
+startup default_transaction_read_only=on and 30s statement timeout precede all
+SQL and are checked. Normal writer defaults unchanged.
+
+Added source-checkout shadow_km1_preflight.py: validate original 1..31-day
+reference before credential input, use verified TLS/read-only snapshots to
+reuse the existing bounded price comparison and independently check candidate
+writer readiness. A blocked/unprepared/SELECT-only writer does not discard the
+price report. READY_FOR_REVIEW is never production approval/admission; no
+repairs or credential/driver-message echo. The preflight tool is intentionally
+outside the candidate ZIP closure; its transport changes remain inside it.
+
+Added 5 local cases + 6 native tests for exact 432-price report, INSERT denial
+with writer rights, preserved role defaults/ACL/sequence/FROZEN, changed/missing
+price rows without repair, unprepared namespace, SELECT-only reader and
+source CLI outside checkout/TLS failure. Local 5+7+5+5 checks and deterministic
+18-file candidate build passed; native/full CI pending at implementation commit.
+See docs/KM1_READ_ONLY_TARGET_PREFLIGHT.md. All tests use fresh guarded private
+TLS DBs, not production credentials/targets. No Railway/config/archive/JWCD90/
+FROZEN/PR changes, new automation, PK5 timestamps/snapshots or ranking.

@@ -81,6 +81,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_km1_archive_session*.py' -v
       - name: Validate explicit candidate scheduler in disposable TLS database
         run: python -m unittest discover -s tests -p 'test_km1_candidate_scheduler*.py' -v
+      - name: Validate read-only target preflight and price reconciliation
+        run: python -m unittest discover -s tests -p 'test_km1_preflight*.py' -v
       - name: Validate KM1 bootstrap plan in isolation
         run: python -m unittest discover -s tests -p 'test_km1_bootstrap*.py' -v
       - name: Validate prepared KM1 ledger through isolated candidate
