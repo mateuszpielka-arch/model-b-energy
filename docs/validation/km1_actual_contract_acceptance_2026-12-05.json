@@ -1,0 +1,37 @@
+{
+  "event": "km1_actual_contract_isolated_acceptance",
+  "code_revision": "ad41882b27f4a47f5acbb48f4d8fcc8919a5190f",
+  "workflow_run": 47500143780,
+  "job": 145612090396,
+  "conclusion": "success",
+  "tests_run": 1021,
+  "test_seconds": 643.428,
+  "artifact": {
+    "id": 15924044105,
+    "url": "https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47500143780/artifacts/15924044105",
+    "pyz_sha256": "870bcf021536a3b6e8a8a299afca3ccaffc669ff6825b55a3c7cc52e93c71ef0",
+    "source_revision_verified": true
+  },
+  "tested_scope": "disposable_loopback_databases_and_fixture_HTTP",
+  "accepted": [
+    "standalone_scheduler_actual_name_insert_replay",
+    "restricted_writer_DML_denials",
+    "canonical_and_projection_rollback",
+    "same_manifest_offline_recovery",
+    "clean_SQL_error_JSON_no_pipeline_warning",
+    "sticky_quarantine_existing_rows_and_metadata_retained",
+    "default_target_and_FROZEN_unchanged",
+    "package_source_Git_verification"
+  ],
+  "live_catalog_evidence": "km1_actual_catalog_2026-12-05T083126Z.json",
+  "live_price_reconciliation_performed": false,
+  "production_deployed": false,
+  "production_ready": false,
+  "km1_complete": false,
+  "remaining": [
+    "actual_read_only_archive_price_difference_report",
+    "target_canonical_storage_and_privileges",
+    "target_topology_volume_and_monitoring",
+    "reviewed_production_integration_and_user_approval"
+  ]
+}

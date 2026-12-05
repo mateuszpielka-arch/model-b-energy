@@ -9404,3 +9404,15 @@ timestamp. No prices/credentials were requested and no database mutation was
 made. Nullability/table kind/rules/triggers/RLS/effective writer privileges and
 actual price/source rows remain unverified by this tool. This is not the
 outstanding live archive difference report or production cutover approval.
+
+
+### Confirmed terminal acceptance of ad41882
+
+CI 47500143780/job 145612090396 completed SUCCESS: **1021 tests OK in 643.428s**.
+The actual-target H12, canonical CHECK failure and default-target H12 JSON/rollback
+cases all passed. Verified candidate source revision ad41882b27f4a47f5acbb48f4d8fcc8919a5190f
+was built and uploaded as artifact 15924044105, PYZ SHA-256
+870bcf021536a3b6e8a8a299afca3ccaffc669ff6825b55a3c7cc52e93c71ef0.
+Receipt: docs/validation/km1_actual_contract_acceptance_2026-12-05.json.
+This checkpoint-only follow-up does not change tested executable files or
+claim a production deployment/live price MATCH. PR #2 stays open and untouched.
