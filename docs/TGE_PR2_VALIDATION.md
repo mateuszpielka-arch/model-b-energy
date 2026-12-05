@@ -9923,3 +9923,43 @@ source CLI outside checkout/TLS failure. Local 5+7+5+5 checks and deterministic
 See docs/KM1_READ_ONLY_TARGET_PREFLIGHT.md. All tests use fresh guarded private
 TLS DBs, not production credentials/targets. No Railway/config/archive/JWCD90/
 FROZEN/PR changes, new automation, PK5 timestamps/snapshots or ranking.
+
+
+### 2026-12-05 — verified read-only target preflight receipt
+
+Implementation b459bb65c53b08f4584475d9b34f1952b3bd6b6a; isolated PostgreSQL 16/TLS CI
+47542345021, job 145743239902 completed/success. Focused stages:
+12 transport (3.398s), 11 TLS scheduler (7.887s), 11 candidate sessions
+(5.020s), 12 candidate scheduler (9.718s), **11 read-only preflight
+(6.671s)**, 12 bootstrap (4.381s), 17 prepared-ledger (9.678s).
+Full discovery: **1107 tests, 381.879s, OK, no skips**. Build and artifact
+upload steps completed/success. The six native new cases passed alongside
+five local cases; disposable fixtures, never a production archive/credential.
+
+Artifact 15941867956, retained through 2026-12-19:
+https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47542345021
+Inner 18-file PYZ SHA256:
+21c962a2ddec40c05f7972f400e8fb388c1f9c50cb1fc0ba3a2fa0f7a35a1249
+Source revision verified against Git in CI, production_ready=false.
+Outer Actions ZIP SHA256 (different object):
+15e885cc3c65fae7471b6a6bfaea8c37fbc6111fbd33394d83db147872e0206e
+Local deterministic two-build check had source_revision_verified=false,
+because scratch is not a Git checkout; the CLI's strict Git check correctly
+refused there. CI supplied the verified checkout build. No local strict-build
+success is claimed.
+
+Read-only acceptance covered all 432 known reference prices; permitted INSERT
+was rejected by PostgreSQL READ ONLY; fixture price/hour/day differences were
+reported without repair. Before/after assertions preserved target rows,
+role defaults, ACLs, sequence state and FROZEN sentinel. Separate writer
+readiness failure retained price audit for SELECT-only/unprepared targets.
+These are fixture results, not a live difference report or production approval.
+No PK5 times were added or inferred, and references are not admitted to models.
+
+Fresh head and PR #2 were checked before the receipt: no intervening commit;
+PR #2 remains open with head 5e993ee966458af7457a074c6083e3cf383d6ca9.
+No Railway, production archive/config/deployment, JWCD90, FROZEN or PR changes.
+Remaining operational gates: separately authorized target TLS/CA and read-only
+access/export for actual 18-day comparison, durable storage and single-writer
+cutover/backout review, then explicit production approval. Existing rollback
+plan remains applicable; this source-only review tool does not enable writes.
