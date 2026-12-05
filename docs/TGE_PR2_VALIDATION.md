@@ -9416,3 +9416,46 @@ was built and uploaded as artifact 15924044105, PYZ SHA-256
 Receipt: docs/validation/km1_actual_contract_acceptance_2026-12-05.json.
 This checkpoint-only follow-up does not change tested executable files or
 claim a production deployment/live price MATCH. PR #2 stays open and untouched.
+
+
+## 2026-12-05 — KM1 review-only bootstrap plan and least-privilege provisioning
+
+Verified head 2bdde871b9d43ab3bb49b3750eb93eef40035423, checkpoint and PR #2
+(open, separate unchanged head). Prior executable revision ad41882 passed CI
+47500143780: 1021 tests OK in 643.428s with a verified uploaded package.
+The intervening commit was checkpoint-only; no active prior CI job.
+Fresh head checked before expected-head CAS.
+
+Added shadow_km1_bootstrap_plan.py: renders only, no database driver/connection
+or credentials. Strict exact database binding and distinct bounded km1_ role
+names; atomic private new-file publication/hash; existing outputs never replaced.
+The single transaction plans a NOLOGIN owner and restricted LOGIN writer, fixed
+fix1_evidence ledger and SELECT/INSERT grants including actual.tge_fix1, without
+changing any price, source timestamp, password or existing role. Namespace/table
+ownership, exact schema, keys/FKs/sequence/defaults, active behaviour and effective
+unsafe privileges are refused, not repaired. Wrong database/original identity
+binding fails before role/object creation. Advisory lock serializes preparation.
+
+Four local pure generator tests passed; Python compilation checks passed.
+Six new PostgreSQL tests are submitted, not claimed locally executed: actual
+SQL provisioning/idempotence, complete evidence inserts/quarantine and denied
+mutations through a non-owner login; wrong bound DB rollback; retained unsafe
+role; retained namespace owner; retained type drift; and actual-trigger rejection
+with rollback of new roles/schema/grants. 432 seeded legacy prices and FROZEN
+sentinel must remain unchanged. All operations are guarded disposable loopback
+test databases, never production secrets or connections.
+
+Existing CI adds a focused bootstrap check before the full suite, then renders
+the review SQL beside the source ZIP in its retained artifact. SQL is bound to
+fix1_shadow_test and never applied by CI to a live service. Full terminal result/
+artifact receipts will be checked after publication. No new workflow or
+automation. Requirements and production configuration remain unchanged.
+
+Important limit: the current runtime still maps its canonical ledger to
+fix1_shadow_test, not fix1_evidence. This is a tested preparation component, not
+a claim of a wired production adapter or permission to apply the SQL. Runtime
+mapping/preflight, real read-only archive differences, target storage/topology/
+monitoring and reviewed cutover/approval remain open. See KM1_BOOTSTRAP_PLAN.md
+for precise scope and backout without dropping evidence or rewriting archives.
+No new PK5 snapshots/times, backtest/ranking, Railway changes, deployments,
+existing archive/FROZEN changes or PR mutations were performed.

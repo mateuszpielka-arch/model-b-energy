@@ -36,13 +36,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-km1-candidate.txt
+      - name: Validate KM1 bootstrap plan in isolation
+        run: python -m unittest discover -s tests -p 'test_km1_bootstrap*.py' -v
       - run: python -m unittest discover -s tests -v
       - name: Build isolated KM1 source candidate
         run: python shadow_km1_package.py --output "$RUNNER_TEMP/km1-candidate.pyz"
+      - name: Build review-only KM1 bootstrap plan
+        run: python shadow_km1_bootstrap_plan.py --database fix1_shadow_test --output "$RUNNER_TEMP/km1-bootstrap.sql"
       - name: Retain isolated KM1 source candidate
         uses: actions/upload-artifact@v4
         with:
           name: km1-candidate-${{ github.sha }}
-          path: ${{ runner.temp }}/km1-candidate.pyz
+          path: |
+            ${{ runner.temp }}/km1-candidate.pyz
+            ${{ runner.temp }}/km1-bootstrap.sql
           if-no-files-found: error
           retention-days: 14

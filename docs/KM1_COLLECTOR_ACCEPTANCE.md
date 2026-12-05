@@ -127,3 +127,10 @@ The optional legacy-contract-test mode now carries the actual.tge_fix1 name
 through the standalone scheduler package, exclusively in guarded disposable
 loopback databases. The default clone target and production remain unchanged.
 See [KM1_ACTUAL_CONTRACT_REHEARSAL.md](KM1_ACTUAL_CONTRACT_REHEARSAL.md).
+
+
+A separate review-only database bootstrap generator now prepares a proposed
+fix1_evidence namespace and SELECT/INSERT-only login contract. See
+[KM1_BOOTSTRAP_PLAN.md](KM1_BOOTSTRAP_PLAN.md). It is executed only in disposable
+isolation tests; the runtime namespace is not yet mapped and nothing is applied
+to Railway or the existing archive.
