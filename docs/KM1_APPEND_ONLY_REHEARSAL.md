@@ -249,4 +249,11 @@ Target storage and a real archive comparison remain acceptance gates.
 The next source-level compatibility step is the isolated accepted-day projection
 in [KM1_LEGACY_COMPATIBILITY.md](KM1_LEGACY_COMPATIBILITY.md). It exercises the
 legacy price/time/hash columns without changing actual.tge_fix1 or model tables.
-Entry-point/transaction integration and real archive reconciliation remain open.
+Isolated entry-point integration is now opt-in; production integration and real archive reconciliation remain open.
+
+
+The explicit FIX1_KM1_PROJECT_LEGACY_TEST=1 mode now combines canonical ingest
+and legacy-test projection in one manifest transaction/retry boundary. It
+requires strict isolated-write mode and reports each archive's inserted rows
+separately. See KM1_LEGACY_COMPATIBILITY.md for quarantine semantics; a retained
+forensic canonical day is not an admitted/scorable day.

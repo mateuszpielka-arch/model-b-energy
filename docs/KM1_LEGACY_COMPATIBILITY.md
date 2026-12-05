@@ -1,7 +1,7 @@
 # KM1 legacy-column compatibility rehearsal
 
-The new shadow_km1_legacy_projection.py is an isolated API prototype, not an
-enabled production adapter or replacement scheduler command. Its fixed target
+The new shadow_km1_legacy_projection.py is an isolated opt-in adapter, not an
+enabled production adapter or replacement live-service command. Its fixed target
 is km1_legacy_test.tge_fix1, never actual.tge_fix1. Both provisioning and runtime
 require the existing explicit loopback fix1_shadow_test* database guard.
 
@@ -44,10 +44,48 @@ constraint failure, sticky quarantine without price repair, corrupt/partial
 source rejection, exact four-decimal prices and overflow refusal. Controlled
 overflow/four-decimal inputs are test modifications, not genuine TGE captures.
 
-This step does not wire projection into shadow_km1_cron.py or touch the live
-archive. Canonical capture and compatibility projection are separate API
-operations in this prototype; a future entry-point integration must review
-their transaction boundary, initial-state reconciliation, source/time semantics,
-monitored failure behaviour and the existing scoring contract. A real read-only
-archive difference report and approved target environment remain KM1 gates.
+The isolated scheduler/collector integration below now supplies a common
+transaction boundary. Production entry-point selection, initial-state
+reconciliation, source/time semantics, monitored failure behaviour and the
+existing scoring contract still require review. A real read-only archive
+difference report and approved target environment remain KM1 gates.
 Do not request a production cutover based solely on these isolated tests.
+
+
+## Explicit isolated entry-point mode
+
+Set FIX1_KM1_PROJECT_LEGACY_TEST=1 alongside FIX1_KM1_WRITE_ISOLATED=1 and
+FIX1_KM1_REQUIRE_APPEND_ONLY=1 for the existing no-argument scheduler rehearsal.
+The direct equivalent is:
+
+    python shadow_km1_collector.py --manifest PATH --write-test --require-append-only --project-legacy-test
+
+The switch is off by default. It requires the already provisioned fixed test
+table and append-only effective privileges BEFORE any canonical write. No
+production relation name or DSN fallback can be supplied.
+
+Source ingest and projection now run within the SAME manifest transaction.
+A SQL error in the projection rolls back all new canonical batches/prices and
+projection rows. Lock retries encompass both writes and reuse the same
+verified capture; they do not issue another HTTP request. Source days retain
+their sorted locking order. DST refusal remains before HTTP/DB in the scheduler.
+
+A valid source plus conflicting preexisting legacy rows commits forensic
+canonical evidence and sticky quarantine, leaving the legacy rows unchanged.
+That day is blocked, not admitted for scoring. The report therefore adds:
+- canonical_inserted_periods: actual new canonical price rows, including a
+  quarantined forensic source day;
+- legacy_inserted_periods: actual new rows in the test compatibility table;
+- per-day legacy_projection_status and scoring_blocked_by_quarantine.
+
+In this mode inserted_periods equals canonical_inserted_periods. A blocked
+status/absent accepted_capture must not be interpreted as acceptance merely
+because forensic rows were inserted. Default-mode reports remain unchanged.
+
+The end-to-end tests use an actual restricted LOGIN and both schemas in fresh
+loopback databases. They cover first INSERT, different-HTML/same-price recapture
+REPLAY with original metadata, mid-insert rollback and immutable offline
+resume, a real target-table lock with whole-transaction retry, partial target
+quarantine and permission rejection before canonical insert. FROZEN and score
+sentinels remain unchanged. HTTP is controlled; PostgreSQL and constraints are
+real. This is not a live-service cutover or a live archive audit.

@@ -69,6 +69,10 @@ def main(*, now=None):
         return 1
     write = os.getenv("FIX1_KM1_WRITE_ISOLATED", "0")
     append_only = os.getenv("FIX1_KM1_REQUIRE_APPEND_ONLY", "0")
+    legacy = os.getenv("FIX1_KM1_PROJECT_LEGACY_TEST", "0")
+    if legacy not in ("0", "1") or (legacy == "1" and (write != "1" or append_only != "1")):
+        _notice("FAILED", day, reason="INVALID_LEGACY_PROJECTION_MODE")
+        return 1
     if append_only not in ("0", "1") or (append_only == "1" and write != "1"):
         _notice("FAILED", day, reason="INVALID_APPEND_ONLY_MODE")
         return 1
@@ -83,6 +87,8 @@ def main(*, now=None):
         args.append("--write-test")
         if append_only == "1":
             args.append("--require-append-only")
+        if legacy == "1":
+            args.append("--project-legacy-test")
     return accept(args)
 
 

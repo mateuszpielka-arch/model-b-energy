@@ -155,7 +155,7 @@ def load_batches(manifest_path):
     return tuple(sorted(batches,key=lambda b:b[0].delivery_date))
 
 
-def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observer=None):
+def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observer=None, legacy_projection=False):
     """Validate all evidence, then ingest; optionally observe bounded lock retries.
 
     The observer receives only the upcoming delay, after the failed transaction
@@ -163,9 +163,15 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observe
     Exhausting the final attempt propagates the original database error.
     """
     # ALL file evidence is validated before opening any write transaction/DDL.
+    if legacy_projection and conn is None:
+        raise ValueError('Legacy projection requires an explicit isolated database connection')
     batches = load_batches(manifest_path)
-    if not retry_lock:
+    def perform():
+        if legacy_projection:
+            return _ingest_batches(batches, conn, legacy_projection=True)
         return _ingest_batches(batches, conn)
+    if not retry_lock:
+        return perform()
 
     if conn is None:
         raise ValueError('Lock retries require an explicit isolated database connection')
@@ -175,19 +181,24 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observe
         raise ValueError('Lock retries require an idle autocommit connection')
     for delay in (0.25, 0.5):
         try:
-            return _ingest_batches(batches, conn)
+            return perform()
         except LockNotAvailable:
             # The failed transaction has already rolled back; retry the whole manifest.
             if retry_observer is not None:
                 retry_observer(delay)
             sleep(delay)
-    return _ingest_batches(batches, conn)
+    return perform()
 
 
-def _ingest_batches(batches, conn):
+def _ingest_batches(batches, conn, *, legacy_projection=False):
     if conn is not None:
         from shadow_postgres_archive import _guard, _has_delivery_quarantine, archive_batch, initialize
         _guard(conn)
+    if legacy_projection:
+        if conn is None:
+            raise ValueError('Legacy projection requires an explicit isolated database connection')
+        from shadow_km1_legacy_projection import project_accepted_day, require_legacy_test_writer
+        require_legacy_test_writer(conn)
     report=[]
     # Batches are sorted by delivery date, so overlapping imports acquire day
     # locks in the same order and retain them until the manifest commits.
@@ -196,6 +207,13 @@ def _ingest_batches(batches, conn):
             initialize(conn)
         for batch,raw in batches:
             status = 'VALIDATED_DRY_RUN' if conn is None else archive_batch(conn, batch, raw)
+            canonical_inserted = len(batch.rows) if status == 'INSERT' else 0
+            projected = None
+            if legacy_projection:
+                projected = (dict(status='NOT_PROJECTED_QUARANTINE', inserted_periods=0)
+                             if status == 'QUARANTINE' else project_accepted_day(conn, batch.delivery_date))
+                if projected['status'] == 'QUARANTINE':
+                    status = 'QUARANTINE'
             blocked = None
             accepted_capture = None
             if conn is not None:
@@ -217,7 +235,11 @@ def _ingest_batches(batches, conn):
             report.append(dict(day=batch.delivery_date.isoformat(),periods=len(batch.rows),status=status,
                                raw_sha256=batch.raw_sha256,source_url=batch.source_url,
                                scoring_blocked_by_quarantine=blocked,accepted_capture=accepted_capture))
-    return dict(
+            if legacy_projection:
+                report[-1].update(canonical_inserted_periods=canonical_inserted,
+                                  legacy_projection_status=projected['status'],
+                                  legacy_inserted_periods=projected['inserted_periods'])
+    result = dict(
         dry_run=conn is None,
         days=len(report),
         periods=sum(row['periods'] for row in report),
@@ -225,6 +247,12 @@ def _ingest_batches(batches, conn):
         inserted_periods=sum(row['periods'] for row in report if row['status'] == 'INSERT'),
         results=report,
     )
+    if legacy_projection:
+        result.update(legacy_projection_enabled=True,
+                      canonical_inserted_periods=sum(row['canonical_inserted_periods'] for row in report),
+                      legacy_inserted_periods=sum(row['legacy_inserted_periods'] for row in report))
+        result['inserted_periods'] = result['canonical_inserted_periods']
+    return result
 
 
 if __name__=='__main__':

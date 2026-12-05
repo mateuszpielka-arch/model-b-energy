@@ -83,3 +83,10 @@ km1_legacy_test.tge_fix1 from a previously accepted canonical SHADOW day.
 See [KM1_LEGACY_COMPATIBILITY.md](KM1_LEGACY_COMPATIBILITY.md) for privileges,
 atomicity/conflict behaviour and integration limits. It is not wired into the
 scheduler or enabled against the existing actual archive.
+
+
+The opt-in FIX1_KM1_PROJECT_LEGACY_TEST=1 / --project-legacy-test mode now wires
+the fixed test projection through the scheduler and collector. Both writes
+share one manifest transaction and retry boundary; strict isolated-write mode
+is required. See KM1_LEGACY_COMPATIBILITY.md for separate row counts, forensic
+quarantine semantics and remaining production integration gates.

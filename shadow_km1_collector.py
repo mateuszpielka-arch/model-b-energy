@@ -43,7 +43,10 @@ def main(argv=None):
     cli.add_argument("--evidence-root", type=Path, help="Parent for a unique capture directory")
     cli.add_argument("--write-test", action="store_true", help="Write only to explicit loopback fix1_shadow_test")
     cli.add_argument("--require-append-only", action="store_true", help="Require pre-provisioned SELECT/INSERT identity before writing")
+    cli.add_argument("--project-legacy-test", action="store_true", help="Atomically project into the isolated legacy-shaped table")
     args = cli.parse_args(argv)
+    if args.project_legacy_test and not (args.write_test and args.require_append_only):
+        cli.error("--project-legacy-test requires --write-test and --require-append-only")
     if args.require_append_only and not args.write_test:
         cli.error("--require-append-only requires --write-test")
     if (args.capture is None) != (args.evidence_root is None):
@@ -83,9 +86,14 @@ def main(argv=None):
                     phase = "writer_permissions"
                     from shadow_postgres_archive import require_append_only_writer
                     require_append_only_writer(conn)
+                    if args.project_legacy_test:
+                        from shadow_km1_legacy_projection import require_legacy_test_writer
+                        require_legacy_test_writer(conn)
                     phase = "isolated_write"
-                result = ingest_manifest(manifest, conn=conn, retry_lock=True,
-                                         retry_observer=retry_delays.append)
+                options = dict(conn=conn, retry_lock=True, retry_observer=retry_delays.append)
+                if args.project_legacy_test:
+                    options['legacy_projection'] = True
+                result = ingest_manifest(manifest, **options)
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",
                           "status": "BLOCKED_BY_QUARANTINE" if blocked else "OK",

@@ -32,7 +32,7 @@ def initialize_legacy_test(conn):
         conn.execute(DDL)
 
 
-def _require_writer(conn):
+def require_legacy_test_writer(conn):
     require_append_only_writer(conn)
     if conn.execute('SELECT to_regclass(%s)', (RELATION,)).fetchone()[0] is None:
         raise ValueError('Provision the legacy test table separately')
@@ -59,7 +59,7 @@ def project_accepted_day(conn, day):
     """
     if type(day) is not date or len(expected_periods(day)) != 24:
         raise ValueError('Legacy compatibility requires a standard 24h date')
-    _require_writer(conn)
+    require_legacy_test_writer(conn)
     with conn.transaction():
         _lock_delivery_day(conn, day)
         if _has_delivery_quarantine(conn, day):
