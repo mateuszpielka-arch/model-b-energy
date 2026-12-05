@@ -2,8 +2,8 @@
 
 This is the next transport component of the existing KM1 candidate, not a
 Railway deployment or production archive adapter. The scheduler/collector
-defaults are unchanged. Existing archive guards still require a loopback
-fix1_shadow_test database; this component does not weaken those guards.
+defaults are unchanged. Existing raw/test archive guards still require a loopback
+fix1_shadow_test database; those entry points retain their restrictions.
 
 ## Explicit connection contract
 
@@ -80,8 +80,15 @@ The CA pin binds a trust bundle; it is not a server leaf-certificate pin.
 Certificate rotation/endpoint changes require a reviewed contract update.
 The explicit loopback-only scheduler/archive wiring is now documented in
 [KM1_TLS_SCHEDULER_REHEARSAL.md](KM1_TLS_SCHEDULER_REHEARSAL.md).
-A reviewed remote archive/session binding and production scheduler configuration
-remain separate gates before readiness or approval.
+Live contract/CA selection, target privilege verification and production scheduler
+configuration remain separate gates before readiness or approval.
 
 API references: [Psycopg PGconn](https://www.psycopg.org/psycopg3/docs/api/pq.html),
 [PostgreSQL libpq SSL](https://www.postgresql.org/docs/16/libpq-ssl.html).
+
+
+The explicit connect_archive_session library API now binds verified transport
+to the fixed append-only archive contract; see
+[KM1_CANDIDATE_ARCHIVE_SESSION.md](KM1_CANDIDATE_ARCHIVE_SESSION.md).
+Its native proof uses a disposable non-prefix database on local TLS. It is not
+selected by the transport probe CLI or the scheduler's default/test flags.

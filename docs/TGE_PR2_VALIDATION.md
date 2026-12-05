@@ -9784,3 +9784,47 @@ Local 5+8+7+5 tests, compile checks and deterministic 18-file build passed.
 Native/full CI pending at implementation commit; see
 docs/KM1_CANDIDATE_ARCHIVE_SESSION.md. No Railway/config/production archive/
 JWCD90/FROZEN/PR mutation, new automation, PK5 times/snapshots or ranking.
+
+
+### 2026-12-05 — exact-bound candidate archive session acceptance receipt
+
+Implementation commit e0e894c134f5c6d6645de1e943dafa72049880e3.
+[CI run 47530585565](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47530585565),
+job145706635630 completed/success, including build and artifact upload.
+Logs: 12 transport tests in 3.383s; 11 TLS scheduler tests in 7.905s;
+11 new archive session tests (5 unit + 6 native) in 4.761s;
+12 bootstrap tests in 4.192s; 17 prepared-ledger tests in 9.266s;
+1084 full-suite tests in 381.210s, all OK/no skips.
+
+Native proof used only freshly created km1_candidate_test UUID databases on
+the guarded private CI loopback TLS cluster, deliberately outside the old test
+database prefix. Confirmed exact-bound candidate INSERT/REPLAY with unchanged
+first metadata, H12 rollback/recovery, retained partial target/sticky quarantine,
+admin/UPDATE/type drift rejection without repair, raw/test/provisioning refusal
+and outside-checkout packaged factory+ingest. Original 432 reference prices and
+FROZEN sentinel preserved. No production identity, endpoint or data used.
+
+[Artifact 15937212235](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47530585565/artifacts/15937212235):
+18-file source PYZ SHA256
+8aa0c4d22d9292eb1ac84739e401d5eef559da6ece407e6b1d5f53caf5a47599,
+source_revision_verified=true for implementation commit above.
+Review SQL SHA256 unchanged:
+badcb2f926e39119b68cff6e5306301835152a1d5aa49d844d682ee9284c004d.
+Outer Actions ZIP digest (not inner PYZ):
+759f24ae64ba57668888bf9093a270d2d771b08e88dedbc3aee636f2975f37e3.
+
+This receipt is documentation-only; tested executable remains e0e894c. Fresh
+branch head and open/separate PR #2 were checked before the receipt. No Railway,
+production configuration/archive, JWCD90, FROZEN or PR changes; no new
+automation, production secret retrieval, PK5 snapshot/time invention or ranking.
+Raw/test guards and existing CLI/scheduler selections remain unchanged. The new
+explicit candidate factory alone admits an exact verified transport after
+append-only prepared/actual preflight, without relying on a test-name prefix.
+
+Next concrete integration is an explicit reviewed candidate selector through
+the collector/scheduler, exercised with the same non-prefix disposable TLS
+fixture. The library API is not yet a production scheduler entry point.
+Authorized live read-only archive differences, real contract/CA and privileges,
+durable target evidence storage, single-writer handoff and explicit rollout/
+backout approval also remain gates. No production-ready/KM1-complete claim or
+approval request in this stage.

@@ -64,8 +64,13 @@ rollback and same-manifest recovery, sticky partial-target quarantine, rejection
 of an admin login/extra UPDATE grant/type drift without repair, preserved raw/
 test/provisioning boundaries, and packaged factory+ingest outside the checkout.
 Five local cases test handoff, identity/TLS/state guards and prohibited modes.
-Local 5+8+7+5 tests and deterministic 18-file build passed; native/full CI results
-are recorded in the progress checkpoint after execution.
+[CI run 47530585565](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47530585565)
+passed for executable revision e0e894c134f5c6d6645de1e943dafa72049880e3:
+11 candidate session tests (5 local + 6 native), 12 transport, 11 TLS scheduler,
+12 bootstrap, 17 prepared-ledger and 1084 full-suite tests, all OK.
+Build/upload succeeded for the verified 18-file package in
+[artifact 15937212235](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47530585565/artifacts/15937212235).
+Detailed hashes/timings are in the progress checkpoint.
 
 This validates a remote-capable API boundary using local TLS, not a live network
 target, real privilege inventory or live archive difference report. The API is

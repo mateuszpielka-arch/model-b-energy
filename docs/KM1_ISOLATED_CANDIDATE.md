@@ -104,3 +104,14 @@ guarded disposable database, with the three strict isolated/projection flags.
 See [KM1_ACTUAL_CONTRACT_REHEARSAL.md](KM1_ACTUAL_CONTRACT_REHEARSAL.md).
 The config preflight requires this optional flag to be valid and explicitly
 present in variableNames when enabled. No connection guard is loosened.
+
+
+## Explicit candidate-session library API
+
+The source bundle now also contains connect_archive_session, an exact-bound
+verified-TLS/append-only archive API tested in disposable non-prefix databases.
+See [KM1_CANDIDATE_ARCHIVE_SESSION.md](KM1_CANDIDATE_ARCHIVE_SESSION.md).
+The default ZIP entry point and all existing test selectors keep their
+loopback/prefix boundary; this API is not automatically selected by a
+DATABASE_URL or a production configuration. Its presence does not certify a
+live target, authorize a cutover or make the default entry point production-ready.

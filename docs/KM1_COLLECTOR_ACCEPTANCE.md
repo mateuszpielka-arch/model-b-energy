@@ -152,3 +152,12 @@ atomic evidence/actual path. See
 flags, credential selection, outcome/recovery and the passed native acceptance.
 Default and remote-target guards remain unchanged; this is not a production
 cutover or permission to write an existing live archive.
+
+
+An explicit candidate archive-session factory now binds a reviewed TLS identity
+to the fixed prepared evidence/actual append-only contract without relying on a
+test database prefix. See
+[KM1_CANDIDATE_ARCHIVE_SESSION.md](KM1_CANDIDATE_ARCHIVE_SESSION.md) for admission,
+native proof in a non-prefix disposable TLS database and remaining release
+gates. Existing raw/test guards and CLI/scheduler selection are unchanged; the
+candidate API is not automatically used against a live archive.
