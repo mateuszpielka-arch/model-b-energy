@@ -45,7 +45,10 @@ def main(argv=None):
     cli.add_argument("--require-append-only", action="store_true", help="Require pre-provisioned SELECT/INSERT identity before writing")
     cli.add_argument("--project-legacy-test", action="store_true", help="Atomically project into the isolated legacy-shaped table")
     cli.add_argument('--legacy-contract-test', action='store_true', help='Use actual.tge_fix1 only inside the guarded disposable test database')
+    cli.add_argument('--evidence-contract-test', action='store_true', help='Use pre-provisioned fix1_evidence only inside the guarded disposable test database')
     args = cli.parse_args(argv)
+    if args.evidence_contract_test and not args.legacy_contract_test:
+        cli.error('--evidence-contract-test requires --legacy-contract-test')
     if args.legacy_contract_test and not args.project_legacy_test:
         cli.error('--legacy-contract-test requires --project-legacy-test')
     if args.project_legacy_test and not (args.write_test and args.require_append_only):
@@ -87,6 +90,9 @@ def main(argv=None):
             phase = "isolated_write"
             from shadow_postgres_archive import connect_test_database
             with connect_test_database(dsn) as conn:
+                if args.evidence_contract_test:
+                    from shadow_postgres_archive import bind_evidence_contract_test
+                    conn = bind_evidence_contract_test(conn)
                 if args.require_append_only:
                     phase = "writer_permissions"
                     from shadow_postgres_archive import require_append_only_writer
@@ -127,3 +133,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

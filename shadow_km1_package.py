@@ -16,7 +16,7 @@ SOURCE_FILES = (
     "shadow_km1_cron.py", "shadow_km1_collector.py", "shadow_km1_durability.py",
     "shadow_ingest_manifest.py", "shadow_archive_batch.py", "shadow_asof.py",
     "shadow_scoring.py", "shadow_history_audit.py", "shadow_postgres_archive.py",
-    "shadow_km1_legacy_projection.py", "tge_parser_safe.py",
+    "shadow_km1_legacy_projection.py", "shadow_km1_bootstrap_plan.py", "tge_parser_safe.py",
     "tools/capture_tge_validation.py", "requirements-km1-candidate.txt",
 )
 ENTRYPOINT = b"from shadow_km1_cron import main\nraise SystemExit(main())\n"
@@ -144,3 +144,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

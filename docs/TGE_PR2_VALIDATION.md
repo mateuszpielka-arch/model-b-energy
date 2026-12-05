@@ -9498,3 +9498,28 @@ step rendered it without execution and bound it to fix1_shadow_test. Production
 SQL/service/ACL/archives remain untouched. This checkpoint-only follow-up does
 not change tested executable files or claim runtime mapping, live price
 reconciliation, production readiness or completion of KM1.
+
+
+### 2026-12-05 — prepared evidence namespace runtime wiring (CI pending)
+
+Baseline: test branch 55de9aec9479c4bec71cae94de36223504bafa0b; previous CI
+47505066550 succeeded at c99215e3b39b13aa6d7ce2f9f031fa7349bb18b8
+(11 focused / 1032 full tests). PR #2 remains open on its separate head.
+No prior cycle was running before this implementation.
+
+Added explicit evidence-contract-test session binding to fix1_evidence through
+scheduler, collector, archive, projection, replay and quarantine. Strict actual
+contract mode is required. Runtime reuses only the bootstrap catalog validator,
+refuses missing/drifted prepared schema without DDL, and rechecks under source
+table locks. Default mode and all production code/configuration remain unchanged.
+Added planner module to deterministic 17-file standalone package.
+
+Local: 6 new guard/flag/schema tests + 4 bootstrap-plan + 8 config tests passed;
+compileall and deterministic candidate build passed. Added 6 native PostgreSQL
+tests, including packaged scheduler/login with no old namespace, atomic source/
+target failure and offline retry, sticky conflict quarantine, schema drift,
+real lock retry and 23/25h durable refusal. Native/full CI pending at this commit.
+See docs/KM1_EVIDENCE_CONTRACT_REHEARSAL.md for invocation and backout limits.
+No production secrets, Railway mutations, PR changes or fabricated PK5 times.
+Live authorized archive export/difference report and production adapter remain
+outstanding; no production readiness or completed KM1 claim.

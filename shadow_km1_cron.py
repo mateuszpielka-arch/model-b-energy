@@ -71,6 +71,10 @@ def main(*, now=None):
     append_only = os.getenv("FIX1_KM1_REQUIRE_APPEND_ONLY", "0")
     legacy = os.getenv("FIX1_KM1_PROJECT_LEGACY_TEST", "0")
     contract = os.getenv("FIX1_KM1_LEGACY_CONTRACT_TEST", "0")
+    evidence_contract = os.getenv("FIX1_KM1_EVIDENCE_CONTRACT_TEST", "0")
+    if evidence_contract not in ("0", "1") or (evidence_contract == "1" and contract != "1"):
+        _notice("FAILED", day, reason="INVALID_EVIDENCE_CONTRACT_TEST_MODE")
+        return 1
     if contract not in ("0", "1") or (contract == "1" and legacy != "1"):
         _notice("FAILED", day, reason="INVALID_LEGACY_CONTRACT_TEST_MODE")
         return 1
@@ -95,8 +99,11 @@ def main(*, now=None):
             args.append("--project-legacy-test")
             if contract == "1":
                 args.append("--legacy-contract-test")
+                if evidence_contract == "1":
+                    args.append("--evidence-contract-test")
     return accept(args)
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

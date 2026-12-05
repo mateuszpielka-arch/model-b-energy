@@ -4,7 +4,7 @@ from decimal import Context, Decimal
 
 from shadow_archive_batch import ArchiveBatch, revalidate_batch
 from shadow_postgres_archive import (
-    _guard, _has_delivery_quarantine, _lock_delivery_day, archive_batch,
+    _archive_schema, _guard, _has_delivery_quarantine, _lock_delivery_day, archive_batch,
     require_append_only_writer,
 )
 from shadow_scoring import expected_periods
@@ -113,6 +113,7 @@ def project_accepted_day(conn, day, *, contract_test=False):
     if type(day) is not date or len(expected_periods(day)) != 24:
         raise ValueError('Legacy compatibility requires a standard 24h date')
     target = _relation(conn, contract_test)
+    schema = _archive_schema(conn)
     options = dict(contract_test=True) if contract_test else {}
     require_legacy_test_writer(conn, **options)
     with conn.transaction():
@@ -122,17 +123,17 @@ def project_accepted_day(conn, day, *, contract_test=False):
         # INSERT privileges permit ROW EXCLUSIVE; retain schema stability through commit.
         conn.execute(f'LOCK TABLE {target} IN ROW EXCLUSIVE MODE')
         _validate_target_schema(conn, **options)
-        rows = conn.execute('''
+        rows = conn.execute(f'''
             SELECT period_start_utc AT TIME ZONE 'UTC', price, batch_id
-            FROM fix1_shadow_test.prices WHERE delivery_date=%s ORDER BY period_start_utc
+            FROM {schema}.prices WHERE delivery_date=%s ORDER BY period_start_utc
         ''', (day,)).fetchall()
         if len(rows) != 24 or len({row[2] for row in rows}) != 1:
             raise ValueError('Complete single-batch accepted source required')
         batch_id = rows[0][2]
-        source = conn.execute('''
+        source = conn.execute(f'''
             SELECT delivery_date,raw_sha256,reference_sha256,retrieved_at AT TIME ZONE 'UTC',
                    source_url,parser_version,raw_html
-            FROM fix1_shadow_test.batches WHERE id=%s
+            FROM {schema}.batches WHERE id=%s
         ''', (batch_id,)).fetchone()
         if source is None or source[0] != day:
             raise ValueError('Accepted source date mismatch')
@@ -169,8 +170,9 @@ def project_accepted_day(conn, day, *, contract_test=False):
             return dict(status='INSERT', inserted_periods=24)
         if existing == expected:
             return dict(status='REPLAY', inserted_periods=0)
-        conn.execute('''
-            INSERT INTO fix1_shadow_test.quarantine(batch_id,reason)
+        conn.execute(f'''
+            INSERT INTO {schema}.quarantine(batch_id,reason)
             VALUES(%s,'LEGACY_COMPATIBILITY_CONFLICT') ON CONFLICT DO NOTHING
         ''', (batch_id,))
         return dict(status='QUARANTINE', inserted_periods=0)
+

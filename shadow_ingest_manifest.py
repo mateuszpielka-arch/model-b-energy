@@ -195,8 +195,9 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observe
 
 def _ingest_batches(batches, conn, *, legacy_projection=False, legacy_contract_test=False):
     if conn is not None:
-        from shadow_postgres_archive import _guard, _has_delivery_quarantine, archive_batch, initialize
+        from shadow_postgres_archive import _archive_schema, _guard, _has_delivery_quarantine, archive_batch, initialize
         _guard(conn)
+        schema = _archive_schema(conn)
     if legacy_projection:
         if conn is None:
             raise ValueError('Legacy projection requires an explicit isolated database connection')
@@ -226,10 +227,10 @@ def _ingest_batches(batches, conn, *, legacy_projection=False, legacy_contract_t
                     status == 'REPLAY' and _has_delivery_quarantine(conn, batch.delivery_date)
                 )
                 if not blocked:
-                    accepted_hash, accepted_at = conn.execute('''
+                    accepted_hash, accepted_at = conn.execute(f'''
                         SELECT source.raw_sha256, source.retrieved_at AT TIME ZONE 'UTC'
-                        FROM fix1_shadow_test.prices AS price
-                        JOIN fix1_shadow_test.batches AS source ON source.id = price.batch_id
+                        FROM {schema}.prices AS price
+                        JOIN {schema}.batches AS source ON source.id = price.batch_id
                         WHERE price.delivery_date = %s AND price.period_start_utc = %s
                     ''', (batch.delivery_date, batch.rows[0][0])).fetchone()
                     accepted_capture = {
@@ -251,6 +252,8 @@ def _ingest_batches(batches, conn, *, legacy_projection=False, legacy_contract_t
         inserted_periods=sum(row['periods'] for row in report if row['status'] == 'INSERT'),
         results=report,
     )
+    if conn is not None and schema == 'fix1_evidence':
+        result['canonical_schema'] = schema
     if legacy_projection:
         result.update(legacy_projection_enabled=True,
                       legacy_target=('actual.tge_fix1' if legacy_contract_test else 'km1_legacy_test.tge_fix1'),
@@ -276,3 +279,4 @@ if __name__=='__main__':
         if args.dsn:p.error('--dsn without --write is rejected; dry-run needs no DB')
         out=ingest_manifest(args.manifest)
     print(json.dumps(out,indent=2))
+

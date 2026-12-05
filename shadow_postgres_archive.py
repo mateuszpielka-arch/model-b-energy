@@ -58,6 +58,51 @@ def _guard(conn):
         raise ValueError('Dedicated autocommit connection required for transaction ownership')
 
 
+class _EvidenceContractTestConnection:
+    """Fixed namespace binding; all SQL execution/transactions use the same raw session."""
+    __slots__ = ("_connection",)
+
+    def __init__(self, connection):
+        _guard(connection)
+        self._connection = connection
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+
+def bind_evidence_contract_test(conn):
+    _guard(conn)
+    return conn if isinstance(conn, _EvidenceContractTestConnection) else _EvidenceContractTestConnection(conn)
+
+
+def _archive_schema(conn):
+    _guard(conn)
+    return "fix1_evidence" if isinstance(conn, _EvidenceContractTestConnection) else "fix1_shadow_test"
+
+
+def _validate_prepared_evidence(conn):
+    """Read-only contract checks; never run bootstrap role/DDL/grant statements."""
+    from shadow_km1_bootstrap_plan import schema_preflight_sql
+    row = conn.execute("""SELECT current_user, owner.rolname FROM pg_namespace AS ns
+        JOIN pg_roles AS owner ON owner.oid=ns.nspowner WHERE ns.nspname='fix1_evidence'""").fetchone()
+    if row is None:
+        raise ValueError("Provision the evidence namespace separately")
+    writer, owner = row
+    if writer == owner:
+        raise ValueError("Evidence writer must not own the namespace")
+    roles = conn.execute("""SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,
+        rolreplication,rolbypassrls,rolinherit FROM pg_roles WHERE rolname=ANY(%s)""", ([writer, owner],)).fetchall()
+    if len(roles) != 2 or any(any(r[2:]) or r[1] != (r[0] == writer) for r in roles):
+        raise ValueError("Evidence identities differ from the restricted preparation contract")
+    if conn.execute("""SELECT EXISTS(SELECT 1 FROM pg_auth_members WHERE member IN
+        (SELECT oid FROM pg_roles WHERE rolname=ANY(%s)))""", ([writer, owner],)).fetchone()[0]:
+        raise ValueError("Evidence identities must not inherit or assume other roles")
+    conn.execute(schema_preflight_sql(owner))
+    if conn.execute("""SELECT has_database_privilege(current_user,current_database(),'CREATE')
+        OR has_sequence_privilege(current_user,'fix1_evidence.batches_id_seq','UPDATE')""").fetchone()[0]:
+        raise ValueError("Evidence database/sequence privileges are excessive")
+
+
 def require_append_only_writer(conn):
     """Fail closed before ingest if the effective identity can rewrite evidence.
 
@@ -66,10 +111,11 @@ def require_append_only_writer(conn):
     The transaction and runtime adapter remain restricted to the isolated database.
     """
     _guard(conn)
+    schema = _archive_schema(conn)
     if conn.execute('SELECT rolsuper OR rolcreaterole FROM pg_roles WHERE rolname = current_user').fetchone()[0]:
         raise ValueError('Append-only writer must not administer roles')
     for table in ('batches', 'prices', 'quarantine'):
-        relation = 'fix1_shadow_test.' + table
+        relation = schema + '.' + table
         ready = conn.execute('SELECT to_regclass(%s)', (relation,)).fetchone()[0]
         if ready is None:
             raise ValueError('Administrator must provision the isolated archive first')
@@ -82,8 +128,10 @@ def require_append_only_writer(conn):
         ''', (relation,) * 5).fetchone()
         if not allowed or forbidden:
             raise ValueError('Archive writer requires SELECT/INSERT without mutation or ownership privileges')
-    if conn.execute("SELECT has_schema_privilege(current_user, 'fix1_shadow_test', 'CREATE')").fetchone()[0]:
+    if conn.execute("SELECT has_schema_privilege(current_user, %s, 'CREATE')", (schema,)).fetchone()[0]:
         raise ValueError('Archive writer must not create archive objects')
+    if schema == 'fix1_evidence':
+        _validate_prepared_evidence(conn)
 
 
 def _lock_delivery_day(conn, day):
@@ -105,11 +153,12 @@ def _lock_archive_key(conn, key):
 
 
 def _has_delivery_quarantine(conn, day):
+    schema = _archive_schema(conn)
     return conn.execute(
-        """SELECT EXISTS (
+        f"""SELECT EXISTS (
                SELECT 1
-               FROM fix1_shadow_test.quarantine AS quarantine
-               JOIN fix1_shadow_test.batches AS batch ON batch.id = quarantine.batch_id
+               FROM {schema}.quarantine AS quarantine
+               JOIN {schema}.batches AS batch ON batch.id = quarantine.batch_id
                WHERE batch.delivery_date = %s
            )""",
         (day,),
@@ -118,13 +167,18 @@ def _has_delivery_quarantine(conn, day):
 
 def initialize(conn):
     _guard(conn)
+    schema = _archive_schema(conn)
     with conn.transaction():
-        ready = conn.execute('''
-            SELECT to_regclass('fix1_shadow_test.batches') IS NOT NULL
-               AND to_regclass('fix1_shadow_test.prices') IS NOT NULL
-               AND to_regclass('fix1_shadow_test.quarantine') IS NOT NULL
+        ready = conn.execute(f'''
+            SELECT to_regclass('{schema}.batches') IS NOT NULL
+               AND to_regclass('{schema}.prices') IS NOT NULL
+               AND to_regclass('{schema}.quarantine') IS NOT NULL
         ''').fetchone()[0]
-        if not ready:
+        if schema == 'fix1_evidence':
+            if not ready:
+                raise ValueError('Apply the reviewed evidence preparation separately')
+            require_append_only_writer(conn)
+        elif not ready:
             _lock_archive_key(conn, _SCHEMA_INIT_LOCK_KEY)
             conn.execute(DDL)
 
@@ -138,16 +192,21 @@ def archive_batch(conn, batch, raw):
     Quarantine retains raw HTML/reference hash for offline investigation.
     """
     _guard(conn)
+    schema = _archive_schema(conn)
     batch = revalidate_batch(batch, raw)
     cutoff = cutoff_for_day(batch.delivery_date)
     with conn.transaction():
         _lock_delivery_day(conn, batch.delivery_date)
-        existing = conn.execute('''
+        if schema == 'fix1_evidence':
+            conn.execute('LOCK TABLE fix1_evidence.batches,fix1_evidence.prices,'
+                         'fix1_evidence.quarantine IN ROW EXCLUSIVE MODE')
+            require_append_only_writer(conn)
+        existing = conn.execute(f'''
             SELECT CASE WHEN price.period_start_utc BETWEEN %s AND %s
                         THEN price.period_start_utc AT TIME ZONE 'UTC' END,
                    price.price, price.batch_id, source.delivery_date
-            FROM fix1_shadow_test.prices AS price
-            JOIN fix1_shadow_test.batches AS source ON source.id = price.batch_id
+            FROM {schema}.prices AS price
+            JOIN {schema}.batches AS source ON source.id = price.batch_id
             WHERE price.delivery_date = %s ORDER BY price.period_start_utc
         ''', (batch.rows[0][0], batch.rows[-1][0], batch.delivery_date)).fetchall()
         source_batches = {(batch_id, day) for _, _, batch_id, day in existing}
@@ -171,9 +230,9 @@ def archive_batch(conn, batch, raw):
             (source_id, _), = source_batches
             (stored_hash, stored_raw, stored_url, stored_reference_hash,
              stored_parser_version, capture_valid) = conn.execute(
-                '''SELECT raw_sha256, raw_html, source_url, reference_sha256, parser_version,
+                f'''SELECT raw_sha256, raw_html, source_url, reference_sha256, parser_version,
                           retrieved_at > %s AND retrieved_at < TIMESTAMPTZ '10000-01-01 00:00:00+00'
-                   FROM fix1_shadow_test.batches WHERE id = %s''',
+                   FROM {schema}.batches WHERE id = %s''',
                 (cutoff, source_id),
             ).fetchone()
             if not capture_valid:
@@ -212,23 +271,23 @@ def archive_batch(conn, batch, raw):
                 decision = 'QUARANTINE'
                 reason = 'Delivery day is already quarantined'
             elif conn.execute(
-                'SELECT EXISTS (SELECT 1 FROM fix1_shadow_test.batches WHERE delivery_date = %s)',
+                f'SELECT EXISTS (SELECT 1 FROM {schema}.batches WHERE delivery_date = %s)',
                 (batch.delivery_date,),
             ).fetchone()[0]:
                 decision = 'QUARANTINE'
                 reason = 'Archived batch exists but delivery day has no prices'
-        conn.execute('''INSERT INTO fix1_shadow_test.batches
+        conn.execute(f'''INSERT INTO {schema}.batches
             (delivery_date,raw_sha256,reference_sha256,parser_version,source_url,retrieved_at,raw_html)
             VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING''',
             (batch.delivery_date,batch.raw_sha256,batch.reference_sha256,batch.parser_version,
              batch.source_url,batch.retrieved_at,raw))
-        bid, raw_matches, capture_valid, evidence_url, quarantined = conn.execute('''
+        bid, raw_matches, capture_valid, evidence_url, quarantined = conn.execute(f'''
             SELECT batch.id, batch.raw_html = %s,
                    batch.retrieved_at > %s AND batch.retrieved_at < TIMESTAMPTZ '10000-01-01 00:00:00+00',
                    batch.source_url, EXISTS (
-                SELECT 1 FROM fix1_shadow_test.quarantine AS q WHERE q.batch_id = batch.id
+                SELECT 1 FROM {schema}.quarantine AS q WHERE q.batch_id = batch.id
             )
-            FROM fix1_shadow_test.batches AS batch
+            FROM {schema}.batches AS batch
             WHERE delivery_date=%s AND raw_sha256=%s AND reference_sha256=%s AND parser_version=%s
         ''', (raw, cutoff, *batch.identity)).fetchone()
         if quarantined:
@@ -247,14 +306,15 @@ def archive_batch(conn, batch, raw):
                     decision = 'QUARANTINE'
                     reason = 'Existing batch with this evidence identity has invalid Fix1 source URL'
         if decision == 'QUARANTINE':
-            conn.execute('INSERT INTO fix1_shadow_test.quarantine(batch_id,reason) VALUES (%s,%s) '
+            conn.execute(f'INSERT INTO {schema}.quarantine(batch_id,reason) VALUES (%s,%s) '
                          'ON CONFLICT DO NOTHING', (bid, reason))
         elif decision == 'INSERT':
             with conn.cursor() as cur:
                 # The validated day has at most 25 periods. Keep synchronous
                 # errors inside this transaction, without implicit pipeline logs.
                 for period, value in batch.rows:
-                    cur.execute('INSERT INTO fix1_shadow_test.prices '
+                    cur.execute(f'INSERT INTO {schema}.prices '
                         '(delivery_date,period_start_utc,price,batch_id) VALUES (%s,%s,%s,%s)',
                         (batch.delivery_date, period, value, bid))
     return decision
+

@@ -170,6 +170,15 @@ COMMIT;
 """
 
 
+def schema_preflight_sql(owner):
+    """Catalog-only fragment shared by preparation and isolated runtime checks."""
+    if not isinstance(owner, str) or ROLE.fullmatch(owner) is None:
+        raise ValueError("Safe km1_ owner role required")
+    start = TEMPLATE.index("DO $km1_schema$")
+    end = TEMPLATE.index("$km1_schema$;", start) + len("$km1_schema$;")
+    return TEMPLATE[start:end].format(owner=owner)
+
+
 def render_plan(database, *, writer="km1_collector_writer", owner="km1_archive_owner"):
     if not isinstance(database, str) or DATABASE.fullmatch(database) is None:
         raise ValueError("Explicit safe database name required")
@@ -222,3 +231,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

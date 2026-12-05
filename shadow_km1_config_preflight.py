@@ -55,6 +55,11 @@ def assess(snapshot):
     require(contract in ("0", "1"), "INVALID_LEGACY_CONTRACT_TEST_MODE")
     if contract == "1":
         require("FIX1_KM1_LEGACY_CONTRACT_TEST" in names, "LEGACY_CONTRACT_VARIABLE_REQUIRED")
+    evidence_contract = settings.get("FIX1_KM1_EVIDENCE_CONTRACT_TEST", "0")
+    require(evidence_contract in ("0", "1"), "INVALID_EVIDENCE_CONTRACT_TEST_MODE")
+    if evidence_contract == "1":
+        require(contract == "1", "EVIDENCE_REQUIRES_LEGACY_CONTRACT")
+        require("FIX1_KM1_EVIDENCE_CONTRACT_TEST" in names, "EVIDENCE_CONTRACT_VARIABLE_REQUIRED")
     root = _path(settings.get("FIX1_KM1_EVIDENCE_ROOT"))
     mounts = snapshot.get("volumes") or []
     covered = False
@@ -98,3 +103,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
