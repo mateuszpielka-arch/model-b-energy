@@ -9632,3 +9632,25 @@ effective target permissions/catalog, authorized read-only archive differences,
 durable evidence volume/single-writer cutover and explicit production approval
 remain release gates. Continue concrete collector integration before PK5
 snapshots/backtests/ranking; no additional snapshot was created in this stage.
+
+
+### 2026-12-05 — verified-TLS transport candidate (CI pending)
+
+Fresh baseline 4286373cac3cd9fe978c0a0f5b8a8bbd97eb930a. Previous CI
+47514814261 completed/success with 1050 full tests; PR #2 open/separate.
+Added explicit versioned transport contract + verified-TLS connector and
+read-only probe: exact hostname/IP/port/database/login, pinned bounded CA
+snapshot, verify-full/TLS1.2+, bounded timeout, trusted search path and
+authenticated-session checks. No implicit DATABASE_URL/test-DSN fallback,
+service/options override, driver error/credential echo or production invocation.
+
+Added module to the existing deterministic candidate package (18 files).
+Default scheduler and loopback archive guards remain unchanged; remote
+archive/session binding and scheduler integration are still outstanding.
+CI enables TLS only on its existing disposable PostgreSQL16 service using
+generated test cert/key, then tests genuine TLS insert/replay with restricted
+login, wrong CA, hostname mismatch, environment overrides and packaged probe
+outside checkout. No production secrets or Railway mutations are used.
+Local 7 contract tests, compile checks and deterministic build passed;
+native TLS/full regression pending. See docs/KM1_TLS_TRANSPORT_CANDIDATE.md.
+The 18 TGE days remain reference-only; no PK5 times, snapshots or model ranking.

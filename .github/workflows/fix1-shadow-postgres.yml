@@ -36,6 +36,45 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-km1-candidate.txt
+      - name: Enable verified TLS only in disposable PostgreSQL
+        env:
+          KM1_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          KM1_TEST_TLS_DIR="$RUNNER_TEMP/km1-test-tls"
+          mkdir -m 700 "$KM1_TEST_TLS_DIR"
+          openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 \
+            -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+            -keyout "$KM1_TEST_TLS_DIR/server.key" -out "$KM1_TEST_TLS_DIR/server.crt" >/dev/null 2>&1
+          docker cp "$KM1_TEST_TLS_DIR/server.crt" "$KM1_TEST_POSTGRES_CONTAINER:/var/lib/postgresql/data/server.crt"
+          docker cp "$KM1_TEST_TLS_DIR/server.key" "$KM1_TEST_POSTGRES_CONTAINER:/var/lib/postgresql/data/server.key"
+          docker exec --user root "$KM1_TEST_POSTGRES_CONTAINER" chown postgres:postgres /var/lib/postgresql/data/server.crt /var/lib/postgresql/data/server.key
+          docker exec --user root "$KM1_TEST_POSTGRES_CONTAINER" chmod 600 /var/lib/postgresql/data/server.key
+          docker exec --user postgres "$KM1_TEST_POSTGRES_CONTAINER" psql -U shadow_test -d fix1_shadow_test -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET ssl=on"
+          docker exec --user postgres "$KM1_TEST_POSTGRES_CONTAINER" pg_ctl reload -D /var/lib/postgresql/data
+          echo "FIX1_KM1_TLS_ROOT_CERT=$KM1_TEST_TLS_DIR/server.crt" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from time import sleep
+          import psycopg
+          from psycopg.conninfo import conninfo_to_dict
+          dsn = os.environ["FIX1_SHADOW_TEST_DSN"]
+          fields = conninfo_to_dict(dsn)
+          assert fields["host"] == "127.0.0.1" and fields["dbname"].startswith("fix1_shadow_test")
+          ca = str(Path(os.environ["RUNNER_TEMP"]) / "km1-test-tls/server.crt")
+          for attempt in range(15):
+              try:
+                  with psycopg.connect(dsn, sslmode="verify-full", sslrootcert=ca, connect_timeout=2) as conn:
+                      assert conn.pgconn.ssl_in_use
+                  break
+              except psycopg.OperationalError:
+                  if attempt == 14:
+                      raise RuntimeError("Disposable TLS readiness failed") from None
+                  sleep(0.2)
+          PY
+      - name: Validate verified TLS candidate transport
+        run: python -m unittest discover -s tests -p 'test_km1_transport*.py' -v
       - name: Validate KM1 bootstrap plan in isolation
         run: python -m unittest discover -s tests -p 'test_km1_bootstrap*.py' -v
       - name: Validate prepared KM1 ledger through isolated candidate
