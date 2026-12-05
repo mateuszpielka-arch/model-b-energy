@@ -56,3 +56,9 @@ or export, run and retain the actual difference report, and review target
 collector/scoring integration, monitoring and storage. Isolated fixture results
 are not evidence about the live archive. No complete 30/60/90-day model window
 is required for this KM1 price reconciliation.
+
+
+An explicit offline export can now be supplied with --archive-export instead of
+--dsn-file. See [KM1_EXPORT_RECONCILIATION.md](KM1_EXPORT_RECONCILIATION.md)
+for bounded scope/decimal validation, exact read-only SQL handoff and provenance
+limits. Offline MATCH does not certify the live database or export origin.

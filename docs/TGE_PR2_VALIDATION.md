@@ -9245,3 +9245,45 @@ all existing tests. The test hook now returns the real dry-validation result
 and exits only after ingestion using a real connection. Runtime collector code
 is unchanged by this correction. Python syntax check passed; full CI is being
 rerun, with no passing result claimed in advance.
+
+
+## 2026-12-05 — KM1 bounded offline archive reconciliation and read-only SQL handoff
+
+Fresh head 67f1784f451d2ee16114da500ad4325107c731f3; PR #2 remains open with
+its separate unchanged head. Prior CI 47483997862 completed success:
+989 tests OK in 611.526s, including all three crash-recovery cases. No prior
+workflow is running. Head rechecked before changes; use expected-head CAS.
+
+Attempted authorized read-only retrieval of existing km1-readonly-audit runtime
+logs via service and exact latest deployment 46d6ebb0-5cd3-4748-9a93-ae26476e547a
+(created 2026-11-26): both returned no entries. No trigger/redeploy, config
+changes or variable-value reads. Thus no actual archive difference report is
+claimed. Production/archive/FROZEN/PR remain untouched.
+
+Implemented --archive-export as a mutually exclusive alternative to --dsn-file
+in shadow_km1_reconcile.py. Existing direct database mode and offline mode share
+the exact same inventory/Decimal comparator. A separate bounded parser checks
+explicit exact reference scope, schema, UTC declared export time, decimal text,
+JSON duplicate keys/size/cardinality. Null/nonfinite and duplicate-hour defects
+are retained for the audit. It never writes/reconstructs prices or PK5 times.
+Offline results bind original bytes with SHA-256, say OFFLINE_EXPORT and
+source_origin_verified=false, and transaction_read_only=null; no live-database,
+source authentication or model-admission claim is made.
+
+tools/km1_readonly_export.sql supplies a single bounded SELECT for the 18 known
+reference dates, price::text, fixed schema and explicit scope. It emits only
+when transaction_read_only is on. The isolated test executes this exact SQL
+through a SELECT-only login, compares its differences to direct read-only mode,
+and checks the archive snapshot is unchanged. SQL is not executed on production.
+Full export format and limitations: docs/KM1_EXPORT_RECONCILIATION.md.
+
+Local validation: 8 pure export-reader tests passed; Python compilation checks
+passed. Five additional reconciliation tests (including one real PostgreSQL
+round-trip) are submitted to full existing CI, not claimed locally executed.
+The new tests cover 432 verified reference prices, no DB fallback, missing/
+partial/duplicate/nonfinite rows, exact cent differences and sanitized failures.
+A usable authorized read-only export/connection and target deployment/storage/
+integration acceptance still remain to close KM1; no production approval asked.
+
+No new snapshot-only work, backtest/ranking, filled PK5 timestamps, Railway or
+production/archive/FROZEN configuration changes, PR mutations or automations.

@@ -109,3 +109,9 @@ Process loss before/after commit and uncertain write confirmations now have an
 explicit isolated recovery rehearsal. See [KM1_CRASH_RECOVERY.md](KM1_CRASH_RECOVERY.md)
 for the additive archive_outcome diagnostic and same-manifest replay protocol.
 FAILED alone must never be interpreted as proof that no rows committed.
+
+
+The archive-difference path now also accepts a bounded explicit price export,
+without opening a database. See [KM1_EXPORT_RECONCILIATION.md](KM1_EXPORT_RECONCILIATION.md).
+The supplied SQL is exercised with a SELECT-only login in isolation; a real
+authorized archive export/report is still outstanding.
