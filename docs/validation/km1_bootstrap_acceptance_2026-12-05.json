@@ -1,0 +1,42 @@
+{
+  "event": "km1_bootstrap_plan_isolated_acceptance",
+  "code_revision": "c99215e3b39b13aa6d7ce2f9f031fa7349bb18b8",
+  "workflow_run": 47505066550,
+  "job": 145627375026,
+  "conclusion": "success",
+  "focused_tests": 11,
+  "focused_seconds": 3.666,
+  "full_tests": 1032,
+  "full_seconds": 347.242,
+  "artifact": {
+    "id": 15926253646,
+    "url": "https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47505066550/artifacts/15926253646",
+    "source_revision_verified": true,
+    "pyz_sha256": "df11863022ebc049559b0bdc43397f4204f31d023cde1802660a1a5c441a8921",
+    "review_sql_sha256": "ac03ea1cd9d6a0fc0c9f88d4488a3a6f7f6bf41f9a5a3383dd6d96231641e0f4",
+    "review_sql_bound_database": "fix1_shadow_test"
+  },
+  "tested_scope": "fresh_loopback_databases_only",
+  "accepted": [
+    "explicit_CONNECT_without_PUBLIC_CONNECT",
+    "nonowner_SELECT_INSERT_and_denied_UPDATE_DELETE_TRUNCATE",
+    "idempotent_preparation_and_preserved_evidence",
+    "preserved_432_legacy_prices_and_FROZEN_sentinel",
+    "wrong_database_and_unsafe_existing_role_refusal",
+    "namespace_owner_and_column_drift_refusal_without_repair",
+    "trigger_refusal_and_transactional_rollback",
+    "PUBLIC_database_CREATE_refusal_without_ACL_rewrite"
+  ],
+  "production_sql_executed": false,
+  "production_deployed": false,
+  "production_ready": false,
+  "km1_complete": false,
+  "runtime_namespace_mapping_complete": false,
+  "live_archive_price_difference_report_complete": false,
+  "remaining": [
+    "runtime_mapping_to_fix1_evidence",
+    "real_read_only_archive_reconciliation",
+    "target_privilege_storage_topology_monitoring_review",
+    "explicit_user_approved_cutover"
+  ]
+}

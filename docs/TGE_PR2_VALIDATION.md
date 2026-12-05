@@ -9482,3 +9482,19 @@ writer is not automatically restored against preserved accepted prices.
 The change is submitted to the focused/native checks and full regression again;
 no result of that rerun is claimed before terminal completion. No production
 database ACL, role, archive, runtime mapping or service was changed.
+
+
+### Confirmed terminal bootstrap-plan acceptance of c99215e
+
+CI 47505066550/job 145627375026 completed SUCCESS: **11 focused tests OK in
+3.666s**, then **1032 full-suite tests OK in 347.242s**. Verified source package
+and review-only SQL were built and uploaded as artifact 15926253646.
+PYZ SHA-256 df11863022ebc049559b0bdc43397f4204f31d023cde1802660a1a5c441a8921;
+review SQL SHA-256 ac03ea1cd9d6a0fc0c9f88d4488a3a6f7f6bf41f9a5a3383dd6d96231641e0f4.
+Receipt: docs/validation/km1_bootstrap_acceptance_2026-12-05.json.
+
+The SQL was executed only by guarded disposable-DB tests; the artifact generation
+step rendered it without execution and bound it to fix1_shadow_test. Production
+SQL/service/ACL/archives remain untouched. This checkpoint-only follow-up does
+not change tested executable files or claim runtime mapping, live price
+reconciliation, production readiness or completion of KM1.
