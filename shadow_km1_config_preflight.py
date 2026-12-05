@@ -5,6 +5,7 @@ database privileges, a writable mount, or the absence of another running writer.
 """
 import argparse
 import json
+import re
 from pathlib import PurePosixPath, Path
 
 REQUIRED_NAMES = (
@@ -23,6 +24,25 @@ def _path(value):
     return path
 
 
+def _entrypoint(snapshot, command):
+    """Assess declared metadata, never execute a command or verify artifact bytes."""
+    if command == "python shadow_km1_cron.py":
+        return "SOURCE_CHECKOUT"
+    artifact = snapshot.get("reviewedCandidate")
+    if not isinstance(artifact, dict) or set(artifact) != {"path", "sha256", "source_revision"}:
+        return None
+    path = artifact["path"]
+    if (not isinstance(path, str) or re.fullmatch(r"/[A-Za-z0-9_./-]+\.pyz", path) is None
+            or _path(path) is None or str(_path(path)) != path
+            or command != "python " + path
+            or not isinstance(artifact["sha256"], str)
+            or re.fullmatch(r"[0-9a-f]{64}", artifact["sha256"]) is None
+            or not isinstance(artifact["source_revision"], str)
+            or re.fullmatch(r"[0-9a-f]{40}", artifact["source_revision"]) is None):
+        return None
+    return "DECLARED_SOURCE_PACKAGE"
+
+
 def assess(snapshot):
     """Consume only allowlisted metadata; do not return input values or secrets."""
     if not isinstance(snapshot, dict):
@@ -33,8 +53,8 @@ def assess(snapshot):
     def require(condition, reason):
         if not condition:
             findings.append(reason)
-    require(deploy.get("startCommand") == "python shadow_km1_cron.py",
-            "KM1_ENTRYPOINT_REQUIRED")
+    entrypoint = _entrypoint(snapshot, deploy.get("startCommand"))
+    require(entrypoint is not None, "KM1_ENTRYPOINT_REQUIRED")
     # Match the existing 15-minute cadence; the Python gate handles Warsaw DST.
     require(deploy.get("cronSchedule") == "*/15 * * * *", "CRON_15_MINUTES_REQUIRED")
     require(deploy.get("restartPolicyType") == "NEVER", "RESTART_NEVER_REQUIRED")
@@ -49,6 +69,8 @@ def assess(snapshot):
     candidate_write = settings.get("FIX1_KM1_WRITE_CANDIDATE", "0")
     candidate_contract = settings.get("FIX1_KM1_CANDIDATE_CONTRACT_FILE")
     candidate_selected = candidate_write != "0" or candidate_contract is not None
+    if entrypoint == "DECLARED_SOURCE_PACKAGE":
+        require(candidate_selected, "PACKAGE_REQUIRES_EXPLICIT_CANDIDATE_MODE")
     if candidate_selected:
         required_names = ("FIX1_KM1_EVIDENCE_ROOT", "FIX1_KM1_CANDIDATE_DSN",
                           "FIX1_KM1_WRITE_CANDIDATE", "FIX1_KM1_CANDIDATE_CONTRACT_FILE")
@@ -96,6 +118,8 @@ def assess(snapshot):
         "findings": findings,
         "production_ready": False,
         "runtime_acceptance_required": True,
+        "entrypoint_kind": entrypoint,
+        "artifact_bytes_verified": False,
     }
 
 

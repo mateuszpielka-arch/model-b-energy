@@ -10027,3 +10027,35 @@ admission changes. Actual authorized archive comparison and durable live
 storage/single-writer cutover/backout approval remain operational gates.
 This result proves process-crash recovery in disposable PostgreSQL, not
 host-power-loss durability or a completed production KM1 rollout.
+
+
+### 2026-12-05 — package-shaped configuration preflight (CI pending)
+
+Fresh head 2b49ec9f5d919943699ab9ff7bb470655eaa30e3; preceding CI
+47547304545 completed/success with 1109 full tests and process-crash recovery.
+PR #2 remains open/separate at 5e993ee966458af7457a074c6083e3cf383d6ca9;
+no prior cycle was running and no foreign commit was present.
+
+Fixed an actionable release-review mismatch: config preflight accepted only
+python shadow_km1_cron.py, despite isolated acceptance producing an executable
+PYZ. It now also assesses an exact canonical absolute package start command
+against an explicit reviewedCandidate path/full SHA256/full Git revision.
+Package metadata requires explicit candidate mode; test flags remain excluded,
+and durable mount/replica/schedule/restart/staged-change checks still apply.
+
+This remains metadata-only: no file, credential, network, Railway or DB access.
+Results identify SOURCE_CHECKOUT or DECLARED_SOURCE_PACKAGE, explicitly report
+artifact_bytes_verified=false and keep runtime_acceptance_required=true and
+production_ready=false. Expected digest declarations do not certify mounted
+or running bytes. Unknown artifact fields, malformed pins, noncanonical paths,
+shell syntax and extra arguments fail closed. Existing source command remains
+supported. See docs/KM1_PACKAGE_CONFIG_PREFLIGHT.md, whose example identifies a
+real earlier artifact but explicitly labels paths/mount state as illustrative.
+
+Five new cases plus eight existing config cases passed: 13 tests (0.004s).
+Existing candidate selector, read-only preflight and TLS selector: 5+5+5 OK.
+Full CI pending at this implementation commit. This source-checkout assessment
+tool is outside the runtime ZIP closure; no collector runtime or deployment
+was changed. Real archive differences/live durable-storage/target privilege
+review remain unfulfilled operational gates. No Railway/config/production,
+archive/FROZEN/JWCD90/PR changes, PK5 times, ranking or new automation.

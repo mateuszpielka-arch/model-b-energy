@@ -26,6 +26,78 @@ def candidate():
 
 
 class ConfigPreflightTests(unittest.TestCase):
+    def packaged_candidate(self):
+        data = candidate()
+        data['config']['deploy']['startCommand'] = 'python /opt/km1/candidate.pyz'
+        data['reviewedCandidate'] = dict(path='/opt/km1/candidate.pyz', sha256='a' * 64,
+                                         source_revision='b' * 40)
+        data['variableNames'] = ['FIX1_KM1_EVIDENCE_ROOT', 'FIX1_KM1_CANDIDATE_DSN',
+                                 'FIX1_KM1_WRITE_CANDIDATE', 'FIX1_KM1_CANDIDATE_CONTRACT_FILE']
+        data['candidateSettings'] = dict(FIX1_KM1_EVIDENCE_ROOT='/evidence/km1',
+                                         FIX1_KM1_WRITE_CANDIDATE='1',
+                                         FIX1_KM1_CANDIDATE_CONTRACT_FILE='/private/transport.json')
+        return data
+
+    def test_declared_package_metadata_is_accepted_without_certifying_artifact_or_production(self):
+        data = self.packaged_candidate()
+        before = deepcopy(data)
+        result = assess(data)
+        self.assertEqual(result['status'], 'CANDIDATE_CONFIG_COMPLETE')
+        self.assertEqual(result['entrypoint_kind'], 'DECLARED_SOURCE_PACKAGE')
+        self.assertFalse(result['artifact_bytes_verified'])
+        self.assertFalse(result['production_ready'])
+        self.assertTrue(result['runtime_acceptance_required'])
+        self.assertEqual(data, before)
+
+    def test_package_command_must_match_exact_canonical_path_without_shell_syntax(self):
+        for path, command in (
+            ('relative.pyz', 'python relative.pyz'),
+            ('/opt/../tmp/candidate.pyz', 'python /opt/../tmp/candidate.pyz'),
+            ('/opt/./candidate.pyz', 'python /opt/./candidate.pyz'),
+            ('/opt//candidate.pyz', 'python /opt//candidate.pyz'),
+            ('/opt/candidate.pyz', 'python /opt/other.pyz'),
+            ('/opt/candidate.pyz', 'python /opt/candidate.pyz --write-test'),
+            ('/opt/candidate.pyz', 'python /opt/candidate.pyz; echo secret'),
+            ('/opt/$(secret).pyz', 'python /opt/$(secret).pyz'),
+        ):
+            with self.subTest(path=path, command=command):
+                data = self.packaged_candidate()
+                data['reviewedCandidate']['path'] = path
+                data['config']['deploy']['startCommand'] = command
+                self.assertIn('KM1_ENTRYPOINT_REQUIRED', assess(data)['findings'])
+
+    def test_package_requires_exact_review_metadata_and_full_lowercase_digests(self):
+        for artifact in (None, {}, {'path': '/opt/km1/candidate.pyz'},
+                         dict(path='/opt/km1/candidate.pyz', sha256='A' * 64, source_revision='b' * 40),
+                         dict(path='/opt/km1/candidate.pyz', sha256='a' * 63, source_revision='b' * 40),
+                         dict(path='/opt/km1/candidate.pyz', sha256='a' * 64, source_revision='b' * 7),
+                         dict(path='/opt/km1/candidate.pyz', sha256='a' * 64, source_revision='b' * 40, verified=True)):
+            data = self.packaged_candidate()
+            data['reviewedCandidate'] = artifact
+            self.assertIn('KM1_ENTRYPOINT_REQUIRED', assess(data)['findings'])
+
+    def test_package_requires_explicit_mode_and_still_checks_mount_and_mixed_flags(self):
+        data = candidate()
+        package = self.packaged_candidate()
+        data['config']['deploy']['startCommand'] = package['config']['deploy']['startCommand']
+        data['reviewedCandidate'] = package['reviewedCandidate']
+        self.assertIn('PACKAGE_REQUIRES_EXPLICIT_CANDIDATE_MODE', assess(data)['findings'])
+        package['volumes'] = []
+        package['candidateSettings']['FIX1_KM1_WRITE_ISOLATED'] = '1'
+        self.assertEqual(assess(package)['findings'], ['CANDIDATE_TEST_MODE_CONFLICT', 'LIVE_EVIDENCE_VOLUME_REQUIRED'])
+
+    def test_package_cli_does_not_read_artifact_or_echo_contract_and_credential_values(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / 'metadata.json'
+            data = self.packaged_candidate()
+            data['ignored_secret'] = 'do-not-echo'
+            path.write_text(json.dumps(data))
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(main(['--snapshot', str(path)]), 0)
+            for value in ('do-not-echo', '/opt/km1/candidate.pyz', '/private/transport.json', 'a' * 64):
+                self.assertNotIn(value, out.getvalue())
+            self.assertFalse(json.loads(out.getvalue())['artifact_bytes_verified'])
+
     def test_candidate_metadata_never_certifies_runtime_or_production(self):
         data = candidate()
         before = deepcopy(data)
@@ -109,3 +181,4 @@ class ConfigPreflightTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
