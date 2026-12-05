@@ -48,7 +48,9 @@ def before_commit(conn, day):
 
 real_ingest = ingest._ingest_batches
 def after_commit(batches, conn, **options):
-    real_ingest(batches, conn, **options)
+    result = real_ingest(batches, conn, **options)
+    if conn is None:
+        return result  # Initial dry validation is not a commit boundary.
     record_and_exit(conn)
 
 target = ("shadow_km1_legacy_projection.project_accepted_day" if stage == "before"

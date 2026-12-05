@@ -9233,3 +9233,15 @@ target integration remain open; KM1 is not declared complete.
 No new PK5 snapshots, backtest/ranking, filled PK5 timestamps, Railway changes,
 production/archive/FROZEN changes, deployments, PR mutations or automations.
 No production approval requested; existing rollback plan remains required.
+
+
+### KM1 crash-recovery test harness correction
+
+CI 47483319856 on 8f2baa258be265ed2ad1311fac5fcf687eff6e57 ran 989 tests in
+350.393s with one failure: the after-commit test hook also ran during initial
+dry validation (conn=None), so its child never reached the intended crash
+boundary. The before-commit crash and lost-confirmation cases passed, as did
+all existing tests. The test hook now returns the real dry-validation result
+and exits only after ingestion using a real connection. Runtime collector code
+is unchanged by this correction. Python syntax check passed; full CI is being
+rerun, with no passing result claimed in advance.
