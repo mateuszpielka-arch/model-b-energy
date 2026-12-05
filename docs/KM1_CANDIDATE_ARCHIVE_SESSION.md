@@ -73,8 +73,9 @@ Build/upload succeeded for the verified 18-file package in
 Detailed hashes/timings are in the progress checkpoint.
 
 This validates a remote-capable API boundary using local TLS, not a live network
-target, real privilege inventory or live archive difference report. The API is
-not yet wired to a production scheduler entry point. Production contract/CA
+target, real privilege inventory or live archive difference report. The API now has a separately paired candidate collector/scheduler entry point;
+see [KM1_EXPLICIT_CANDIDATE_COMMAND.md](KM1_EXPLICIT_CANDIDATE_COMMAND.md).
+That command was exercised only against disposable TLS fixtures, not a live target. Production contract/CA
 selection, authorized read-only reconciliation, durable evidence storage,
 single-writer handoff and explicit rollout/backout approval remain gates.
 Current default and isolated-test commands retain their previous restrictions.

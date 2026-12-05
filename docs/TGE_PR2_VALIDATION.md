@@ -9852,3 +9852,48 @@ native/full CI pending at implementation commit. See
 docs/KM1_EXPLICIT_CANDIDATE_COMMAND.md for selection, recovery and backout.
 No Railway/production config, archive, JWCD90/FROZEN/PR mutation; no secret
 retrieval, new automation, PK5 timestamps/snapshots or ranking.
+
+
+### 2026-12-05 — explicit candidate command isolated acceptance receipt
+
+Implementation commit 4ba0ea4bccf3f7ec3d555e355650bb7246be9ce2.
+[CI run 47536444136](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136),
+job145724865562 completed/success, including build and artifact upload.
+Logs: 12 transport tests in 4.821s; 11 isolated TLS scheduler tests in 9.782s;
+11 candidate archive-session tests in 7.216s; 12 new candidate scheduler cases
+(5 unit + 7 native) in 13.858s; 12 bootstrap tests in 6.558s;
+17 prepared-ledger tests in 13.262s; 1096 full tests in 502.672s, all OK/no skips.
+
+Milestone: the explicit candidate command is implemented and accepted end-to-end
+in isolation. No-argument packaged scheduler selected the exact-bound candidate
+API in a fresh non-prefix private TLS DB without test flags/old credential
+input. Verified INSERT/REPLAY and first metadata, H12 rollback/offline resume,
+sticky retained conflict quarantine, pre-write UPDATE/TLS identity refusal and
+same-manifest recovery, observed real timeout/idle rollback retry, and 23/25h
+durable events before candidate input loading. Original 432 reference prices
+and FROZEN sentinel preserved. No production identity, endpoint or data used.
+
+[Artifact 15940131117](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136/artifacts/15940131117):
+18-file source PYZ SHA256
+889764b49c67e93635c1b12e18f87e52addb97c87522bf3c02d69dc39d2ee6f9,
+source_revision_verified=true for implementation commit above.
+Review SQL SHA256 unchanged:
+badcb2f926e39119b68cff6e5306301835152a1d5aa49d844d682ee9284c004d.
+Outer Actions ZIP digest (not inner PYZ):
+8d938833e4df67f86f0672d387243876f054d215b8922c05cf36913bb49a88c9.
+
+This receipt is documentation-only; tested executable remains 4ba0ea4. Fresh
+branch head and open/separate PR #2 were checked before the receipt. No Railway,
+production config/archive/JWCD90/FROZEN/PR mutation, production secret retrieval,
+new automation, PK5 timestamps/snapshots or ranking. Existing default and test
+entry points keep their boundaries; only the separately paired candidate mode
+uses the verified generic session. Candidate metadata success remains
+production_ready=false and never grants rollout authority.
+
+Operational KM1 remains gated on a real reviewed target contract/CA and effective
+privilege/catalog evidence, authorized read-only live archive differences,
+durable target evidence volume and a concrete single-writer cutover/backout
+review with explicit production approval. The isolated variant and documented
+stop/preserve/same-manifest recovery are ready for that review; no live approval
+request or production invocation in this stage. No 30/60/90-day dataset gate was
+used to postpone collector acceptance.

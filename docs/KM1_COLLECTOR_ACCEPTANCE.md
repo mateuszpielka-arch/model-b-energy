@@ -161,3 +161,12 @@ test database prefix. See
 native proof in a non-prefix disposable TLS database and remaining release
 gates. Existing raw/test guards and CLI/scheduler selection are unchanged; the
 candidate API is not automatically used against a live archive.
+
+
+The separately paired candidate collector/scheduler mode now uses the verified
+archive-session API without test-name-prefix dependence; see
+[KM1_EXPLICIT_CANDIDATE_COMMAND.md](KM1_EXPLICIT_CANDIDATE_COMMAND.md).
+Its complete command passed isolated native acceptance (including rollback,
+retry, quarantine, permission/TLS refusal and 23/25h events) and full regression.
+This completes the candidate command's isolated acceptance, not live target
+validation or production cutover. No Railway configuration was applied.

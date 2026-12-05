@@ -68,3 +68,20 @@ The checker does not load the contract/CA, use credentials or certify transport.
 See [KM1_TLS_SCHEDULER_REHEARSAL.md](KM1_TLS_SCHEDULER_REHEARSAL.md) for actual
 native TLS acceptance. This addition describes code capability, not a new
 observation or modification of live Railway configuration.
+
+
+## Explicit candidate selection
+
+For the separately paired candidate mode, metadata requires only these four
+names: FIX1_KM1_EVIDENCE_ROOT, FIX1_KM1_CANDIDATE_DSN,
+FIX1_KM1_WRITE_CANDIDATE and FIX1_KM1_CANDIDATE_CONTRACT_FILE.
+candidateSettings must supply WRITE_CANDIDATE="1", an absolute nontraversing
+contract file path and the evidence root. Isolated/test boolean modes must be
+unset/"0" and the TLS test-file selector absent. All existing mount/topology/
+command/cron/restart/staged-change checks still apply.
+CANDIDATE_CONFIG_COMPLETE reports production_ready=false and
+runtime_acceptance_required=true. It does not read the file, inspect a target,
+use a credential or authorize a deployment. See
+[KM1_EXPLICIT_CANDIDATE_COMMAND.md](KM1_EXPLICIT_CANDIDATE_COMMAND.md) for passed
+native command acceptance and recovery/backout. This is code capability,
+not a new observation or change of the live Railway configuration.

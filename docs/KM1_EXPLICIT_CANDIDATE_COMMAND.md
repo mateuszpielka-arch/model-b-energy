@@ -84,9 +84,15 @@ recovery, observed real timeout/idle-after-rollback retry, and both DST events
 with deliberately unusable candidate inputs. Original 432 reference prices and
 FROZEN sentinel are checked for preservation.
 
-Local 5 new + 8 config + 5 isolated TLS selector + 8 evidence-contract checks
-and deterministic 18-file build passed. Native/full CI results are recorded
-in the progress checkpoint after execution.
+[CI run 47536444136](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136)
+passed for executable revision 4ba0ea4bccf3f7ec3d555e355650bb7246be9ce2:
+12 candidate scheduler cases (5 unit + 7 native), all previous acceptance
+groups and 1096 full-suite tests, all OK. Build/upload succeeded for the
+verified 18-file candidate in
+[artifact 15940131117](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136/artifacts/15940131117).
+Timings and hashes are in the progress checkpoint. This completes the explicit
+candidate command's isolated acceptance milestone; it does not certify or
+authorize a real target.
 
 Only disposable CI credentials/certificates/data are used. No Railway service,
 variable, volume, schedule, deployment, live archive, JWCD90, FROZEN or PR #2

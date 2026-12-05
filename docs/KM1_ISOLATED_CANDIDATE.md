@@ -115,3 +115,14 @@ The default ZIP entry point and all existing test selectors keep their
 loopback/prefix boundary; this API is not automatically selected by a
 DATABASE_URL or a production configuration. Its presence does not certify a
 live target, authorize a cutover or make the default entry point production-ready.
+
+
+## Explicit candidate command
+
+A separately paired --write-candidate/--candidate-contract command and no-argument
+scheduler selector now exercise the generic verified session end-to-end; see
+[KM1_EXPLICIT_CANDIDATE_COMMAND.md](KM1_EXPLICIT_CANDIDATE_COMMAND.md).
+Its native acceptance used a fresh non-prefix database on private CI TLS.
+The default ZIP entry point remains nonwriting without explicit settings;
+all test modes retain their prior guards. No DATABASE_URL fallback, deployment
+or production authorization is implied by the artifact.
