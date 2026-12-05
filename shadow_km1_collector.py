@@ -11,6 +11,7 @@ import stat
 from tempfile import mkdtemp
 
 from shadow_ingest_manifest import ingest_manifest
+from shadow_km1_durability import sync_manifest_evidence
 from tools.capture_tge_validation import capture, write_manifest
 
 
@@ -71,6 +72,9 @@ def main(argv=None):
         phase = "validate"
         verified = ingest_manifest(manifest)
         result = verified
+        if args.capture is not None or dsn:
+            phase = "evidence_durability"
+            sync_manifest_evidence(manifest)
         if dsn:
             phase = "isolated_write"
             from shadow_postgres_archive import connect_test_database

@@ -213,3 +213,34 @@ For bounded reconciliation of the verified 18-day reference with the legacy
 archive shape, see [KM1_ARCHIVE_RECONCILIATION.md](KM1_ARCHIVE_RECONCILIATION.md).
 The new command is read-only and excludes PK5/model tables. A real archive
 report remains a gate until authorized access or an export is available.
+
+
+## Evidence acknowledgement before archive connection
+
+After validation, capture mode and every explicit isolated write now call
+sync_manifest_evidence before opening PostgreSQL. This also covers offline
+--manifest retry after a failed capture acknowledgement. Offline dry-run
+validation does not request file/directory sync.
+
+The helper validates the complete manifest/source hashes, syncs the regular
+payload files, syncs the complete manifest last, and then syncs all containing
+directories from deepest to shallowest, including the capture root's parent.
+Nested raw/reference paths remain constrained inside the manifest directory.
+It opens regular files read-only, writes no content and creates no replacement
+files. The DST event path uses the same shared directory-sync implementation.
+
+Any acknowledgement error produces exit 1 / FAILED with phase
+evidence_durability before database connection/permission checks. The already
+captured manifest and raw/CSV files remain available. Once the storage problem
+is resolved, the same manifest can be synced and replayed offline; do not
+replace its original acquisition time. The capture lease is released on failure
+as on other exits, and transaction/day locks still govern database replay.
+
+The tests exercise real file/directory sync ordering, nested directories,
+unchanged evidence bytes, bad hashes, injected file/directory failures, no DB
+connection before success, zero DB rows on failure, and subsequent restricted
+INSERT/REPLAY from the unchanged manifest. Inputs must remain immutable while
+cooperating collectors operate. This verifies Linux/POSIX acknowledgement,
+not power-cut recovery, a malicious concurrent filesystem writer, cross-volume
+transactions or the persistence guarantees of the eventual Railway volume.
+Target storage and a real archive comparison remain acceptance gates.

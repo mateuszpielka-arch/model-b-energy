@@ -297,3 +297,41 @@ with patch('tools.capture_tge_validation._fetch_session', return_value=(200, fix
             fetch.assert_not_called()
         self.assertEqual(self.counts(), (1, 24, 0))
         self.assertEqual({p: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}, evidence)
+
+
+    def test_evidence_sync_completes_before_opening_restricted_database(self):
+        from shadow_km1_durability import sync_manifest_evidence
+        acknowledged = []
+        def sync_first(manifest):
+            sync_manifest_evidence(manifest)
+            acknowledged.append(str(manifest))
+            self.assertEqual(self.counts(), (0, 0, 0))
+        def connect_after_sync(dsn):
+            self.assertEqual(len(acknowledged), 1)
+            return connect_test_database(dsn)
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)), patch(
+            'shadow_km1_collector.sync_manifest_evidence', side_effect=sync_first
+        ), patch('shadow_postgres_archive.connect_test_database', side_effect=connect_after_sync):
+            code, result = tick()
+        self.assertEqual((code, result['inserted_periods'], self.counts()), (0, 24, (1, 24, 0)))
+        self.assertEqual(acknowledged, [result['manifest']])
+
+    def test_failed_directory_sync_leaves_database_empty_and_same_manifest_resumes(self):
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)), patch(
+            'shadow_km1_durability._sync_directory', side_effect=OSError('injected durability failure')
+        ):
+            code, result = tick()
+        self.assertEqual((code, result['phase']), (1, 'evidence_durability'))
+        self.assertEqual(self.counts(), (0, 0, 0))
+        manifest = Path(result['manifest'])
+        before = {p: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}
+        metadata = json.loads(before[manifest])['entries'][0]
+        with patch('tools.capture_tge_validation._fetch_session', side_effect=AssertionError('offline replay must not fetch')) as fetch:
+            for status, inserted in (('INSERT', 24), ('REPLAY', 0)):
+                code, replay = run_cli('--manifest', manifest, '--write-test', '--require-append-only')
+                self.assertEqual((code, replay['days_by_status'], replay['inserted_periods']), (0, {status: 1}, inserted))
+                accepted = self.admin.execute('SELECT retrieved_at::text FROM fix1_shadow_test.batches').fetchone()[0]
+                self.assertEqual(datetime.fromisoformat(accepted), datetime.fromisoformat(metadata['retrieved_at_utc']))
+            fetch.assert_not_called()
+        self.assertEqual({p: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}, before)
+        self.assertEqual(self.counts(), (1, 24, 0))

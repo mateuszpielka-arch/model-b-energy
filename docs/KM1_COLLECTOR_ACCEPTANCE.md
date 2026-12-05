@@ -68,3 +68,11 @@ The price-only read-only reconciliation entry point now validates the complete
 TGE manifest/HTML/CSV before connecting and reports missing, invalid and differing
 legacy archive prices without repair. See [KM1_ARCHIVE_RECONCILIATION.md](KM1_ARCHIVE_RECONCILIATION.md).
 Its isolated tests do not constitute a live archive difference report.
+
+
+Capture and explicit isolated writes now require successful evidence file and
+directory fsync acknowledgement before opening PostgreSQL. Failure reports
+phase evidence_durability and retains the manifest for offline retry. Offline
+dry-run validation stays read-only and does not request fsync. See the evidence
+durability contract in KM1_APPEND_ONLY_REHEARSAL.md; this is not a production
+volume or power-loss certification.

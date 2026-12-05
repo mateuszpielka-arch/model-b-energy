@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from shadow_km1_collector import main as accept
 from shadow_scoring import expected_periods
+from shadow_km1_durability import _sync_directory
 from tools.capture_tge_validation import _write_new_evidence
 
 WARSAW = ZoneInfo("Europe/Warsaw")
@@ -17,14 +18,6 @@ CUTOFF = time(10, 35)
 def _notice(status, day, **detail):
     print(json.dumps({"event": "km1_cron_rehearsal", "status": status,
                       "delivery_date": day.isoformat(), **detail}, sort_keys=True))
-
-
-def _sync_directory(path):
-    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
 
 
 def _persist_dst_notice(root, day, periods, scheduler_at):
