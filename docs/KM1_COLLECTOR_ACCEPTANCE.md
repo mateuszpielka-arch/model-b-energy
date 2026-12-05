@@ -135,3 +135,11 @@ fix1_evidence namespace and SELECT/INSERT-only login contract. See
 isolation tests. An explicit guarded runtime mapping is described in
 [KM1_EVIDENCE_CONTRACT_REHEARSAL.md](KM1_EVIDENCE_CONTRACT_REHEARSAL.md);
 nothing is applied to Railway or the existing archive.
+
+
+A separate verified-TLS transport candidate and read-only probe now require an
+explicit target/CA contract and dedicated credential input; see
+[KM1_TLS_TRANSPORT_CANDIDATE.md](KM1_TLS_TRANSPORT_CANDIDATE.md).
+Native isolated TLS insert/replay and negative handshake acceptance passed.
+The default scheduler/loopback archive guard is unchanged; production session
+binding and scheduler wiring remain separate work, not an implied cutover.

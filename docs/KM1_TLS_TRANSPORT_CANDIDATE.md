@@ -68,7 +68,13 @@ reference prices and FROZEN preservation, a wrong trust anchor with a valid
 pin, hostname mismatch despite the correct IP/CA, malicious environment
 defaults, and the packaged read-only CLI outside the checkout with sanitized
 handshake failures. Local contract tests cover strict input/pin/DSN validation.
-Native/full CI results are recorded in the progress checkpoint after execution.
+[CI run 47519557421](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47519557421)
+passed for executable revision 6d209105281a9236bd7030f7c7d944131cca2bb5:
+12 transport tests (7 local + 5 native), 12 bootstrap, 17 prepared-ledger,
+and 1062 full-suite tests, all OK. Build/upload succeeded for the verified
+18-file candidate in
+[artifact 15932668244](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47519557421/artifacts/15932668244).
+Detailed timings/hashes are in the progress checkpoint.
 
 The CA pin binds a trust bundle; it is not a server leaf-certificate pin.
 Certificate rotation/endpoint changes require a reviewed contract update.

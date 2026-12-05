@@ -9654,3 +9654,44 @@ outside checkout. No production secrets or Railway mutations are used.
 Local 7 contract tests, compile checks and deterministic build passed;
 native TLS/full regression pending. See docs/KM1_TLS_TRANSPORT_CANDIDATE.md.
 The 18 TGE days remain reference-only; no PK5 times, snapshots or model ranking.
+
+
+### 2026-12-05 — verified-TLS transport acceptance receipt
+
+Implementation commit 6d209105281a9236bd7030f7c7d944131cca2bb5.
+[CI run 47519557421](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47519557421),
+job145672603822 completed/success, including TLS setup, package build and upload.
+12 transport tests (7 unit + 5 native) in 3.334s; 12 bootstrap tests in 4.172s;
+17 prepared-ledger tests in 9.509s; 1062 full tests in 361.150s, all OK/no skips.
+No production target or credential was used. TLS was enabled only in the
+existing disposable CI PostgreSQL16 container with generated test cert/key.
+
+Confirmed real verify-full handshake and TLS1.2+ session checks, restricted
+TLS-backed isolated INSERT/REPLAY preserving 432 original reference rows and
+FROZEN sentinel, wrong validly-pinned CA refusal, certificate-hostname mismatch
+despite pinned correct IP, explicit parameters overriding malicious environment
+defaults, and outside-checkout packaged read-only probe with sanitized errors.
+Source/manifest/retry/quarantine/23/25h acceptance remains green.
+
+[Artifact 15932668244](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47519557421/artifacts/15932668244):
+18-file source PYZ SHA256
+2479a1b08acf3c3497ab70c79bd5e2014f28f138b1ca07cca9259de630107708,
+source_revision_verified=true for implementation commit above.
+Review SQL SHA256 unchanged:
+badcb2f926e39119b68cff6e5306301835152a1d5aa49d844d682ee9284c004d.
+Outer Actions ZIP digest (not inner PYZ):
+3831be0ec5e6eacd80e00117ebcb95783974fd6bd105897d38a1199735cc41d3.
+Generated test CA/private key are not artifact source inputs or uploaded paths.
+
+This receipt changes documentation only; tested executable remains 6d20910.
+Fresh test branch head and open/separate PR #2 were checked before the receipt.
+No Railway, production archive/configuration, JWCD90, FROZEN or PR changes.
+The 18 TGE days remain reference-only without invented PK5 timestamps.
+
+Next concrete KM1 integration: bind the reviewed authenticated transport to the
+fixed canonical/actual archive contract and scheduler under explicit opt-in,
+while keeping all default/test guards and proving the complete path in isolated
+TLS PostgreSQL. That wiring is not completed by a transport probe. Authorized
+live read-only differences, durable evidence storage/single-writer cutover and
+explicit production approval also remain gates. No production readiness claim,
+new automation, PK5 snapshot, backtest or model ranking in this stage.
