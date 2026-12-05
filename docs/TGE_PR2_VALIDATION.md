@@ -9993,3 +9993,37 @@ at this implementation commit. No Railway/config/deployment/live archive,
 JWCD90, FROZEN or PR changes. No PK5 timestamps, snapshots, ranking, model
 admission or new automation. This is additional failure-boundary acceptance;
 the actual authorized 18-day archive difference report remains outstanding.
+
+
+### 2026-12-05 — abrupt-process recovery receipt
+
+Implementation 6af50cc3ae34b38acce410c2765816a90f005afa; isolated PostgreSQL 16/TLS workflow
+47547304545 / job 145758713028 completed/success. Focused stages:
+12 transport (4.647s), 11 TLS scheduler (10.233s), 11 candidate sessions
+(6.302s), **14 candidate scheduler including both SIGKILL cases (15.598s)**,
+11 preflight (9.306s), 12 bootstrap (6.801s), 17 prepared-ledger (14.950s).
+Full discovery: **1109 tests, 522.445s, OK, no skips**. Candidate build,
+bootstrap-plan build and artifact upload all completed/success.
+
+Both observed crash boundaries passed: H12 transaction rollback before a
+separate recovery process, and committed-but-unacknowledged recovery inserting
+zero duplicate rows while retaining complete first metadata. The child exited
+by SIGKILL without success output. Immutable source capture hashes, all
+original reference rows and FROZEN were preserved. No production fault hook
+was added; only tests and operational documentation changed in this commit.
+
+Artifact 15944583103, retained through 2026-12-19:
+https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47547304545
+Inner 18-file PYZ SHA256:
+715814bfc2e81581c1a9f99556cac20f5500f9878a332e0bcb74b0c46ad5cc46
+Git source revision verified=true, production_ready=false.
+Outer Actions ZIP SHA256 (separate object):
+d2a9575a0e937b654986db8f8be0b06dbcf95c01a64e17191b1276b99c002a94
+
+Fresh head and PR #2 were rechecked before this receipt, without foreign
+commits. PR #2 remains open at 5e993ee966458af7457a074c6083e3cf383d6ca9.
+No Railway/config/deployment/live archive, JWCD90, FROZEN, PK5 time or model
+admission changes. Actual authorized archive comparison and durable live
+storage/single-writer cutover/backout approval remain operational gates.
+This result proves process-crash recovery in disposable PostgreSQL, not
+host-power-loss durability or a completed production KM1 rollout.
