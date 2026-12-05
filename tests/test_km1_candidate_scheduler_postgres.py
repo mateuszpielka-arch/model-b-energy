@@ -6,6 +6,10 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+import signal
+import shutil
+from hashlib import sha256
+from time import monotonic, sleep
 
 import test_km1_archive_session_postgres as sessions
 import test_km1_package as package
@@ -146,4 +150,92 @@ class CandidateSchedulerPostgresTests(unittest.TestCase):
             self.assertEqual((code, result["expected_periods"], result["archive_written"]), (2, periods, False))
             self.assertTrue(Path(result["event_file"]).is_file())
             self.assertEqual(self.counts(), (0, 0, 0, 0))
+        self.assert_original()
+
+    def invoke_killed_writer(self, boundary):
+        """Test-only process fault; no fault hooks are shipped in the candidate."""
+        capture = self.root / "preserved-capture"
+        shutil.copytree(package.FIXTURE, capture)
+        manifest = capture / "manifest.json"
+        before = {str(p.relative_to(capture)): sha256(p.read_bytes()).hexdigest()
+                  for p in capture.rglob("*") if p.is_file()}
+        marker = self.root / "fault-boundary.json"
+        script = r'''
+import json, os, signal, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from shadow_km1_collector import main
+import shadow_km1_collector as collector
+import psycopg
+mode, marker = sys.argv[2], Path(sys.argv[3])
+def terminate(boundary):
+    with marker.open('x') as out:
+        json.dump({'boundary': boundary}, out)
+        out.flush()
+        os.fsync(out.fileno())
+    os.kill(os.getpid(), signal.SIGKILL)
+if mode == 'after_h12':
+    original = psycopg.Cursor.execute
+    def execute(self, query, params=None, *args, **kwargs):
+        result = original(self, query, params, *args, **kwargs)
+        if (isinstance(query, str) and query.startswith('INSERT INTO actual.tge_fix1 ')
+                and params is not None and params[1] == 12):
+            terminate('after_h12_before_commit')
+        return result
+    psycopg.Cursor.execute = execute
+elif mode == 'after_commit':
+    original = collector.ingest_manifest
+    def ingest(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if kwargs.get('conn') is not None:
+            terminate('after_commit_before_collector_ack')
+        return result
+    collector.ingest_manifest = ingest
+else:
+    raise ValueError('Unknown test-only boundary')
+raise SystemExit(main(sys.argv[4:]))
+'''
+        child = subprocess.run([sys.executable, "-c", script, str(self.bundle), boundary, str(marker),
+                                "--manifest", str(manifest), "--write-candidate",
+                                "--candidate-contract", str(self.contract_path)],
+                               cwd=self.root, env=self.env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(child.returncode, -signal.SIGKILL, child.stderr)
+        self.assertEqual(json.loads(marker.read_text())["boundary"],
+                         "after_h12_before_commit" if boundary == "after_h12" else "after_commit_before_collector_ack")
+        self.assertEqual(child.stdout, "")  # No success/commit acknowledgement escaped.
+        self.assertEqual(child.stderr, "")
+        after = {str(p.relative_to(capture)): sha256(p.read_bytes()).hexdigest()
+                 for p in capture.rglob("*") if p.is_file()}
+        self.assertEqual(after, before)
+        return manifest
+
+    def test_sigkill_after_h12_rolls_back_both_archives_and_replays_preserved_evidence(self):
+        manifest = self.invoke_killed_writer("after_h12")
+        # Connection teardown is asynchronous at the server. Wait for its
+        # transaction to finish without running a replacement writer in parallel.
+        deadline = monotonic() + 5
+        while self.admin.execute("SELECT count(*) FROM pg_catalog.pg_stat_activity WHERE usename=%s",
+                                 (self.writer,)).fetchone()[0]:
+            self.assertLess(monotonic(), deadline)
+            sleep(0.02)
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        self.assertEqual(self.snapshot(), self.before)
+        code, result = self.invoke(manifest=manifest)
+        self.assertEqual((code, result["canonical_inserted_periods"], result["legacy_inserted_periods"]), (0, 24, 24))
+        self.assertEqual(self.counts(), (1, 24, 0, 24))
+        self.assert_original()
+
+    def test_sigkill_after_commit_replays_idempotently_without_replacing_first_metadata(self):
+        manifest = self.invoke_killed_writer("after_commit")
+        self.assertEqual(self.counts(), (1, 24, 0, 24))
+        accepted = self.snapshot()
+        metadata = self.admin.execute("SELECT * FROM fix1_evidence.batches").fetchall()
+        code, result = self.invoke(manifest=manifest)
+        self.assertEqual((code, result["canonical_inserted_periods"], result["legacy_inserted_periods"]), (0, 0, 0))
+        self.assertEqual(self.counts(), (1, 24, 0, 24))
+        self.assertEqual(self.snapshot(), accepted)
+        self.assertEqual(self.admin.execute("SELECT * FROM fix1_evidence.batches").fetchall(), metadata)
+        batch, _ = load_batches(manifest)[0]
+        self.assertEqual(self.admin.execute("SELECT DISTINCT first_seen_at_utc FROM actual.tge_fix1 WHERE delivery_date=%s",
+                                           (batch.delivery_date,)).fetchall(), [(batch.retrieved_at,)])
         self.assert_original()

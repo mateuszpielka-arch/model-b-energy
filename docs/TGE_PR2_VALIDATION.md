@@ -9963,3 +9963,33 @@ Remaining operational gates: separately authorized target TLS/CA and read-only
 access/export for actual 18-day comparison, durable storage and single-writer
 cutover/backout review, then explicit production approval. Existing rollback
 plan remains applicable; this source-only review tool does not enable writes.
+
+
+### 2026-12-05 — abrupt candidate process recovery acceptance (CI pending)
+
+Fresh head 4c265fe69f4b74926206bf3880fca3d10ae4738b, previous run
+47542345021 completed/success (1107 full tests); PR #2 open/separate,
+unchanged head 5e993ee966458af7457a074c6083e3cf383d6ca9. No overlapping
+workflow or foreign commit was present before this cycle.
+
+Added two native acceptance cases to the existing candidate scheduler harness:
+SIGKILL after actual H12 INSERT before COMMIT, and SIGKILL after committed
+ingest returns but before collector JSON acknowledgement. Each runs the ZIP
+in a separate process with disposable private TLS credentials and a fresh
+guarded non-prefix test DB. Fault instrumentation remains test-only, with no
+runtime selector/hook added to the candidate.
+
+The first waits for the dead DB session to disappear before starting recovery,
+asserts both archives empty and original rows intact, then replays the preserved
+manifest. The second requires both archives already accepted, replay inserting
+zero rows, and full target/batch metadata unchanged. Both assert immutable
+capture hashes and original reference/FROZEN preservation. Backout guidance
+now explicitly distinguishes missing acknowledgement from rollback and bounds
+the test to process loss, not host power/volume durability.
+
+Local selector checks: 5 tests OK (0.012s); native module syntax compiled.
+Native crash tests/full regression are pending CI; no native success is claimed
+at this implementation commit. No Railway/config/deployment/live archive,
+JWCD90, FROZEN or PR changes. No PK5 timestamps, snapshots, ranking, model
+admission or new automation. This is additional failure-boundary acceptance;
+the actual authorized 18-day archive difference report remains outstanding.

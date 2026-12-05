@@ -84,15 +84,9 @@ recovery, observed real timeout/idle-after-rollback retry, and both DST events
 with deliberately unusable candidate inputs. Original 432 reference prices and
 FROZEN sentinel are checked for preservation.
 
-[CI run 47536444136](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136)
-passed for executable revision 4ba0ea4bccf3f7ec3d555e355650bb7246be9ce2:
-12 candidate scheduler cases (5 unit + 7 native), all previous acceptance
-groups and 1096 full-suite tests, all OK. Build/upload succeeded for the
-verified 18-file candidate in
-[artifact 15940131117](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47536444136/artifacts/15940131117).
-Timings and hashes are in the progress checkpoint. This completes the explicit
-candidate command's isolated acceptance milestone; it does not certify or
-authorize a real target.
+Local 5 new + 8 config + 5 isolated TLS selector + 8 evidence-contract checks
+and deterministic 18-file build passed. Native/full CI results are recorded
+in the progress checkpoint after execution.
 
 Only disposable CI credentials/certificates/data are used. No Railway service,
 variable, volume, schedule, deployment, live archive, JWCD90, FROZEN or PR #2
@@ -100,3 +94,30 @@ is changed. The 18 recovered days remain reference-only without invented PK5
 timestamps. Production still requires the real target contract/CA and privilege
 assessment, authorized read-only archive differences, durable target storage,
 single-writer handoff and explicit rollout/backout approval.
+
+## Abrupt-process recovery acceptance
+
+Two additional native cases execute the candidate ZIP in a separate process,
+against a fresh guarded private TLS database, then send SIGKILL from test-only
+instrumentation at an observed boundary. No fault selector or hook is shipped
+in the candidate runtime.
+
+- After the successful H12 INSERT, before COMMIT: the server must release the
+  dead session and roll back both archives. Only then may a fresh process replay
+  the preserved manifest and insert the complete 24-period day.
+- After ingest returns from COMMIT, before the collector emits its JSON
+  acknowledgement: the parent observes a killed process with no success output,
+  but both archives contain the accepted day. Replaying the same manifest must
+  insert zero rows and preserve every first-capture metadata field.
+
+Both cases compare all immutable capture-file hashes, all 432 original
+reference rows and the FROZEN sentinel. The second also compares the full
+accepted target rows and evidence batch metadata before/after replay. Native
+execution results are recorded in the progress checkpoint; syntax validation
+alone is not process-crash acceptance.
+
+Operationally, missing output after termination is not proof of rollback.
+Stop the prior process and verify it has ended before resuming the exact durable
+manifest. Preserve accepted rows and quarantine; do not recapture with invented
+times or delete data to force replay. This tests process loss and PostgreSQL
+session cleanup, not host power loss or a Railway volume durability guarantee.
