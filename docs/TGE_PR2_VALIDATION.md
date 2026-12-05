@@ -10059,3 +10059,47 @@ tool is outside the runtime ZIP closure; no collector runtime or deployment
 was changed. Real archive differences/live durable-storage/target privilege
 review remain unfulfilled operational gates. No Railway/config/production,
 archive/FROZEN/JWCD90/PR changes, PK5 times, ranking or new automation.
+
+
+### 2026-12-05 — package configuration preflight receipt
+
+Implementation 3e23847f90eaa80d4aa56ab14d268f57d7b43b45; isolated PostgreSQL 16/TLS workflow
+47552853278 / job 145776256175 completed/success. Focused stages:
+12 transport (5.877s), 11 TLS scheduler (12.607s), 11 candidate sessions
+(8.442s), 14 candidate scheduler including process-crash recovery (19.414s),
+11 target preflight (11.308s), 12 bootstrap (7.572s), 17 prepared-ledger
+(15.845s). Full discovery: **1114 tests, 719.038s, OK, no skips**.
+All five new config cases passed. Build, bootstrap-plan build and artifact
+upload steps completed/success. Full suite took longer than the previous
+522.445s run but completed inside the existing workflow timeout.
+
+Artifact 15947290555, retained through 2026-12-19:
+https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47552853278
+Inner 18-file PYZ SHA256:
+55386943646596b70803ff37b98fe10e0b67d4f75a15159fad17453fe38f38de
+Git source revision verified=true, production_ready=false.
+Outer Actions ZIP SHA256 (separate object):
+fe11732bb0868439d2340f3a1791431a1d415a811576443298876e2201e889c4
+Runtime source files did not change; the package embeds its new source revision.
+The config tool itself remains outside the runtime closure. Its declared
+artifact pin is not a claim that those bytes are mounted/running.
+
+Bounded read-only access check while CI ran: existing Railway project
+model-b-energy / production contains km1-readonly-audit
+9fe92282-db3c-4249-ad01-526c69f45a02. A deploy-log read for
+2026-11-26T00:00:00Z..2026-12-05T18:25:00Z returned an empty deploy array,
+service deployment 46d6ebb0-5cd3-4748-9a93-ae26476e547a, status SUCCESS.
+That platform status provides no archive rows or actual difference report.
+No function was executed/restarted/changed, no variables or secrets were read,
+and no Railway resource/configuration was mutated. Available direct operations
+did not expose arbitrary read-only production SQL; fork-exec is limited to
+existing fork sandboxes and was not used. Real archive comparison still needs
+a separately authorized verified TLS read target/credential or bounded export;
+no fixture result is substituted for it, and no PK5 times were invented.
+
+Fresh head and PR #2 were rechecked before this receipt, without foreign
+commits. PR #2 remains open at 5e993ee966458af7457a074c6083e3cf383d6ca9.
+No production archive/config/deployment, JWCD90, FROZEN or PR changes.
+This bounded release-review fix is complete; actual archive differences,
+live durable storage/privilege review and single-writer cutover/backout approval
+remain outstanding. It does not certify production KM1 completion.
