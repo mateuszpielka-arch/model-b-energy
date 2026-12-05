@@ -41,13 +41,25 @@ def main(argv=None):
     source.add_argument("--capture", type=date.fromisoformat, metavar="DELIVERY_DATE")
     source.add_argument("--manifest", type=Path, help="Reuse an immutable capture without a network request")
     cli.add_argument("--evidence-root", type=Path, help="Parent for a unique capture directory")
-    cli.add_argument("--write-test", action="store_true", help="Write only to explicit loopback fix1_shadow_test")
+    write_mode = cli.add_mutually_exclusive_group()
+    write_mode.add_argument("--write-test", action="store_true", help="Write only to explicit loopback fix1_shadow_test")
+    write_mode.add_argument("--write-candidate", action="store_true", help="Write through the exact-bound verified candidate session")
+    cli.add_argument("--candidate-contract", type=Path, help="Absolute reviewed transport contract for explicit candidate mode")
     cli.add_argument("--require-append-only", action="store_true", help="Require pre-provisioned SELECT/INSERT identity before writing")
     cli.add_argument("--project-legacy-test", action="store_true", help="Atomically project into the isolated legacy-shaped table")
     cli.add_argument('--legacy-contract-test', action='store_true', help='Use actual.tge_fix1 only inside the guarded disposable test database')
     cli.add_argument('--evidence-contract-test', action='store_true', help='Use pre-provisioned fix1_evidence only inside the guarded disposable test database')
     cli.add_argument('--tls-contract-test', type=Path, help='Absolute TLS contract file; guarded isolated evidence/actual mode only')
     args = cli.parse_args(argv)
+    if args.write_candidate != (args.candidate_contract is not None):
+        cli.error('--write-candidate and --candidate-contract are required together')
+    if args.write_candidate:
+        if (args.require_append_only or args.project_legacy_test or args.legacy_contract_test
+                or args.evidence_contract_test or args.tls_contract_test is not None):
+            cli.error('Candidate mode cannot be combined with isolated/test flags')
+        if (not args.candidate_contract.is_absolute() or '..' in args.candidate_contract.parts
+                or args.candidate_contract == Path('/')):
+            cli.error('--candidate-contract requires an absolute contract file path without traversal')
     if args.tls_contract_test is not None:
         if not args.evidence_contract_test:
             cli.error('--tls-contract-test requires --evidence-contract-test')
@@ -63,13 +75,14 @@ def main(argv=None):
         cli.error("--require-append-only requires --write-test")
     if (args.capture is None) != (args.evidence_root is None):
         cli.error("--evidence-root is required with --capture and forbidden with --manifest")
-    dsn_name = "FIX1_KM1_CANDIDATE_DSN" if args.tls_contract_test is not None else "FIX1_SHADOW_TEST_DSN"
-    dsn = os.getenv(dsn_name) if args.write_test else None
-    if args.write_test and not dsn:
-        cli.error("--write-test requires " + dsn_name + "; DATABASE_URL is never used")
+    write_requested = args.write_test or args.write_candidate
+    dsn_name = "FIX1_KM1_CANDIDATE_DSN" if (args.write_candidate or args.tls_contract_test is not None) else "FIX1_SHADOW_TEST_DSN"
+    dsn = os.getenv(dsn_name) if write_requested else None
+    if write_requested and not dsn:
+        cli.error(("--write-candidate" if args.write_candidate else "--write-test") + " requires " + dsn_name + "; DATABASE_URL is never used")
     manifest = args.manifest
     retry_delays = []
-    archive_outcome = "NOT_ATTEMPTED" if args.write_test else "NOT_REQUESTED"
+    archive_outcome = "NOT_ATTEMPTED" if write_requested else "NOT_REQUESTED"
     lease = ExitStack()
     phase = "capture"
     try:
@@ -94,8 +107,13 @@ def main(argv=None):
             phase = "evidence_durability"
             sync_manifest_evidence(manifest)
         if dsn:
-            phase = "isolated_write"
-            if args.tls_contract_test is not None:
+            write_phase = "candidate_write" if args.write_candidate else "isolated_write"
+            phase = write_phase
+            if args.write_candidate:
+                phase = "candidate_session"
+                from shadow_km1_transport import connect_archive_session, load_contract
+                context = connect_archive_session(load_contract(args.candidate_contract), dsn)
+            elif args.tls_contract_test is not None:
                 phase = "tls_transport"
                 from shadow_km1_transport import connect_isolated_transport, load_contract
                 context = connect_isolated_transport(load_contract(args.tls_contract_test), dsn)
@@ -103,7 +121,7 @@ def main(argv=None):
                 from shadow_postgres_archive import connect_test_database
                 context = connect_test_database(dsn)
             with context as conn:
-                phase = "isolated_write"
+                phase = write_phase
                 if args.evidence_contract_test:
                     from shadow_postgres_archive import bind_evidence_contract_test
                     conn = bind_evidence_contract_test(conn)
@@ -116,14 +134,18 @@ def main(argv=None):
                         require_legacy_test_writer(conn, **(dict(contract_test=True) if args.legacy_contract_test else {}))
                     phase = "isolated_write"
                 options = dict(conn=conn, retry_lock=True, retry_observer=retry_delays.append)
-                if args.project_legacy_test:
+                if args.write_candidate:
+                    options.update(legacy_projection=True, legacy_contract_test=True)
+                elif args.project_legacy_test:
                     options['legacy_projection'] = True
                     if args.legacy_contract_test:
                         options['legacy_contract_test'] = True
                 archive_outcome = "UNCONFIRMED"
                 result = ingest_manifest(manifest, **options)
                 archive_outcome = "COMMIT_ACKNOWLEDGED"
-                if args.tls_contract_test is not None:
+                if args.write_candidate:
+                    result["transport"] = "VERIFIED_CANDIDATE_ARCHIVE"
+                elif args.tls_contract_test is not None:
                     result["transport"] = "VERIFIED_TLS_CONTRACT_TEST"
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",

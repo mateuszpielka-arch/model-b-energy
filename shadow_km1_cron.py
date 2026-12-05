@@ -67,6 +67,24 @@ def main(*, now=None):
     if not root:
         _notice("FAILED", day, reason="MISSING_EVIDENCE_ROOT")
         return 1
+    candidate_write = os.getenv("FIX1_KM1_WRITE_CANDIDATE", "0")
+    candidate_contract = os.getenv("FIX1_KM1_CANDIDATE_CONTRACT_FILE")
+    if candidate_write != "0" or candidate_contract is not None:
+        test_flags = ("FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
+                      "FIX1_KM1_PROJECT_LEGACY_TEST", "FIX1_KM1_LEGACY_CONTRACT_TEST",
+                      "FIX1_KM1_EVIDENCE_CONTRACT_TEST")
+        if (candidate_write != "1" or candidate_contract is None
+                or not Path(candidate_contract).is_absolute() or ".." in Path(candidate_contract).parts
+                or Path(candidate_contract) == Path("/")
+                or any(os.getenv(name, "0") != "0" for name in test_flags)
+                or os.getenv("FIX1_KM1_TLS_CONTRACT_TEST_FILE") is not None):
+            _notice("FAILED", day, reason="INVALID_CANDIDATE_MODE")
+            return 1
+        if not os.getenv("FIX1_KM1_CANDIDATE_DSN"):
+            _notice("FAILED", day, reason="MISSING_CANDIDATE_DSN")
+            return 1
+        return accept(["--capture", day.isoformat(), "--evidence-root", root,
+                       "--write-candidate", "--candidate-contract", candidate_contract])
     write = os.getenv("FIX1_KM1_WRITE_ISOLATED", "0")
     append_only = os.getenv("FIX1_KM1_REQUIRE_APPEND_ONLY", "0")
     legacy = os.getenv("FIX1_KM1_PROJECT_LEGACY_TEST", "0")

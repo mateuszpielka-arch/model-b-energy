@@ -9828,3 +9828,27 @@ Authorized live read-only archive differences, real contract/CA and privileges,
 durable target evidence storage, single-writer handoff and explicit rollout/
 backout approval also remain gates. No production-ready/KM1-complete claim or
 approval request in this stage.
+
+
+### 2026-12-05 — explicit candidate collector/scheduler selector (CI pending)
+
+Fresh baseline 812f7bee003262a73d37c50703ec3e8ac67c918c; previous CI
+47530585565 completed/success with 1084 full tests; PR #2 open/separate.
+Added paired --write-candidate/--candidate-contract and scheduler selectors
+FIX1_KM1_WRITE_CANDIDATE=1 + FIX1_KM1_CANDIDATE_CONTRACT_FILE. Requires dedicated
+candidate DSN without test/production fallback; mixed/partial test modes refuse.
+Candidate mode always opens the verified exact-bound append-only session and
+sets canonical-plus-actual manifest options internally. Default/test modes and
+raw guards are unchanged. Metadata checker adds CANDIDATE_CONFIG_COMPLETE with
+production_ready=false, explicit mode/names/path and existing topology gates.
+
+Added 5 local mode/credential/metadata cases and 7 native no-argument packaged
+candidate cases in guarded fresh non-prefix TLS fixture DBs: INSERT/REPLAY,
+H12 rollback/offline recovery, sticky quarantine, pre-write permission and TLS
+refusal/recovery, observed real lock timeout/idle rollback retry, and 23/25h
+events before input use. Original 432 reference rows/FROZEN sentinel preserved
+by assertions. Local 5+8+5+8 tests and deterministic 18-file build passed;
+native/full CI pending at implementation commit. See
+docs/KM1_EXPLICIT_CANDIDATE_COMMAND.md for selection, recovery and backout.
+No Railway/production config, archive, JWCD90/FROZEN/PR mutation; no secret
+retrieval, new automation, PK5 timestamps/snapshots or ranking.

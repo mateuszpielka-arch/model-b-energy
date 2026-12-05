@@ -46,26 +46,38 @@ def assess(snapshot):
     names = snapshot.get("variableNames") or []
     # Only nonsecret intended flags/path belong in this input. Never accept a DSN.
     settings = snapshot.get("candidateSettings") or {}
-    tls_contract = settings.get("FIX1_KM1_TLS_CONTRACT_TEST_FILE")
-    required_names = tuple("FIX1_KM1_CANDIDATE_DSN" if n == "FIX1_SHADOW_TEST_DSN" and tls_contract is not None else n
-                           for n in REQUIRED_NAMES)
-    require(isinstance(names, list) and all(n in names for n in required_names),
-            "KM1_VARIABLE_NAMES_REQUIRED")
-    require(all(settings.get(n) == "1" for n in (
-        "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
-        "FIX1_KM1_PROJECT_LEGACY_TEST")), "STRICT_ISOLATED_FLAGS_REQUIRED")
-    contract = settings.get("FIX1_KM1_LEGACY_CONTRACT_TEST", "0")
-    require(contract in ("0", "1"), "INVALID_LEGACY_CONTRACT_TEST_MODE")
-    if contract == "1":
-        require("FIX1_KM1_LEGACY_CONTRACT_TEST" in names, "LEGACY_CONTRACT_VARIABLE_REQUIRED")
-    evidence_contract = settings.get("FIX1_KM1_EVIDENCE_CONTRACT_TEST", "0")
-    require(evidence_contract in ("0", "1"), "INVALID_EVIDENCE_CONTRACT_TEST_MODE")
-    if evidence_contract == "1":
-        require(contract == "1", "EVIDENCE_REQUIRES_LEGACY_CONTRACT")
-        require("FIX1_KM1_EVIDENCE_CONTRACT_TEST" in names, "EVIDENCE_CONTRACT_VARIABLE_REQUIRED")
-    if tls_contract is not None:
-        require(_path(tls_contract) is not None and evidence_contract == "1", "INVALID_TLS_CONTRACT_TEST_MODE")
-        require("FIX1_KM1_TLS_CONTRACT_TEST_FILE" in names, "TLS_CONTRACT_VARIABLE_REQUIRED")
+    candidate_write = settings.get("FIX1_KM1_WRITE_CANDIDATE", "0")
+    candidate_contract = settings.get("FIX1_KM1_CANDIDATE_CONTRACT_FILE")
+    candidate_selected = candidate_write != "0" or candidate_contract is not None
+    if candidate_selected:
+        required_names = ("FIX1_KM1_EVIDENCE_ROOT", "FIX1_KM1_CANDIDATE_DSN",
+                          "FIX1_KM1_WRITE_CANDIDATE", "FIX1_KM1_CANDIDATE_CONTRACT_FILE")
+        require(isinstance(names, list) and all(n in names for n in required_names), "KM1_VARIABLE_NAMES_REQUIRED")
+        require(candidate_write == "1" and _path(candidate_contract) is not None, "INVALID_CANDIDATE_MODE")
+        test_flags = (*REQUIRED_NAMES[2:], "FIX1_KM1_LEGACY_CONTRACT_TEST", "FIX1_KM1_EVIDENCE_CONTRACT_TEST")
+        require(all(settings.get(n, "0") == "0" for n in test_flags)
+                and settings.get("FIX1_KM1_TLS_CONTRACT_TEST_FILE") is None, "CANDIDATE_TEST_MODE_CONFLICT")
+    else:
+        tls_contract = settings.get("FIX1_KM1_TLS_CONTRACT_TEST_FILE")
+        required_names = tuple("FIX1_KM1_CANDIDATE_DSN" if n == "FIX1_SHADOW_TEST_DSN" and tls_contract is not None else n
+                               for n in REQUIRED_NAMES)
+        require(isinstance(names, list) and all(n in names for n in required_names),
+                "KM1_VARIABLE_NAMES_REQUIRED")
+        require(all(settings.get(n) == "1" for n in (
+            "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
+            "FIX1_KM1_PROJECT_LEGACY_TEST")), "STRICT_ISOLATED_FLAGS_REQUIRED")
+        contract = settings.get("FIX1_KM1_LEGACY_CONTRACT_TEST", "0")
+        require(contract in ("0", "1"), "INVALID_LEGACY_CONTRACT_TEST_MODE")
+        if contract == "1":
+            require("FIX1_KM1_LEGACY_CONTRACT_TEST" in names, "LEGACY_CONTRACT_VARIABLE_REQUIRED")
+        evidence_contract = settings.get("FIX1_KM1_EVIDENCE_CONTRACT_TEST", "0")
+        require(evidence_contract in ("0", "1"), "INVALID_EVIDENCE_CONTRACT_TEST_MODE")
+        if evidence_contract == "1":
+            require(contract == "1", "EVIDENCE_REQUIRES_LEGACY_CONTRACT")
+            require("FIX1_KM1_EVIDENCE_CONTRACT_TEST" in names, "EVIDENCE_CONTRACT_VARIABLE_REQUIRED")
+        if tls_contract is not None:
+            require(_path(tls_contract) is not None and evidence_contract == "1", "INVALID_TLS_CONTRACT_TEST_MODE")
+            require("FIX1_KM1_TLS_CONTRACT_TEST_FILE" in names, "TLS_CONTRACT_VARIABLE_REQUIRED")
     root = _path(settings.get("FIX1_KM1_EVIDENCE_ROOT"))
     mounts = snapshot.get("volumes") or []
     covered = False
@@ -80,7 +92,7 @@ def assess(snapshot):
     require(snapshot.get("staged") is None, "PENDING_STAGED_CHANGES")
     return {
         "event": "km1_config_preflight",
-        "status": "BLOCKED" if findings else "ISOLATED_CONFIG_COMPLETE",
+        "status": "BLOCKED" if findings else ("CANDIDATE_CONFIG_COMPLETE" if candidate_selected else "ISOLATED_CONFIG_COMPLETE"),
         "findings": findings,
         "production_ready": False,
         "runtime_acceptance_required": True,
