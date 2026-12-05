@@ -89,3 +89,35 @@ resume, a real target-table lock with whole-transaction retry, partial target
 quarantine and permission rejection before canonical insert. FROZEN and score
 sentinels remain unchanged. HTTP is controlled; PostgreSQL and constraints are
 real. This is not a live-service cutover or a live archive audit.
+
+
+## Reviewed target-schema preflight
+
+Privileges alone do not prove that the provisioned table preserves prices:
+a changed numeric scale could silently round them, or an active trigger could
+change inserted values. Provisioning and runtime preflight now require the
+reviewed seven-column order, types, nullability and absence of generated/identity
+columns; price must be exactly NUMERIC(12,4). The immediate primary key must be
+(delivery_date,hour). The relation must be an ordinary table without rewrite
+rules or RLS, and must have no enabled user triggers.
+
+The initializer validates an existing relation but never ALTERs it to fit.
+A mismatch fails before canonical insertion with phase writer_permissions.
+The caller must review/provision the intended schema; no automatic migration,
+trigger disablement or policy change is performed.
+
+Within the projection transaction the adapter takes ROW EXCLUSIVE on the test
+table and checks its schema again before publishing rows. INSERT privilege is
+sufficient for this lock mode in PostgreSQL 16; UPDATE/DELETE grants are not
+needed. The lock remains until the surrounding manifest transaction ends.
+See the [PostgreSQL 16 LOCK reference](https://www.postgresql.org/docs/16/sql-lock.html).
+Existing delivery-day locking and bounded lock retries remain in place.
+
+Tests alter only their disposable target: wrong scale, missing primary key,
+a trigger that would increment the price, and enabled RLS. Each case must fail
+before either archive receives rows and preserve FROZEN/score sentinels. After
+explicit test-administrator correction or trigger disablement, the same saved
+manifest can be replayed offline. Existing CHECK constraints remain effective;
+their errors still roll back the combined transaction. This is a compatibility
+check of the fixed test table, not a general audit of arbitrary database
+functions or a certification of the live schema.

@@ -25,17 +25,57 @@ CREATE TABLE IF NOT EXISTS km1_legacy_test.tge_fix1(
 '''
 
 
+def _validate_target_schema(conn):
+    """Recognize the provisioned legacy clone; never normalize an unknown table."""
+    relation = conn.execute('''
+        SELECT relkind::text,relrowsecurity,relforcerowsecurity,relhasrules
+        FROM pg_class WHERE oid=%s::regclass
+    ''', (RELATION,)).fetchone()
+    if relation != ('r', False, False, False):
+        raise ValueError('Legacy target must be an ordinary table without RLS or rules')
+    columns = conn.execute('''
+        SELECT attname,format_type(atttypid,atttypmod),attnotnull,attgenerated::text,attidentity::text
+        FROM pg_attribute WHERE attrelid=%s::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum
+    ''', (RELATION,)).fetchall()
+    expected = [
+        ('delivery_date', 'date', True, '', ''),
+        ('hour', 'smallint', True, '', ''),
+        ('price_pln_mwh', 'numeric(12,4)', True, '', ''),
+        ('source_url', 'text', True, '', ''),
+        ('first_seen_at_utc', 'timestamp with time zone', True, '', ''),
+        ('retrieved_at_utc', 'timestamp with time zone', True, '', ''),
+        ('raw_hash', 'text', False, '', ''),
+    ]
+    if columns != expected:
+        raise ValueError('Legacy target column schema differs from the reviewed definition')
+    primary = conn.execute('''
+        SELECT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid=%s::regclass
+                      AND contype='p' AND conkey=ARRAY[1,2]::smallint[]
+                      AND convalidated AND NOT condeferrable)
+    ''', (RELATION,)).fetchone()[0]
+    if not primary:
+        raise ValueError('Legacy target requires immediate delivery_date/hour primary key')
+    triggers = conn.execute('''
+        SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=%s::regclass
+                      AND NOT tgisinternal AND tgenabled <> 'D')
+    ''', (RELATION,)).fetchone()[0]
+    if triggers:
+        raise ValueError('Legacy target must not have enabled user triggers')
+
+
 def initialize_legacy_test(conn):
     """Administrator-only provisioning; never creates or edits actual/model schemas."""
     _guard(conn)
     with conn.transaction():
         conn.execute(DDL)
+        _validate_target_schema(conn)
 
 
 def require_legacy_test_writer(conn):
     require_append_only_writer(conn)
     if conn.execute('SELECT to_regclass(%s)', (RELATION,)).fetchone()[0] is None:
         raise ValueError('Provision the legacy test table separately')
+    _validate_target_schema(conn)
     allowed, forbidden = conn.execute('''
         SELECT has_table_privilege(current_user, %s, 'SELECT')
                AND has_table_privilege(current_user, %s, 'INSERT'),
@@ -64,6 +104,9 @@ def project_accepted_day(conn, day):
         _lock_delivery_day(conn, day)
         if _has_delivery_quarantine(conn, day):
             return dict(status='QUARANTINE', inserted_periods=0)
+        # INSERT privileges permit ROW EXCLUSIVE; retain schema stability through commit.
+        conn.execute('LOCK TABLE km1_legacy_test.tge_fix1 IN ROW EXCLUSIVE MODE')
+        _validate_target_schema(conn)
         rows = conn.execute('''
             SELECT period_start_utc AT TIME ZONE 'UTC', price, batch_id
             FROM fix1_shadow_test.prices WHERE delivery_date=%s ORDER BY period_start_utc

@@ -257,3 +257,10 @@ and legacy-test projection in one manifest transaction/retry boundary. It
 requires strict isolated-write mode and reports each archive's inserted rows
 separately. See KM1_LEGACY_COMPATIBILITY.md for quarantine semantics; a retained
 forensic canonical day is not an admitted/scorable day.
+
+
+The legacy-test target now has a catalog preflight in addition to the effective
+privilege checks. This protects against silent rounding or implicit target
+rewrites from a mismatched provisioned table. Schema drift is refused; no
+existing table is normalized automatically. The compatibility document records
+the exact accepted schema and transaction-lock boundary.

@@ -199,3 +199,56 @@ class IntegratedProjectionTests(unittest.TestCase):
         self.assertEqual((code, result['phase'], result['error_type']), (1, 'writer_permissions', 'ValueError'))
         self.assertEqual(self.counts(), (0, 0, 0, 0))
         self.assertEqual(self.models(), self.models_before)
+
+
+    def test_numeric_scale_mismatch_is_refused_before_writes_and_not_auto_repaired(self):
+        self.admin.execute('ALTER TABLE km1_legacy_test.tge_fix1 ALTER COLUMN price_pln_mwh TYPE numeric(12,2)')
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)):
+            code, failed = self.tick()
+        self.assertEqual((code, failed['phase'], failed['error_type']), (1, 'writer_permissions', 'ValueError'))
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, 'column schema'):
+            initialize_legacy_test(self.admin)
+        self.assertEqual(self.admin.execute("""SELECT format_type(atttypid,atttypmod) FROM pg_attribute
+            WHERE attrelid='km1_legacy_test.tge_fix1'::regclass AND attname='price_pln_mwh'""").fetchone()[0],
+                         'numeric(12,2)')
+        self.admin.execute('ALTER TABLE km1_legacy_test.tge_fix1 ALTER COLUMN price_pln_mwh TYPE numeric(12,4)')
+        code, result = run_cli('--manifest', failed['manifest'], '--write-test', '--require-append-only', '--project-legacy-test')
+        self.assertEqual((code, result['inserted_periods'], result['legacy_inserted_periods']), (0, 24, 24))
+        self.assertEqual(self.models(), self.models_before)
+
+    def test_missing_primary_key_is_rejected_before_canonical_insert(self):
+        self.admin.execute('ALTER TABLE km1_legacy_test.tge_fix1 DROP CONSTRAINT tge_fix1_pkey')
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)):
+            code, result = self.tick()
+        self.assertEqual((code, result['phase'], result['error_type']), (1, 'writer_permissions', 'ValueError'))
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, 'primary key'):
+            initialize_legacy_test(self.admin)
+        self.assertEqual(self.models(), self.models_before)
+
+    def test_enabled_price_mutating_trigger_is_refused_without_running_it(self):
+        from decimal import Decimal
+        self.admin.execute("""CREATE FUNCTION km1_legacy_test.bump_price() RETURNS trigger LANGUAGE plpgsql
+            AS $$ BEGIN NEW.price_pln_mwh := NEW.price_pln_mwh + 1; RETURN NEW; END; $$""")
+        self.admin.execute("""CREATE TRIGGER bump_price BEFORE INSERT ON km1_legacy_test.tge_fix1
+            FOR EACH ROW EXECUTE FUNCTION km1_legacy_test.bump_price()""")
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)):
+            code, failed = self.tick()
+        self.assertEqual((code, failed['phase'], failed['error_type']), (1, 'writer_permissions', 'ValueError'))
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        self.admin.execute('ALTER TABLE km1_legacy_test.tge_fix1 DISABLE TRIGGER bump_price')
+        code, result = run_cli('--manifest', failed['manifest'], '--write-test', '--require-append-only', '--project-legacy-test')
+        self.assertEqual((code, result['legacy_inserted_periods']), (0, 24))
+        self.assertEqual(self.target()[0][2], Decimal('1129.28'))
+        self.assertEqual(self.models(), self.models_before)
+
+    def test_row_security_is_refused_before_a_hidden_target_can_be_treated_as_empty(self):
+        self.admin.execute('ALTER TABLE km1_legacy_test.tge_fix1 ENABLE ROW LEVEL SECURITY')
+        with patch('tools.capture_tge_validation._fetch_session', return_value=(200, self.raw)):
+            code, result = self.tick()
+        self.assertEqual((code, result['phase'], result['error_type']), (1, 'writer_permissions', 'ValueError'))
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, 'RLS'):
+            initialize_legacy_test(self.admin)
+        self.assertEqual(self.models(), self.models_before)

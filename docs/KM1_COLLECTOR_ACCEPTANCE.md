@@ -90,3 +90,10 @@ the fixed test projection through the scheduler and collector. Both writes
 share one manifest transaction and retry boundary; strict isolated-write mode
 is required. See KM1_LEGACY_COMPATIBILITY.md for separate row counts, forensic
 quarantine semantics and remaining production integration gates.
+
+
+Legacy-test mode now checks the exact target column/NUMERIC/key contract,
+ordinary-table status and absence of active user triggers, rules and RLS before
+canonical writes, then rechecks under a transaction table lock. A mismatched
+provisioned table is rejected rather than auto-migrated. See the target-schema
+preflight section of KM1_LEGACY_COMPATIBILITY.md.
