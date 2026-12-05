@@ -116,6 +116,10 @@ class CandidatePackageTests(unittest.TestCase):
             output = Path(root) / "verified.pyz"
             receipt = build_candidate(ROOT, output, revision, verify_revision=True)
             self.assertTrue(receipt["source_revision_verified"])
+            from shadow_km1_verify_package import verify_candidate
+            verified = verify_candidate(output, expected_sha256=receipt['sha256'], source_revision=revision)
+            self.assertTrue(verified['artifact_bytes_verified'])
+            self.assertFalse(verified['candidate_executed'])
             with ZipFile(output) as archive:
                 self.assertTrue(json.loads(archive.read("CANDIDATE_MANIFEST.json"))["source_revision_verified"])
 
@@ -176,3 +180,4 @@ class CandidatePostgresTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

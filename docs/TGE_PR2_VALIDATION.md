@@ -10103,3 +10103,35 @@ No production archive/config/deployment, JWCD90, FROZEN or PR changes.
 This bounded release-review fix is complete; actual archive differences,
 live durable storage/privilege review and single-writer cutover/backout approval
 remain outstanding. It does not certify production KM1 completion.
+
+
+### 2026-12-05 — offline package-byte verification (CI pending)
+
+Fresh head 89dfda0a203ea51a66d66b9aab055229e0b34d26; previous CI
+47552853278 completed/success (1114 full tests). PR #2 open/separate,
+unchanged head 5e993ee966458af7457a074c6083e3cf383d6ca9. No overlapping
+cycle or foreign commit was present.
+
+Added source-checkout shadow_km1_verify_package.py to close the gap between a
+config declaration and bytes actually downloaded for review. Explicit full
+lowercase SHA256/revision pins are validated before opening a bounded regular
+O_NOFOLLOW/O_NONBLOCK artifact. Digest comparison precedes ZIP parsing. Strict
+closure, unique entries/manifest keys, sizes/encoding, member hashes, verified
+source flag, revision, non-production readiness and scheduler entrypoint are
+checked without importing/executing/extracting candidate code. CLI failure is
+sanitized. No network, Git subprocess, credentials or database are used by the
+verifier itself; only its test fixture builds in a temporary local Git repo.
+
+Added 11 offline cases, including malicious self-consistent entrypoint refusal,
+special-file/oversize rejection, wrong external pins, malformed ZIP, closure/
+manifest tampering and CLI output. Existing actual-checkout verified-build test
+now calls this verifier too. All 11 new tests passed locally (0.119s), along
+with 13 config preflight tests (0.005s). Full CI pending at implementation commit.
+See docs/KM1_ARTIFACT_VERIFICATION.md for independent inner-PYZ receipt pins,
+trust scope and the explicit lack of a pathname/launch lease or production
+approval. Runtime collector ZIP closure is unchanged; verifier remains outside.
+
+This completes a concrete artifact-review implementation, not live archive
+comparison, storage certification, target privilege acceptance or production
+rollout. No Railway/config/deployment/live archive, JWCD90, FROZEN or PR changes,
+PK5 timestamps, snapshots, ranking, model admission or new automation.
