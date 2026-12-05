@@ -74,9 +74,13 @@ observed until the writer is idle after rollback before release/retry; and both
 DST events with deliberately unusable TLS inputs. Original 432 reference prices
 and FROZEN sentinel are checked for preservation.
 
-At implementation commit, local 5 new + 8 evidence-contract + 7 transport +
-8 config tests and deterministic 18-file build passed. Native/full CI outcome
-is recorded separately in the progress checkpoint after execution.
+[CI run 47524845311](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47524845311)
+passed for executable revision d013bcdf684b47f2a9ccbefe783393ea8473d1a1:
+11 TLS scheduler tests (5 local + 6 native), 12 transport, 12 bootstrap,
+17 prepared-ledger and 1073 full-suite tests, all OK. Build/upload succeeded for
+the verified 18-file candidate in
+[artifact 15934088962](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47524845311/artifacts/15934088962).
+Detailed timings and hashes are in the progress checkpoint.
 
 This closes the isolated scheduler-to-TLS-to-archive wiring step. A reviewed
 remote archive/session adapter, authorized live read-only difference report,

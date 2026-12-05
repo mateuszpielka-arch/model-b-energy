@@ -78,8 +78,10 @@ Detailed timings/hashes are in the progress checkpoint.
 
 The CA pin binds a trust bundle; it is not a server leaf-certificate pin.
 Certificate rotation/endpoint changes require a reviewed contract update.
-A production-compatible archive/session binding and scheduler wiring remain
-separate implementation work before production readiness or approval.
+The explicit loopback-only scheduler/archive wiring is now documented in
+[KM1_TLS_SCHEDULER_REHEARSAL.md](KM1_TLS_SCHEDULER_REHEARSAL.md).
+A reviewed remote archive/session binding and production scheduler configuration
+remain separate gates before readiness or approval.
 
 API references: [Psycopg PGconn](https://www.psycopg.org/psycopg3/docs/api/pq.html),
 [PostgreSQL libpq SSL](https://www.postgresql.org/docs/16/libpq-ssl.html).

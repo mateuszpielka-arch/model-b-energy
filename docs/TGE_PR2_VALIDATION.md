@@ -9720,3 +9720,44 @@ TLS failure/recovery, observed real lock-timeout/idle-after-rollback retry, and
 See docs/KM1_TLS_SCHEDULER_REHEARSAL.md for invocation/backout and limits.
 No Railway, production archive/configuration, JWCD90, FROZEN or PR changes;
 18 TGE days stay reference-only without invented PK5 times or new snapshots.
+
+
+### 2026-12-05 — isolated TLS scheduler/archive acceptance receipt
+
+Implementation commit d013bcdf684b47f2a9ccbefe783393ea8473d1a1.
+[CI run 47524845311](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47524845311),
+job145688979889 completed/success, including build and artifact upload.
+Logs: 12 transport tests in 4.416s; 11 new TLS scheduler tests in 9.428s
+(5 unit + 6 native); 12 bootstrap tests in 5.559s; 17 prepared-ledger tests
+in 12.358s; 1073 full-suite tests in 488.249s, all OK/no skips.
+
+Confirmed complete outside-checkout no-argument scheduler -> durable capture ->
+verified TLS -> prepared evidence/actual transaction. Native cases covered
+24+24 INSERT and zero-row REPLAY with accepted metadata retained, atomic H12
+target failure followed by same-manifest offline recovery, retained partial
+target/sticky quarantine, TLS identity failure before any DB write followed by
+recovery using the original retrieval time, a real advisory timeout observed
+through rollback to an idle writer before release/whole-manifest retry, and
+23/25h durable events before TLS input/credential parsing. Original 432 reference
+prices and FROZEN sentinel preserved. No production identity or endpoint used.
+
+[Artifact 15934088962](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47524845311/artifacts/15934088962):
+18-file source PYZ SHA256
+defa449454f3a19e5b1f594bdc738d98d805faa981f884ee34c00890e13262e7,
+source_revision_verified=true for implementation commit above.
+Review SQL SHA256 unchanged:
+badcb2f926e39119b68cff6e5306301835152a1d5aa49d844d682ee9284c004d.
+Outer Actions ZIP digest (not inner PYZ):
+db1c7005ce99ead9bf987222693241e5e865cbfd89b93d2baf208f9fd1d30965.
+
+This receipt is documentation-only; tested executable remains d013bcd. Fresh
+branch head and open/separate PR #2 were checked before the receipt. No new
+Railway service, automation, production configuration/archive/JWCD90/FROZEN/PR
+mutation, secret retrieval, PK5 snapshot, invented timestamp or model ranking.
+
+The isolated TLS scheduler-to-archive step is complete. Production is still
+gated: a reviewed authenticated remote archive/session adapter, authorized
+read-only live archive differences, durable target evidence storage and explicit
+single-writer cutover/backout approval. Existing loopback/prefix guards remain
+unchanged and remote contracts fail before collector connection. KM1 is not
+declared production-ready or fully complete; no approval requested yet.

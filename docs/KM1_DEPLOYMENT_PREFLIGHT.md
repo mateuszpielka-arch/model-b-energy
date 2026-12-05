@@ -55,3 +55,16 @@ integration contract; complete runtime acceptance in the target topology and
 the real read-only difference report. Apply the existing stop-new-writer,
 restore-approved-command/revision/schedule rollback procedure without rewriting
 accepted prices or clearing quarantine. No production approval is requested here.
+
+
+## Optional isolated TLS scheduler selector
+
+When candidateSettings contains FIX1_KM1_TLS_CONTRACT_TEST_FILE, require its
+absolute nontraversing path, all strict evidence/actual test flags and that
+variable name. In this explicit mode the required credential name is
+FIX1_KM1_CANDIDATE_DSN instead of FIX1_SHADOW_TEST_DSN; there is no fallback.
+Only names and the nonsecret contract path belong in this metadata snapshot.
+The checker does not load the contract/CA, use credentials or certify transport.
+See [KM1_TLS_SCHEDULER_REHEARSAL.md](KM1_TLS_SCHEDULER_REHEARSAL.md) for actual
+native TLS acceptance. This addition describes code capability, not a new
+observation or modification of live Railway configuration.

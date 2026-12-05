@@ -143,3 +143,12 @@ explicit target/CA contract and dedicated credential input; see
 Native isolated TLS insert/replay and negative handshake acceptance passed.
 The default scheduler/loopback archive guard is unchanged; production session
 binding and scheduler wiring remain separate work, not an implied cutover.
+
+
+The explicit --tls-contract-test / FIX1_KM1_TLS_CONTRACT_TEST_FILE selector now
+connects the scheduler/collector through verified TLS to the existing isolated
+atomic evidence/actual path. See
+[KM1_TLS_SCHEDULER_REHEARSAL.md](KM1_TLS_SCHEDULER_REHEARSAL.md) for all strict
+flags, credential selection, outcome/recovery and the passed native acceptance.
+Default and remote-target guards remain unchanged; this is not a production
+cutover or permission to write an existing live archive.
