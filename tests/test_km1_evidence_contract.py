@@ -36,13 +36,32 @@ class EvidenceContractTests(unittest.TestCase):
     def test_absent_prepared_namespace_refuses_instead_of_running_ddl(self):
         conn = Mock(autocommit=True)
         conn.info.dbname, conn.info.host, conn.info.hostaddr = "fix1_shadow_test", "localhost", "127.0.0.1"
+        conn.info.transaction_status = 0
         conn.transaction.return_value.__enter__ = Mock()
         conn.transaction.return_value.__exit__ = Mock(return_value=False)
         conn.execute.return_value.fetchone.return_value = (False,)
         with self.assertRaises(ValueError):
             initialize(bind_evidence_contract_test(conn))
+        self.assertEqual(conn.execute.call_count, 2)
+        self.assertTrue(all("CREATE" not in call.args[0] for call in conn.execute.call_args_list))
+
+    def test_binding_refuses_active_or_failed_transactions_without_session_sql(self):
+        for status in (1, 2, 3, 4):
+            conn = Mock(autocommit=True)
+            conn.info.dbname, conn.info.host, conn.info.hostaddr = "fix1_shadow_test", "localhost", "127.0.0.1"
+            conn.info.transaction_status = status
+            with self.assertRaises(ValueError):
+                bind_evidence_contract_test(conn)
+            conn.execute.assert_not_called()
+
+    def test_existing_binding_is_idempotent_inside_a_transaction(self):
+        conn = Mock(autocommit=True)
+        conn.info.dbname, conn.info.host, conn.info.hostaddr = "fix1_shadow_test", "localhost", "127.0.0.1"
+        conn.info.transaction_status = 0
+        bound = bind_evidence_contract_test(conn)
+        conn.info.transaction_status = 2
+        self.assertIs(bind_evidence_contract_test(bound), bound)
         self.assertEqual(conn.execute.call_count, 1)
-        self.assertNotIn("CREATE", conn.execute.call_args.args[0])
 
     def test_cli_requires_explicit_actual_and_strict_write_flags_before_capture(self):
         with patch("shadow_km1_collector.capture") as capture, redirect_stderr(StringIO()):

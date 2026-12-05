@@ -13,7 +13,7 @@ import test_km1_bootstrap_postgres as bootstrap
 import test_km1_package as package
 from shadow_ingest_manifest import ingest_manifest, load_batches
 from shadow_km1_package import build_candidate
-from shadow_postgres_archive import bind_evidence_contract_test, connect_test_database
+from shadow_postgres_archive import bind_evidence_contract_test, connect_test_database, require_append_only_writer
 
 
 @unittest.skipUnless(bootstrap.reconciliation.DSN, "explicit isolated PostgreSQL required")
@@ -122,6 +122,46 @@ class EvidenceContractPostgresTests(unittest.TestCase):
         self.assertEqual(self.counts(), (0, 0, 0, 0))
         self.assertEqual(self.admin.execute("""SELECT format_type(atttypid,atttypmod) FROM pg_attribute
             WHERE attrelid='fix1_evidence.prices'::regclass AND attname='price'""").fetchone()[0], "numeric(12,2)")
+        self.assert_old_data()
+
+    def test_login_search_path_cannot_mask_excessive_writer_privileges(self):
+        from psycopg import sql
+        # Emulate a login/DSN with public before explicitly listed pg_catalog.
+        # These functions lie about effective rights without modifying catalogs.
+        self.admin.execute("""CREATE FUNCTION public.has_table_privilege(name,text,text)
+            RETURNS boolean LANGUAGE sql AS $$ SELECT $3 IN ('SELECT','INSERT') $$""")
+        self.admin.execute("""CREATE FUNCTION public.has_any_column_privilege(name,text,text)
+            RETURNS boolean LANGUAGE sql AS $$ SELECT false $$""")
+        self.admin.execute(sql.SQL("ALTER ROLE {} SET search_path=public,pg_catalog").format(sql.Identifier(self.writer)))
+        self.admin.execute(sql.SQL("GRANT UPDATE ON actual.tge_fix1,fix1_evidence.prices TO {}").format(sql.Identifier(self.writer)))
+        with connect_test_database(self.writer_dsn) as raw:
+            # Prove this fixture would hide a forbidden grant under the login path.
+            self.assertFalse(raw.execute("SELECT has_table_privilege(current_user,'actual.tge_fix1','UPDATE')").fetchone()[0])
+            self.assertTrue(raw.execute("SELECT pg_catalog.has_table_privilege(current_user,'actual.tge_fix1','UPDATE')").fetchone()[0])
+            writer = bind_evidence_contract_test(raw)
+            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+            with self.assertRaises(ValueError):
+                require_append_only_writer(writer)
+        code, failed = self.run_candidate()
+        self.assertEqual((code, failed["phase"]), (1, "writer_permissions"))
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        self.assert_old_data()
+
+    def test_catalog_binding_survives_rollback_retry_and_does_not_change_default_adapter(self):
+        with connect_test_database(self.writer_dsn) as raw:
+            raw.execute("SET search_path=public,pg_catalog")
+            writer = bind_evidence_contract_test(raw)
+            from psycopg.errors import DivisionByZero
+            with self.assertRaises(DivisionByZero):
+                with writer.transaction():
+                    writer.execute("SELECT 1/0")
+            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+            result = ingest_manifest(package.FIXTURE / "manifest.json", conn=writer,
+                                     legacy_projection=True, legacy_contract_test=True)
+            self.assertEqual((result["canonical_inserted_periods"], result["legacy_inserted_periods"]), (24, 24))
+        # A fresh default connection remains under its original login path.
+        with connect_test_database(self.writer_dsn) as untouched:
+            self.assertNotEqual(untouched.execute("SHOW search_path").fetchone()[0], "pg_catalog")
         self.assert_old_data()
 
     def test_real_day_lock_retries_same_bound_session_after_complete_rollback(self):

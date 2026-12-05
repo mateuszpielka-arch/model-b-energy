@@ -9559,3 +9559,18 @@ approval requested before those concrete release gates are ready.
 
 Review SQL SHA256 (bound to disposable fix1_shadow_test, never applied remotely):
 ac03ea1cd9d6a0fc0c9f88d4488a3a6f7f6bf41f9a5a3383dd6d96231641e0f4.
+
+
+### 2026-12-05 — bind prepared-ledger catalog resolution (CI pending)
+
+Fresh baseline 0db49910ba3091adb9089b593117b971ffe0e183; previous CI
+47509643210 completed/success (1044 full tests). PR #2 open/separate.
+The explicit evidence-contract-test session now pins search_path=pg_catalog
+before metadata validation and requires raw session PQTRANS_IDLE; rollback and
+retry cannot undo this binding. No production/default connection is changed.
+Added two unit cases for active/failed-session refusal and idempotent binding,
+plus two native cases: shadow privilege functions under a manipulated login
+path with genuine forbidden UPDATE grants, and rollback-safe binding followed
+by ingest without affecting a new default connection. Local 8+4+8 tests and
+deterministic build passed. Native/full CI pending at implementation commit.
+No Railway mutations, production secrets, archive/FROZEN/PR changes or PK5 times.

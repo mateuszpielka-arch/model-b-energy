@@ -77,3 +77,26 @@ Production remains gated on a separately reviewed remote adapter, authenticated
 effective privilege/catalog checks, a durable evidence mount and single-writer
 handoff, authorized read-only archive differences, and an approved concrete
 rollout/backout. No production authorization is requested by this rehearsal.
+
+
+## Catalog resolution binding
+
+The explicit prepared-ledger session now sets SESSION search_path=pg_catalog
+before its first metadata/permission check. It requires an idle autocommit
+connection, so a later transaction rollback or whole-manifest retry cannot
+restore a login/DSN-controlled search path. Binding an already bound session is
+idempotent and does not issue SET inside an active archive transaction.
+A failed/non-idle raw connection is refused before session SQL.
+
+This closes a concrete validation gap: a login path listing public before
+pg_catalog can resolve locally defined has_table_privilege / column-privilege
+functions instead of PostgreSQL's functions. The new native test creates such
+functions in its disposable database, proves they hide an actual forbidden
+UPDATE grant, and requires both direct preflight and the standalone scheduler
+to refuse that identity. Another case verifies catalog binding survives rollback
+and successful ingest while a fresh default adapter connection keeps its own
+login path. Production/default adapters are not reconfigured.
+
+Local implementation check: 8 prepared-ledger unit tests, 4 bootstrap-plan
+tests and 8 configuration tests passed; deterministic 17-file build passed.
+Native/full CI for this change is recorded separately in the progress checkpoint.

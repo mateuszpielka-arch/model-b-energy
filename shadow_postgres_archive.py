@@ -64,6 +64,13 @@ class _EvidenceContractTestConnection:
 
     def __init__(self, connection):
         _guard(connection)
+        # PQTRANS_IDLE is zero. Bind before any transaction so rollback/retry
+        # cannot restore a login/DSN-controlled path underneath this wrapper.
+        if connection.info.transaction_status != 0:
+            raise ValueError("Evidence session binding requires an idle connection")
+        # Catalog privilege functions and the shared DO fragment must resolve
+        # in pg_catalog even if a login or connection option sets another path.
+        connection.execute("SET SESSION search_path=pg_catalog")
         self._connection = connection
 
     def __getattr__(self, name):
