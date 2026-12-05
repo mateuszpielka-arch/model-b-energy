@@ -51,6 +51,10 @@ def assess(snapshot):
     require(all(settings.get(n) == "1" for n in (
         "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
         "FIX1_KM1_PROJECT_LEGACY_TEST")), "STRICT_ISOLATED_FLAGS_REQUIRED")
+    contract = settings.get("FIX1_KM1_LEGACY_CONTRACT_TEST", "0")
+    require(contract in ("0", "1"), "INVALID_LEGACY_CONTRACT_TEST_MODE")
+    if contract == "1":
+        require("FIX1_KM1_LEGACY_CONTRACT_TEST" in names, "LEGACY_CONTRACT_VARIABLE_REQUIRED")
     root = _path(settings.get("FIX1_KM1_EVIDENCE_ROOT"))
     mounts = snapshot.get("volumes") or []
     covered = False

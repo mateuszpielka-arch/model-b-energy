@@ -1,8 +1,8 @@
 # KM1 isolated source candidate
 
 This is a deployable **isolated rehearsal package**, not a production adapter.
-It retains the existing loopback fix1_shadow_test connection guard and fixed
-km1_legacy_test projection. It cannot replace the live Railway collector by
+It retains the existing loopback fix1_shadow_test connection guard and default
+km1_legacy_test projection (optional actual-name contract rehearsal is still guarded). It cannot replace the live Railway collector by
 pointing it at DATABASE_URL. No Railway service, schedule or production archive
 was changed.
 
@@ -97,3 +97,10 @@ KM1 remains open for the real read-only archive difference report, target
 canonical/legacy/scoring integration, durable-volume/topology and monitoring
 acceptance. No complete 30/60/90-day model dataset is required to exercise this
 package. This step does not certify target storage or PostgreSQL host power loss.
+
+
+Optional FIX1_KM1_LEGACY_CONTRACT_TEST=1 selects actual.tge_fix1 only inside the
+guarded disposable database, with the three strict isolated/projection flags.
+See [KM1_ACTUAL_CONTRACT_REHEARSAL.md](KM1_ACTUAL_CONTRACT_REHEARSAL.md).
+The config preflight requires this optional flag to be valid and explicitly
+present in variableNames when enabled. No connection guard is loosened.

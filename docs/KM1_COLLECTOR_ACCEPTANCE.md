@@ -121,3 +121,9 @@ The collector now has a fixed-source standalone Python candidate build and
 outside-checkout scheduler acceptance. See [KM1_ISOLATED_CANDIDATE.md](KM1_ISOLATED_CANDIDATE.md)
 for Git/hash verification, pinned test dependencies, CI artifact and runtime/
 backout limits. This remains an isolated package, not a production adapter.
+
+
+The optional legacy-contract-test mode now carries the actual.tge_fix1 name
+through the standalone scheduler package, exclusively in guarded disposable
+loopback databases. The default clone target and production remain unchanged.
+See [KM1_ACTUAL_CONTRACT_REHEARSAL.md](KM1_ACTUAL_CONTRACT_REHEARSAL.md).

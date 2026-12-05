@@ -121,3 +121,11 @@ manifest can be replayed offline. Existing CHECK constraints remain effective;
 their errors still roll back the combined transaction. This is a compatibility
 check of the fixed test table, not a general audit of arbitrary database
 functions or a certification of the live schema.
+
+
+The default target/API remains km1_legacy_test.tge_fix1. An explicit boolean
+contract_test=True / --legacy-contract-test now rehearses actual.tge_fix1 only
+inside the same guarded disposable loopback database, through the same engine.
+See [KM1_ACTUAL_CONTRACT_REHEARSAL.md](KM1_ACTUAL_CONTRACT_REHEARSAL.md) for
+target selection, permissions, preservation and consumer tests. It does not
+introduce a production DSN or an arbitrary relation/schema override.

@@ -155,20 +155,23 @@ def load_batches(manifest_path):
     return tuple(sorted(batches,key=lambda b:b[0].delivery_date))
 
 
-def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observer=None, legacy_projection=False):
+def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observer=None, legacy_projection=False, legacy_contract_test=False):
     """Validate all evidence, then ingest; optionally observe bounded lock retries.
 
     The observer receives only the upcoming delay, after the failed transaction
     has rolled back. It receives no driver exception, connection or credentials.
     Exhausting the final attempt propagates the original database error.
     """
+    if type(legacy_contract_test) is not bool or (legacy_contract_test and not legacy_projection):
+        raise ValueError('Contract test requires explicit legacy projection')
     # ALL file evidence is validated before opening any write transaction/DDL.
     if legacy_projection and conn is None:
         raise ValueError('Legacy projection requires an explicit isolated database connection')
     batches = load_batches(manifest_path)
     def perform():
         if legacy_projection:
-            return _ingest_batches(batches, conn, legacy_projection=True)
+            return _ingest_batches(batches, conn, legacy_projection=True,
+                                   **(dict(legacy_contract_test=True) if legacy_contract_test else {}))
         return _ingest_batches(batches, conn)
     if not retry_lock:
         return perform()
@@ -190,7 +193,7 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observe
     return perform()
 
 
-def _ingest_batches(batches, conn, *, legacy_projection=False):
+def _ingest_batches(batches, conn, *, legacy_projection=False, legacy_contract_test=False):
     if conn is not None:
         from shadow_postgres_archive import _guard, _has_delivery_quarantine, archive_batch, initialize
         _guard(conn)
@@ -198,7 +201,8 @@ def _ingest_batches(batches, conn, *, legacy_projection=False):
         if conn is None:
             raise ValueError('Legacy projection requires an explicit isolated database connection')
         from shadow_km1_legacy_projection import project_accepted_day, require_legacy_test_writer
-        require_legacy_test_writer(conn)
+        target_options = dict(contract_test=True) if legacy_contract_test else {}
+        require_legacy_test_writer(conn, **target_options)
     report=[]
     # Batches are sorted by delivery date, so overlapping imports acquire day
     # locks in the same order and retain them until the manifest commits.
@@ -211,7 +215,7 @@ def _ingest_batches(batches, conn, *, legacy_projection=False):
             projected = None
             if legacy_projection:
                 projected = (dict(status='NOT_PROJECTED_QUARANTINE', inserted_periods=0)
-                             if status == 'QUARANTINE' else project_accepted_day(conn, batch.delivery_date))
+                             if status == 'QUARANTINE' else project_accepted_day(conn, batch.delivery_date, **target_options))
                 if projected['status'] == 'QUARANTINE':
                     status = 'QUARANTINE'
             blocked = None
@@ -249,6 +253,7 @@ def _ingest_batches(batches, conn, *, legacy_projection=False):
     )
     if legacy_projection:
         result.update(legacy_projection_enabled=True,
+                      legacy_target=('actual.tge_fix1' if legacy_contract_test else 'km1_legacy_test.tge_fix1'),
                       canonical_inserted_periods=sum(row['canonical_inserted_periods'] for row in report),
                       legacy_inserted_periods=sum(row['legacy_inserted_periods'] for row in report))
         result['inserted_periods'] = result['canonical_inserted_periods']

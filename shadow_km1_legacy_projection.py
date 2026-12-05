@@ -10,6 +10,7 @@ from shadow_postgres_archive import (
 from shadow_scoring import expected_periods
 
 RELATION = 'km1_legacy_test.tge_fix1'
+CONTRACT_RELATION = 'actual.tge_fix1'
 DDL = '''
 CREATE SCHEMA IF NOT EXISTS km1_legacy_test;
 CREATE TABLE IF NOT EXISTS km1_legacy_test.tge_fix1(
@@ -25,18 +26,27 @@ CREATE TABLE IF NOT EXISTS km1_legacy_test.tge_fix1(
 '''
 
 
-def _validate_target_schema(conn):
+def _relation(conn, contract_test):
+    # Both names are test-only: guard the database before selecting either.
+    _guard(conn)
+    if type(contract_test) is not bool:
+        raise ValueError('Contract mode requires an explicit boolean')
+    return CONTRACT_RELATION if contract_test else RELATION
+
+
+def _validate_target_schema(conn, *, contract_test=False):
     """Recognize the provisioned legacy clone; never normalize an unknown table."""
+    target = _relation(conn, contract_test)
     relation = conn.execute('''
         SELECT relkind::text,relrowsecurity,relforcerowsecurity,relhasrules
         FROM pg_class WHERE oid=%s::regclass
-    ''', (RELATION,)).fetchone()
+    ''', (target,)).fetchone()
     if relation != ('r', False, False, False):
         raise ValueError('Legacy target must be an ordinary table without RLS or rules')
     columns = conn.execute('''
         SELECT attname,format_type(atttypid,atttypmod),attnotnull,attgenerated::text,attidentity::text
         FROM pg_attribute WHERE attrelid=%s::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum
-    ''', (RELATION,)).fetchall()
+    ''', (target,)).fetchall()
     expected = [
         ('delivery_date', 'date', True, '', ''),
         ('hour', 'smallint', True, '', ''),
@@ -52,30 +62,33 @@ def _validate_target_schema(conn):
         SELECT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid=%s::regclass
                       AND contype='p' AND conkey=ARRAY[1,2]::smallint[]
                       AND convalidated AND NOT condeferrable)
-    ''', (RELATION,)).fetchone()[0]
+    ''', (target,)).fetchone()[0]
     if not primary:
         raise ValueError('Legacy target requires immediate delivery_date/hour primary key')
     triggers = conn.execute('''
         SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=%s::regclass
                       AND NOT tgisinternal AND tgenabled <> 'D')
-    ''', (RELATION,)).fetchone()[0]
+    ''', (target,)).fetchone()[0]
     if triggers:
         raise ValueError('Legacy target must not have enabled user triggers')
 
 
-def initialize_legacy_test(conn):
-    """Administrator-only provisioning; never creates or edits actual/model schemas."""
-    _guard(conn)
+def initialize_legacy_test(conn, *, contract_test=False):
+    """Administrator-only provisioning inside the guarded disposable database."""
+    _relation(conn, contract_test)
+    options = dict(contract_test=True) if contract_test else {}
     with conn.transaction():
-        conn.execute(DDL)
-        _validate_target_schema(conn)
+        conn.execute(DDL.replace('km1_legacy_test', 'actual') if contract_test else DDL)
+        _validate_target_schema(conn, **options)
 
 
-def require_legacy_test_writer(conn):
+def require_legacy_test_writer(conn, *, contract_test=False):
+    target = _relation(conn, contract_test)
+    options = dict(contract_test=True) if contract_test else {}
     require_append_only_writer(conn)
-    if conn.execute('SELECT to_regclass(%s)', (RELATION,)).fetchone()[0] is None:
+    if conn.execute('SELECT to_regclass(%s)', (target,)).fetchone()[0] is None:
         raise ValueError('Provision the legacy test table separately')
-    _validate_target_schema(conn)
+    _validate_target_schema(conn, **options)
     allowed, forbidden = conn.execute('''
         SELECT has_table_privilege(current_user, %s, 'SELECT')
                AND has_table_privilege(current_user, %s, 'INSERT'),
@@ -83,14 +96,14 @@ def require_legacy_test_writer(conn):
                OR has_any_column_privilege(current_user, %s, 'UPDATE')
                OR pg_has_role(current_user,
                    (SELECT relowner FROM pg_class WHERE oid = %s::regclass), 'MEMBER')
-    ''', (RELATION,) * 5).fetchone()
+    ''', (target,) * 5).fetchone()
     if not allowed or forbidden:
         raise ValueError('Legacy test writer requires append-only non-owner privileges')
-    if conn.execute("SELECT has_schema_privilege(current_user, 'km1_legacy_test', 'CREATE')").fetchone()[0]:
+    if conn.execute("SELECT has_schema_privilege(current_user, %s, 'CREATE')", (target.split('.')[0],)).fetchone()[0]:
         raise ValueError('Legacy test writer must not create objects')
 
 
-def project_accepted_day(conn, day):
+def project_accepted_day(conn, day, *, contract_test=False):
     """Copy one validated accepted day to the isolated legacy-shaped table.
 
     The canonical raw batch remains the authority. Matching projection rows are
@@ -99,14 +112,16 @@ def project_accepted_day(conn, day):
     """
     if type(day) is not date or len(expected_periods(day)) != 24:
         raise ValueError('Legacy compatibility requires a standard 24h date')
-    require_legacy_test_writer(conn)
+    target = _relation(conn, contract_test)
+    options = dict(contract_test=True) if contract_test else {}
+    require_legacy_test_writer(conn, **options)
     with conn.transaction():
         _lock_delivery_day(conn, day)
         if _has_delivery_quarantine(conn, day):
             return dict(status='QUARANTINE', inserted_periods=0)
         # INSERT privileges permit ROW EXCLUSIVE; retain schema stability through commit.
-        conn.execute('LOCK TABLE km1_legacy_test.tge_fix1 IN ROW EXCLUSIVE MODE')
-        _validate_target_schema(conn)
+        conn.execute(f'LOCK TABLE {target} IN ROW EXCLUSIVE MODE')
+        _validate_target_schema(conn, **options)
         rows = conn.execute('''
             SELECT period_start_utc AT TIME ZONE 'UTC', price, batch_id
             FROM fix1_shadow_test.prices WHERE delivery_date=%s ORDER BY period_start_utc
@@ -141,13 +156,13 @@ def project_accepted_day(conn, day):
             (day, hour, price, batch.source_url, batch.retrieved_at, batch.retrieved_at, batch.raw_sha256)
             for hour, (_, price) in enumerate(batch.rows, 1)
         ]
-        existing = conn.execute('''
+        existing = conn.execute(f'''
             SELECT delivery_date,hour,price_pln_mwh,source_url,first_seen_at_utc,retrieved_at_utc,raw_hash
-            FROM km1_legacy_test.tge_fix1 WHERE delivery_date=%s ORDER BY hour
+            FROM {target} WHERE delivery_date=%s ORDER BY hour
         ''', (day,)).fetchall()
         if not existing:
             with conn.cursor() as cursor:
-                cursor.executemany('INSERT INTO km1_legacy_test.tge_fix1 VALUES(%s,%s,%s,%s,%s,%s,%s)', expected)
+                cursor.executemany(f'INSERT INTO {target} VALUES(%s,%s,%s,%s,%s,%s,%s)', expected)
             return dict(status='INSERT', inserted_periods=24)
         if existing == expected:
             return dict(status='REPLAY', inserted_periods=0)

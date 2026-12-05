@@ -44,7 +44,10 @@ def main(argv=None):
     cli.add_argument("--write-test", action="store_true", help="Write only to explicit loopback fix1_shadow_test")
     cli.add_argument("--require-append-only", action="store_true", help="Require pre-provisioned SELECT/INSERT identity before writing")
     cli.add_argument("--project-legacy-test", action="store_true", help="Atomically project into the isolated legacy-shaped table")
+    cli.add_argument('--legacy-contract-test', action='store_true', help='Use actual.tge_fix1 only inside the guarded disposable test database')
     args = cli.parse_args(argv)
+    if args.legacy_contract_test and not args.project_legacy_test:
+        cli.error('--legacy-contract-test requires --project-legacy-test')
     if args.project_legacy_test and not (args.write_test and args.require_append_only):
         cli.error("--project-legacy-test requires --write-test and --require-append-only")
     if args.require_append_only and not args.write_test:
@@ -90,11 +93,13 @@ def main(argv=None):
                     require_append_only_writer(conn)
                     if args.project_legacy_test:
                         from shadow_km1_legacy_projection import require_legacy_test_writer
-                        require_legacy_test_writer(conn)
+                        require_legacy_test_writer(conn, **(dict(contract_test=True) if args.legacy_contract_test else {}))
                     phase = "isolated_write"
                 options = dict(conn=conn, retry_lock=True, retry_observer=retry_delays.append)
                 if args.project_legacy_test:
                     options['legacy_projection'] = True
+                    if args.legacy_contract_test:
+                        options['legacy_contract_test'] = True
                 archive_outcome = "UNCONFIRMED"
                 result = ingest_manifest(manifest, **options)
                 archive_outcome = "COMMIT_ACKNOWLEDGED"

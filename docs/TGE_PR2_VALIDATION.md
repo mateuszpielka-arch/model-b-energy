@@ -9329,3 +9329,49 @@ No new PK5 snapshots or times, backtest/ranking, Railway changes, production/
 archive/FROZEN changes, deployments or PR mutations. Actual archive differences,
 target integration/storage/topology/monitoring remain to close KM1; no production
 approval requested. Existing 18-day TGE evidence stays reference-only.
+
+
+## 2026-12-05 — KM1 actual-name archive contract in the isolated scheduler package
+
+Fresh head d0f3ef1cd5ffa1f505fe5a2fb300fec5205012b4; PR #2 remains open with
+its separate unchanged head. Prior CI 47493486710 completed success: 1009 tests
+OK in 470.189s. Verified source package artifact 15922170170 was built/uploaded
+with source_revision_verified=true and PYZ SHA-256
+a57d1e77757754c42f9d79361cd470bc4e49415e8489fc211da86ddc2fca73a1.
+No prior workflow running; branch head checked before expected-head CAS.
+
+Concrete integration gap: existing package writes the default km1_legacy_test
+clone, while the read-only legacy consumer selects actual.tge_fix1. Added an
+explicit --legacy-contract-test / FIX1_KM1_LEGACY_CONTRACT_TEST=1 mode to rehearse
+that exact target name/schema inside the same disposable loopback database.
+The mode requires strict isolated write plus explicit projection. Selection is
+an exact boolean between two constants, never arbitrary SQL identifiers.
+_guard is enforced before either target's provisioning/permission/schema/write
+operations. Production/non-loopback names/connections still fail before SQL;
+DATABASE_URL remains unused. Default target behaviour is unchanged.
+
+The same projection engine/manifest transaction now carries target selection
+through catalog/permission checks, schema-stabilizing lock, SELECT/INSERT and
+sticky quarantine. Result JSON states legacy_target. SQL-error rollback,
+lock retry, evidence durability and original accepted metadata remain intact.
+Existing actual rows are never updated or deleted by the candidate; partial
+or differing provenance stays quarantined even when prices agree. No silent
+adoption of old metadata/model admission or timestamp reconstruction occurs.
+
+Eleven new test cases: 5 pure mode/connection-boundary tests; 5 actual PostgreSQL
+contract cases (standalone ZIP outside checkout with restricted-login INSERT/
+REPLAY plus direct DML denials and read-only consumer MATCH; atomic H12 failure/
+same-manifest resume; retained partial rows/sticky Q; column UPDATE privilege
+preflight; retained equal prices/different original metadata Q); and 1 optional
+config-flag test. Default clone and FROZEN/scoring sentinels must stay unchanged.
+All DDL/controlled old-row changes exist solely in UUID-named disposable test DBs.
+
+Local validation: 13 pure mode/config tests OK and Python compilation OK. No
+local PostgreSQL execution claimed. Full CI will execute actual database and
+package checks, then rebuild the verified artifact; its terminal result will
+be inspected. Contract/backout limits: docs/KM1_ACTUAL_CONTRACT_REHEARSAL.md.
+
+No Railway/production/existing archive/FROZEN changes, deployments, PR mutations,
+new PK5 snapshots/times, ranking/backtest or automations. Real read-only archive
+differences and target storage/privilege/topology/monitoring/integration gates
+remain open; no production cutover approval requested.

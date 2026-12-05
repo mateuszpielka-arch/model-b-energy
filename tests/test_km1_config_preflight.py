@@ -68,6 +68,15 @@ class ConfigPreflightTests(unittest.TestCase):
             data["config"]["deploy"]["multiRegionConfig"] = regions
             self.assertIn("SINGLE_REPLICA_REGION_REQUIRED", assess(data)["findings"])
 
+    def test_optional_actual_contract_requires_valid_flag_and_explicit_variable_name(self):
+        data = candidate()
+        data["candidateSettings"]["FIX1_KM1_LEGACY_CONTRACT_TEST"] = "bad"
+        self.assertIn("INVALID_LEGACY_CONTRACT_TEST_MODE", assess(data)["findings"])
+        data["candidateSettings"]["FIX1_KM1_LEGACY_CONTRACT_TEST"] = "1"
+        self.assertIn("LEGACY_CONTRACT_VARIABLE_REQUIRED", assess(data)["findings"])
+        data["variableNames"].append("FIX1_KM1_LEGACY_CONTRACT_TEST")
+        self.assertEqual(assess(data)["findings"], [])
+
     def test_schedule_restart_flags_and_staged_changes_are_explicit(self):
         data = candidate()
         data["config"]["deploy"].update(cronSchedule="35 9 * * *", restartPolicyType="ALWAYS")
