@@ -97,3 +97,9 @@ ordinary-table status and absence of active user triggers, rules and RLS before
 canonical writes, then rechecks under a transaction table lock. A mismatched
 provisioned table is rejected rather than auto-migrated. See the target-schema
 preflight section of KM1_LEGACY_COMPATIBILITY.md.
+
+
+Read-only live Railway metadata and the isolated-candidate configuration checker
+are documented in [KM1_DEPLOYMENT_PREFLIGHT.md](KM1_DEPLOYMENT_PREFLIGHT.md).
+The live legacy collector has no mounted evidence volume or KM1 variable names;
+metadata preflight never certifies production readiness or runtime privileges.

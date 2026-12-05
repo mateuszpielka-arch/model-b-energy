@@ -1,0 +1,96 @@
+"""Read-only assessment of a sanitized KM1 isolated scheduler configuration.
+
+This checks deployment metadata only. It never certifies production readiness,
+database privileges, a writable mount, or the absence of another running writer.
+"""
+import argparse
+import json
+from pathlib import PurePosixPath, Path
+
+REQUIRED_NAMES = (
+    "FIX1_KM1_EVIDENCE_ROOT", "FIX1_SHADOW_TEST_DSN",
+    "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
+    "FIX1_KM1_PROJECT_LEGACY_TEST",
+)
+
+
+def _path(value):
+    if not isinstance(value, str) or not value.startswith("/"):
+        return None
+    path = PurePosixPath(value)
+    if ".." in path.parts or path == PurePosixPath("/"):
+        return None
+    return path
+
+
+def assess(snapshot):
+    """Consume only allowlisted metadata; do not return input values or secrets."""
+    if not isinstance(snapshot, dict):
+        raise ValueError("Expected sanitized metadata object")
+    config = snapshot.get("config") or {}
+    deploy = config.get("deploy") or {}
+    findings = []
+    def require(condition, reason):
+        if not condition:
+            findings.append(reason)
+    require(deploy.get("startCommand") == "python shadow_km1_cron.py",
+            "KM1_ENTRYPOINT_REQUIRED")
+    # Match the existing 15-minute cadence; the Python gate handles Warsaw DST.
+    require(deploy.get("cronSchedule") == "*/15 * * * *", "CRON_15_MINUTES_REQUIRED")
+    require(deploy.get("restartPolicyType") == "NEVER", "RESTART_NEVER_REQUIRED")
+    regions = deploy.get("multiRegionConfig")
+    replicas = [r.get("numReplicas") for r in regions.values()
+                if isinstance(r, dict)] if isinstance(regions, dict) else []
+    require(len(regions or {}) == 1 and len(replicas) == 1 and type(replicas[0]) is int and replicas[0] == 1,
+            "SINGLE_REPLICA_REGION_REQUIRED")
+    names = snapshot.get("variableNames") or []
+    require(isinstance(names, list) and all(n in names for n in REQUIRED_NAMES),
+            "KM1_VARIABLE_NAMES_REQUIRED")
+    # Only nonsecret intended flags/path belong in this input. Never accept a DSN.
+    settings = snapshot.get("candidateSettings") or {}
+    require(all(settings.get(n) == "1" for n in (
+        "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
+        "FIX1_KM1_PROJECT_LEGACY_TEST")), "STRICT_ISOLATED_FLAGS_REQUIRED")
+    root = _path(settings.get("FIX1_KM1_EVIDENCE_ROOT"))
+    mounts = snapshot.get("volumes") or []
+    covered = False
+    if root is not None:
+        for volume in mounts:
+            if not isinstance(volume, dict) or volume.get("state") != "live":
+                continue
+            mount = _path(volume.get("mountPath"))
+            if mount is not None and (root == mount or mount in root.parents):
+                covered = True
+    require(covered, "LIVE_EVIDENCE_VOLUME_REQUIRED")
+    require(snapshot.get("staged") is None, "PENDING_STAGED_CHANGES")
+    return {
+        "event": "km1_config_preflight",
+        "status": "BLOCKED" if findings else "ISOLATED_CONFIG_COMPLETE",
+        "findings": findings,
+        "production_ready": False,
+        "runtime_acceptance_required": True,
+    }
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--snapshot", type=Path, required=True,
+                     help="Sanitized metadata JSON, never variable values/credentials")
+    args = cli.parse_args(argv)
+    try:
+        # Metadata is tiny; reject a full log/archive before loading it.
+        with args.snapshot.open("rb") as stream:
+            raw = stream.read(65537)
+        if len(raw) > 65536:
+            raise ValueError("Metadata limit exceeded")
+        result = assess(json.loads(raw))
+    except (OSError, ValueError, TypeError, AttributeError):
+        print(json.dumps({"event": "km1_config_preflight", "status": "FAILED",
+                          "reason": "INVALID_METADATA", "production_ready": False}))
+        return 1
+    print(json.dumps(result, sort_keys=True))
+    return 2 if result["findings"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

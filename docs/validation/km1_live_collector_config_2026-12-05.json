@@ -1,0 +1,29 @@
+{
+  "config": {
+    "source": {
+      "repo": "mateuszpielka-arch/model-b-energy"
+    },
+    "build": {
+      "builder": "RAILPACK",
+      "buildEnvironment": "V3"
+    },
+    "deploy": {
+      "startCommand": "python tge_collector.py",
+      "restartPolicyType": "NEVER",
+      "useLegacyStacker": false,
+      "ipv6EgressEnabled": false,
+      "cronSchedule": "*/15 * * * *",
+      "runtime": "V2",
+      "multiRegionConfig": {
+        "sfo": {
+          "numReplicas": 1
+        }
+      }
+    }
+  },
+  "variableNames": [
+    "DATABASE_URL"
+  ],
+  "volumes": [],
+  "staged": null
+}

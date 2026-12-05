@@ -9168,3 +9168,31 @@ Cztery nowe testy w tests/test_km1_integrated_projection.py zmieniają wyłączn
 **Nie deklarujemy lokalnego wykonania ani wyniku nowych testów.** Kod, 4 nowe przypadki i checkpoint są przekazane do istniejącego pełnego CI z izolowanym PostgreSQL; wynik zostanie sprawdzony po publikacji. Dodano opis kontraktu schematu i link do oficjalnej dokumentacji PostgreSQL w KM1_LEGACY_COMPATIBILITY.md.
 
 Bez kolejnych snapshotów, backtestu i rankingu. Fixture 18 dni / 432 ceny pozostaje referencją TGE bez nowych czasów PK5. Rzeczywisty raport archiwum nadal wymaga autoryzowanego dostępu read-only lub eksportu; nie pobierano sekretów ani zmiennych produkcyjnych. KM1 pozostaje otwarty do rzeczywistego audytu i docelowej integracji/monitoringu/topologii wolumenu. Bez zmian Railway, produkcyjnego JWCD90D/FROZEN, istniejących archiwów, konfiguracji produkcyjnych, wdrożeń, PR #2 i harmonogramów; bez nowych automatyzacji i prośby o wdrożenie.
+
+
+## 2026-12-05 — KM1 live deployment metadata and isolated config preflight
+
+Base 1a9ce9578f3546efcf8ef970190ab2f554e0d3a3, prior CI 47473421206:
+979 tests OK (438.800s), terminal success. PR #2 open and unchanged.
+Fresh branch head rechecked before commit; no parallel modification started.
+
+Read-only Railway get-service-config/describe-service now confirm tge-collector:
+python tge_collector.py, cron */15 * * * *, NEVER restart, one sfo replica,
+DATABASE_URL name only, no mounted volumes, state live and no staged patch.
+No variable values or database rows read, no Railway mutations. Deployed Git
+revision not established. Existence of km1-readonly-audit is not a reconciliation
+report; it was not executed.
+
+Added shadow_km1_config_preflight.py with sanitized metadata CLI and seven tests.
+It checks exact isolated scheduler entrypoint/cadence/restart, replica topology,
+strict opt-in flags, variable names, live evidence volume ancestry and staged
+changes; never echoes input and always production_ready=false. Expected live
+result: BLOCKED (four configuration gaps), not a ready deployment.
+Evidence snapshot and limits: docs/KM1_DEPLOYMENT_PREFLIGHT.md.
+
+Validation: python -m unittest -v test_km1_config_preflight locally: 7 tests OK.
+Full PostgreSQL regression CI to run on this commit; no local PostgreSQL claim.
+Existing isolated collector tests and rollback plan preserved. KM1 remains open
+for real archive differences and target-topology acceptance/integration; no
+production approval requested. No PK5 timestamps inferred from 18 reference
+days; no model ranking, production/archive/FROZEN/PR changes or automation added.
