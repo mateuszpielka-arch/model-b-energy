@@ -10135,3 +10135,63 @@ This completes a concrete artifact-review implementation, not live archive
 comparison, storage certification, target privilege acceptance or production
 rollout. No Railway/config/deployment/live archive, JWCD90, FROZEN or PR changes,
 PK5 timestamps, snapshots, ranking, model admission or new automation.
+
+
+### 2026-12-05 — artifact verification receipt and required live-audit input
+
+Implementation b82bce4cc69382d17075548f9eaf74baa6d0e471; isolated PostgreSQL 16/TLS workflow
+47558889923 / job 145795331620 completed/success. Focused stages:
+12 transport (4.249s), 11 TLS scheduler (9.406s), 11 candidate sessions
+(5.952s), 14 candidate scheduler including process-crash recovery (14.355s),
+11 target preflight (7.940s), 12 bootstrap (5.413s), 17 prepared-ledger
+(11.478s). Full discovery: **1125 tests, 511.377s, OK, no skips**.
+All 11 new offline cases and the actual-checkout build/verifier check passed.
+Candidate build, bootstrap-plan build and artifact upload completed/success.
+
+Artifact 15949915974, retained through 2026-12-19:
+https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47558889923
+Inner 18-file PYZ SHA256:
+b014e25db2331e59e2b33c0073d2f4c58f1a85cf919c75db327fe8ecabc48d85
+Git source revision verified=true, production_ready=false.
+Outer Actions ZIP SHA256 (separate object):
+4a5bf9414e15498021c28a8844cf185d8d2f23739ca0eaea1a5ce02eb13d7d5a
+The release verifier checks independently supplied pins without executing the
+candidate and grants no pathname/launch lease or production authorization.
+
+**Next required KM1 step: BLOCKED_ON_AUTHORIZED_LIVE_AUDIT_INPUT.**
+The isolated candidate command, append-only permissions, atomicity/retry,
+quarantine, explicit 23/25h refusal, process-crash recovery, TLS transport,
+configuration assessment, artifact verification and backout instructions are
+concrete and tested. More same-state snapshots do not complete the real-archive
+comparison, live privilege/storage assessment or single-writer handoff.
+
+Required input: an authorized read-only export of actual.tge_fix1 columns
+(delivery_date,hour,price_pln_mwh), exact dates 2026-11-05..19 inclusive plus
+2026-11-23,29,30, with actual UTC export time/source identity; alternatively an
+explicitly authorized verified-TLS read target and reviewed private transport
+contract/credential. No PK5 timestamps or 30/60/90-day dataset is needed for
+this collector acceptance step. The exact 18-day scope was freshly read from
+the repository manifest; these 432 TGE reference prices remain reference-only.
+
+Current available Railway tools expose platform/database health metadata and
+logs, not arbitrary SELECT of the live archive. fork-exec is limited to already
+existing fork sandboxes and was not used. Last recorded existing read-only
+service log read returned no report/price rows (see preceding receipt).
+No production credentials were recovered, and no Railway resource was created,
+changed, restarted, executed or deployed to bypass that access boundary.
+
+Added docs/KM1_LIVE_AUDIT_HANDOFF.md: concrete bounded READ ONLY query recipe,
+actual export timestamp, no silent cardinality truncation, preserve missing/
+invalid/duplicate prices, strict offline conversion provenance and resume scope.
+The recipe was not executed against production; no live match/difference result
+is claimed. Further unattended progress on the required operational review
+needs the missing authorized input; the programming task can be paused at this
+checkpoint rather than adding repetitive snapshots or claiming KM1 complete.
+Morning forecast and evening report are separate tasks and remain unchanged.
+
+Fresh head and PR #2 were checked before the receipt: no foreign commit;
+PR #2 remains open at 5e993ee966458af7457a074c6083e3cf383d6ca9.
+No production archive/config/deployment, JWCD90, FROZEN, model admission or PR
+changes. No production rollout approval is requested before actual target
+review. This is a tested isolated candidate plus an explicit operational block,
+not completed production KM1.
