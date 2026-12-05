@@ -9574,3 +9574,20 @@ path with genuine forbidden UPDATE grants, and rollback-safe binding followed
 by ingest without affecting a new default connection. Local 8+4+8 tests and
 deterministic build passed. Native/full CI pending at implementation commit.
 No Railway mutations, production secrets, archive/FROZEN/PR changes or PK5 times.
+
+
+### 2026-12-05 — catalog hardening refinement, temporary relations
+
+First implementation bda38b9afecf95d27332c10e443278165abff78b passed CI
+47513928342 / job145655148100: 11 bootstrap tests in 4.957s,
+16 prepared-ledger tests in 12.634s, 1048 full tests in 471.949s, all OK.
+Build/upload succeeded. Waited for terminal success before this follow-up write.
+
+Refinement: explicitly place pg_temp after pg_catalog in both session binding
+and the rendered LOCAL preparation context; omission of pg_temp implicitly
+searches temporary relations first. Added native runtime and bootstrap cases
+using temporary pg_roles snapshots that hide real CREATEDB attributes. Both
+must reject actual unsafe roles without inserting archive rows or repairing
+existing role/schema state. Local 8 prepared-ledger + 4 planner tests and
+compile checks passed. Native/full CI for the refinement pending.
+No production/Railway/PR/FROZEN changes; reference prices retain their real times.

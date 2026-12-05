@@ -70,7 +70,9 @@ class _EvidenceContractTestConnection:
             raise ValueError("Evidence session binding requires an idle connection")
         # Catalog privilege functions and the shared DO fragment must resolve
         # in pg_catalog even if a login or connection option sets another path.
-        connection.execute("SET SESSION search_path=pg_catalog")
+        # Explicit pg_temp last also prevents temporary relations/types from
+        # implicitly preceding catalog relations during the checks.
+        connection.execute("SET SESSION search_path=pg_catalog,pg_temp")
         self._connection = connection
 
     def __getattr__(self, name):

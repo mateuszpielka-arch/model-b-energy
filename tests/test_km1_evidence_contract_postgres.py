@@ -139,7 +139,7 @@ class EvidenceContractPostgresTests(unittest.TestCase):
             self.assertFalse(raw.execute("SELECT has_table_privilege(current_user,'actual.tge_fix1','UPDATE')").fetchone()[0])
             self.assertTrue(raw.execute("SELECT pg_catalog.has_table_privilege(current_user,'actual.tge_fix1','UPDATE')").fetchone()[0])
             writer = bind_evidence_contract_test(raw)
-            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog, pg_temp")
             with self.assertRaises(ValueError):
                 require_append_only_writer(writer)
         code, failed = self.run_candidate()
@@ -155,13 +155,30 @@ class EvidenceContractPostgresTests(unittest.TestCase):
             with self.assertRaises(DivisionByZero):
                 with writer.transaction():
                     writer.execute("SELECT 1/0")
-            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+            self.assertEqual(raw.execute("SHOW search_path").fetchone()[0], "pg_catalog, pg_temp")
             result = ingest_manifest(package.FIXTURE / "manifest.json", conn=writer,
                                      legacy_projection=True, legacy_contract_test=True)
             self.assertEqual((result["canonical_inserted_periods"], result["legacy_inserted_periods"]), (24, 24))
         # A fresh default connection remains under its original login path.
         with connect_test_database(self.writer_dsn) as untouched:
-            self.assertNotEqual(untouched.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+            self.assertNotEqual(untouched.execute("SHOW search_path").fetchone()[0], "pg_catalog, pg_temp")
+        self.assert_old_data()
+
+    def test_temporary_catalog_relation_cannot_hide_unsafe_role_capabilities(self):
+        from psycopg import sql
+        self.admin.execute(sql.SQL("ALTER ROLE {} CREATEDB").format(sql.Identifier(self.writer)))
+        with connect_test_database(self.writer_dsn) as raw:
+            raw.execute("CREATE TEMP TABLE pg_roles AS SELECT * FROM pg_catalog.pg_roles")
+            raw.execute("UPDATE pg_temp.pg_roles SET rolcreatedb=false")
+            # Omitting pg_temp from the path searches it implicitly first for relations.
+            raw.execute("SET search_path=pg_catalog")
+            self.assertFalse(raw.execute("SELECT rolcreatedb FROM pg_roles WHERE rolname=current_user").fetchone()[0])
+            self.assertTrue(raw.execute("SELECT rolcreatedb FROM pg_catalog.pg_roles WHERE rolname=current_user").fetchone()[0])
+            writer = bind_evidence_contract_test(raw)
+            self.assertTrue(raw.execute("SELECT rolcreatedb FROM pg_roles WHERE rolname=current_user").fetchone()[0])
+            with self.assertRaises(ValueError):
+                require_append_only_writer(writer)
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
         self.assert_old_data()
 
     def test_real_day_lock_retries_same_bound_session_after_complete_rollback(self):

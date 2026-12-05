@@ -81,7 +81,7 @@ rollout/backout. No production authorization is requested by this rehearsal.
 
 ## Catalog resolution binding
 
-The explicit prepared-ledger session now sets SESSION search_path=pg_catalog
+The explicit prepared-ledger session now sets SESSION search_path=pg_catalog,pg_temp
 before its first metadata/permission check. It requires an idle autocommit
 connection, so a later transaction rollback or whole-manifest retry cannot
 restore a login/DSN-controlled search path. Binding an already bound session is
@@ -100,3 +100,12 @@ login path. Production/default adapters are not reconfigured.
 Local implementation check: 8 prepared-ledger unit tests, 4 bootstrap-plan
 tests and 8 configuration tests passed; deterministic 17-file build passed.
 Native/full CI for this change is recorded separately in the progress checkpoint.
+
+
+The explicit trailing pg_temp is required: otherwise PostgreSQL implicitly
+searches temporary relations/types ahead of pg_catalog even when the path lists
+only pg_catalog. Runtime and the review-only bootstrap both use
+pg_catalog,pg_temp. Two additional native cases create a temporary pg_roles
+snapshot that hides a real CREATEDB role capability, and require refusal with
+no evidence rows or preparation repair. Only disposable role/temp fixtures are
+changed by those tests.

@@ -104,3 +104,11 @@ do not automatically restore an older broad-privilege writer that can overwrite
 those rows. The new restricted login alone cannot safely run a legacy UPSERT
 that requires UPDATE. This is a cutover review gate, not a production action
 performed by this task.
+
+
+The review SQL now sets LOCAL search_path=pg_catalog,pg_temp. Explicit pg_temp
+last prevents a pre-existing temporary catalog-named relation from preceding
+the real catalog during role checks. A native refusal case preserves an unsafe
+existing CREATEDB writer and rolls back new preparation when a temporary
+pg_roles snapshot would otherwise hide that capability. No SQL is applied
+remotely; the isolated-only runtime uses the same catalog-first path.

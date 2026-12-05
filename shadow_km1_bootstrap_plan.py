@@ -14,7 +14,7 @@ TEMPLATE = r"""
 -- REVIEW/APPLY ONLY WITH SEPARATE AUTHORIZATION AND PROVISIONING IDENTITY.
 -- No prices, source timestamps, passwords or existing role settings are changed.
 BEGIN;
-SET LOCAL search_path=pg_catalog;
+SET LOCAL search_path=pg_catalog,pg_temp;
 DO $km1_database$
 BEGIN
  IF current_database() <> '{database}' OR current_user <> session_user THEN

@@ -120,6 +120,22 @@ class BootstrapPostgresTests(unittest.TestCase):
                                            (self.writer,self.owner)).fetchone()[0], 0)
         self.assert_original_data()
 
+    def test_temporary_role_catalog_cannot_hide_existing_createdb_writer(self):
+        from psycopg import sql
+        from psycopg.errors import RaiseException
+        self.admin.execute(sql.SQL("CREATE ROLE {} LOGIN CREATEDB NOINHERIT").format(sql.Identifier(self.writer)))
+        self.admin.execute("CREATE TEMP TABLE pg_roles AS SELECT * FROM pg_catalog.pg_roles")
+        self.admin.execute("UPDATE pg_temp.pg_roles SET rolcreatedb=false")
+        self.admin.execute("SET search_path=pg_catalog")
+        self.assertFalse(self.admin.execute("SELECT rolcreatedb FROM pg_roles WHERE rolname=%s",
+                                            (self.writer,)).fetchone()[0])
+        with self.assertRaises(RaiseException):
+            self.apply()
+        self.assertTrue(self.admin.execute("SELECT rolcreatedb FROM pg_catalog.pg_roles WHERE rolname=%s",
+                                           (self.writer,)).fetchone()[0])
+        self.assert_not_provisioned()
+        self.assert_original_data()
+
     def test_public_database_create_privilege_is_refused_without_rewriting_acl(self):
         from psycopg import sql
         from psycopg.errors import RaiseException
@@ -159,3 +175,4 @@ class BootstrapPostgresTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
