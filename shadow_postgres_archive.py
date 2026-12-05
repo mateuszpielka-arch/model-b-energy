@@ -251,7 +251,10 @@ def archive_batch(conn, batch, raw):
                          'ON CONFLICT DO NOTHING', (bid, reason))
         elif decision == 'INSERT':
             with conn.cursor() as cur:
-                cur.executemany('INSERT INTO fix1_shadow_test.prices '
-                    '(delivery_date,period_start_utc,price,batch_id) VALUES (%s,%s,%s,%s)',
-                    [(batch.delivery_date,p,v,bid) for p,v in batch.rows])
+                # The validated day has at most 25 periods. Keep synchronous
+                # errors inside this transaction, without implicit pipeline logs.
+                for period, value in batch.rows:
+                    cur.execute('INSERT INTO fix1_shadow_test.prices '
+                        '(delivery_date,period_start_utc,price,batch_id) VALUES (%s,%s,%s,%s)',
+                        (batch.delivery_date, period, value, bid))
     return decision

@@ -75,7 +75,7 @@ class ActualContractTests(unittest.TestCase):
 
     def test_actual_contract_sql_failure_rolls_back_both_and_exact_manifest_resumes(self):
         self.admin.execute("ALTER TABLE actual.tge_fix1 ADD CONSTRAINT reject_h12 CHECK(hour <> 12)")
-        with patch("tools.capture_tge_validation._fetch_session", return_value=(200, self.raw)):
+        with patch("tools.capture_tge_validation._fetch_session", return_value=(200, self.raw)), self.assertNoLogs("psycopg", level="WARNING"):
             code, failed = self.tick()
         self.assertEqual((code, failed["phase"], failed["error_type"]), (1, "isolated_write", "CheckViolation"))
         self.assertEqual(self.counts(), (0, 0, 0, 0))
@@ -91,6 +91,20 @@ class ActualContractTests(unittest.TestCase):
         self.assertEqual({p.name: p.read_bytes() for p in manifest.parent.iterdir() if p.is_file()}, before)
         metadata = json.loads(before["manifest.json"])["entries"][0]
         self.assertEqual(self.target()[0][5], datetime.fromisoformat(metadata["retrieved_at_utc"]))
+        self.assert_other_targets_untouched()
+
+    def test_canonical_constraint_failure_has_one_sanitized_result_and_no_partial_target(self):
+        self.admin.execute("ALTER TABLE fix1_shadow_test.prices ADD CONSTRAINT reject_all CHECK(false) NOT VALID")
+        with patch("tools.capture_tge_validation._fetch_session", return_value=(200, self.raw)), self.assertNoLogs("psycopg", level="WARNING"):
+            code, failed = self.tick()
+        self.assertEqual((code, failed["phase"], failed["error_type"]), (1, "isolated_write", "CheckViolation"))
+        self.assertEqual(failed["archive_outcome"], "UNCONFIRMED")
+        self.assertEqual(self.counts(), (0, 0, 0, 0))
+        self.admin.execute("ALTER TABLE fix1_shadow_test.prices DROP CONSTRAINT reject_all")
+        with patch("tools.capture_tge_validation._fetch_session") as fetch:
+            code, result = self.resume(failed["manifest"])
+            fetch.assert_not_called()
+        self.assertEqual((code, result["inserted_periods"], result["legacy_inserted_periods"]), (0, 24, 24))
         self.assert_other_targets_untouched()
 
     def test_existing_partial_actual_prices_are_retained_with_sticky_quarantine(self):

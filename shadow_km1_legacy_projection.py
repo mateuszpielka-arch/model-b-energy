@@ -162,7 +162,10 @@ def project_accepted_day(conn, day, *, contract_test=False):
         ''', (day,)).fetchall()
         if not existing:
             with conn.cursor() as cursor:
-                cursor.executemany(f'INSERT INTO {target} VALUES(%s,%s,%s,%s,%s,%s,%s)', expected)
+                # At most 24 rows, one enclosing transaction. Synchronous execute
+                # avoids implicit pipeline cleanup warnings before sanitized JSON.
+                for row in expected:
+                    cursor.execute(f'INSERT INTO {target} VALUES(%s,%s,%s,%s,%s,%s,%s)', row)
             return dict(status='INSERT', inserted_periods=24)
         if existing == expected:
             return dict(status='REPLAY', inserted_periods=0)

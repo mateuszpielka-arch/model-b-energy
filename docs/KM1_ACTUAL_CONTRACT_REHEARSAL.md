@@ -72,7 +72,7 @@ empty and FROZEN/scoring sentinels stay unchanged. Pure tests prove non-loopback
 and arbitrary-selection refusal before SQL.
 
 This proves only the isolated legacy **name/column/consumer contract**. No live
-archive was queried or changed. A real read-only difference report, target
+price rows were queried or changed; the metadata-only catalog read below is separate. A real read-only difference report, target
 canonical storage/privileges/topology/monitoring and production integration are
 still required. The guarded test adapter remains unsuitable as a drop-in
 production replacement; no cutover approval is requested.
@@ -81,3 +81,28 @@ For backout in isolation, stop the new writer before restoring the approved
 previous package/flags. Retain all evidence, accepted rows and quarantine.
 Never undo a code rollout by rewriting accepted data. Existing production
 stop-writer/restore-reviewed-revision-command-schedule gates remain unchanged.
+
+
+## Read-only live catalog evidence
+
+On 2026-12-05 a Railway list_database_indexes read confirmed the seven column
+names/order/types and valid primary unique btree key (delivery_date,hour) on the
+existing actual.tge_fix1. Evidence is retained in
+validation/km1_actual_catalog_2026-12-05T083126Z.json. No price rows, credentials,
+DDL or price mutations were requested.
+
+The tool does not expose nullability, ordinary-table kind, rules, triggers,
+RLS, effective scheduler privileges or price/source content. Those parts of
+the runtime preflight and the real price difference report remain unverified
+on the live database. Column/key compatibility is not production readiness.
+
+## Synchronous bounded price statements
+
+The day has at most 25 canonical periods and 24 legacy contract rows. Their
+INSERT statements now execute synchronously within the existing enclosing
+transaction, instead of psycopg executemany's implicit pipeline. A constraint
+failure therefore rolls back the same atomic unit without implicit-pipeline
+cleanup warnings preceding the collector's sanitized JSON result. It adds
+neither partial commits nor general connection-error retries. Tests require no
+psycopg WARNING log on controlled target/canonical SQL failures and then resume
+the exact same manifest offline.

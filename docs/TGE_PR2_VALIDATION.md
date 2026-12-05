@@ -9375,3 +9375,32 @@ No Railway/production/existing archive/FROZEN changes, deployments, PR mutations
 new PK5 snapshots/times, ranking/backtest or automations. Real read-only archive
 differences and target storage/privilege/topology/monitoring/integration gates
 remain open; no production cutover approval requested.
+
+
+### KM1 contract rehearsal — strict SQL-error diagnostics and live catalog
+
+CI 47498927260 on acd5b96d73189e3fcbdcc424fa7a5d3bf362470d ran 1020 tests in
+626.537s, ending with 2 JSONDecodeError errors in the new actual-target and
+existing default-target H12 constraint-failure cases. Other cases passed,
+including the packaged actual-target INSERT/REPLAY/read-only consumer case.
+Implicit psycopg pipeline termination warnings can precede sanitized JSON
+on these executemany failure paths (also observed on canonical failure logs).
+Do not parse around/ignore the contamination or declare acceptance successful.
+
+Both bounded price INSERT paths now use per-row synchronous execute within the
+same pre-existing manifest transaction and locks: up to 25 canonical/24 legacy
+rows. No commit boundary, overwrite permission, retry policy or source time is
+changed. The actual-target H12 case now asserts no psycopg WARNING log. One new
+canonical CHECK(false) test requires a single sanitized failure, zero rows in
+both targets, no driver warnings and offline recovery from the same manifest.
+Python compilation passed; full SQL regression and artifact build are being
+rerun, with no passing result claimed in advance.
+
+A separate read-only Railway catalog call confirmed actual.tge_fix1's seven
+column names/order/types and valid primary unique btree key (delivery_date,hour).
+Evidence: docs/validation/km1_actual_catalog_2026-12-05T083126Z.json. Metadata recorded at
+2026-12-05T08:31:26Z is catalog retrieval only, never a PK5 or price acquisition
+timestamp. No prices/credentials were requested and no database mutation was
+made. Nullability/table kind/rules/triggers/RLS/effective writer privileges and
+actual price/source rows remain unverified by this tool. This is not the
+outstanding live archive difference report or production cutover approval.

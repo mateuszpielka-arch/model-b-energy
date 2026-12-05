@@ -1,0 +1,70 @@
+{
+  "event": "km1_actual_catalog_contract_read",
+  "metadata_retrieval_recorded_at_utc": "2026-12-05T08:31:26Z",
+  "source": "Railway list_database_indexes",
+  "project": "model-b-energy",
+  "environment": "production",
+  "table": "actual.tge_fix1",
+  "operation": "catalog_metadata_only",
+  "archive_price_rows_read": false,
+  "archive_written": false,
+  "production_ready": false,
+  "columns": [
+    {
+      "name": "delivery_date",
+      "type": "date"
+    },
+    {
+      "name": "hour",
+      "type": "smallint"
+    },
+    {
+      "name": "price_pln_mwh",
+      "type": "numeric(12,4)"
+    },
+    {
+      "name": "source_url",
+      "type": "text"
+    },
+    {
+      "name": "first_seen_at_utc",
+      "type": "timestamp with time zone"
+    },
+    {
+      "name": "retrieved_at_utc",
+      "type": "timestamp with time zone"
+    },
+    {
+      "name": "raw_hash",
+      "type": "text"
+    }
+  ],
+  "indexes": [
+    {
+      "schema": "actual",
+      "table": "tge_fix1",
+      "name": "tge_fix1_pkey",
+      "method": "btree",
+      "isPrimary": true,
+      "isUnique": true,
+      "isValid": true,
+      "definition": "CREATE UNIQUE INDEX tge_fix1_pkey ON actual.tge_fix1 USING btree (delivery_date, hour)",
+      "constraint": "tge_fix1_pkey"
+    }
+  ],
+  "column_name_order_and_type_match": true,
+  "observed_primary_key": "delivery_date,hour",
+  "not_verified": [
+    "nullability",
+    "ordinary_table_kind",
+    "rules",
+    "triggers",
+    "RLS",
+    "effective_writer_privileges",
+    "price_values",
+    "complete_delivery_dates",
+    "source_acquisition_metadata",
+    "target_volume_durability"
+  ],
+  "scope_note": "Catalog compatibility only; not a live price reconciliation or production admission."
+}
