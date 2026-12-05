@@ -244,3 +244,9 @@ cooperating collectors operate. This verifies Linux/POSIX acknowledgement,
 not power-cut recovery, a malicious concurrent filesystem writer, cross-volume
 transactions or the persistence guarantees of the eventual Railway volume.
 Target storage and a real archive comparison remain acceptance gates.
+
+
+The next source-level compatibility step is the isolated accepted-day projection
+in [KM1_LEGACY_COMPATIBILITY.md](KM1_LEGACY_COMPATIBILITY.md). It exercises the
+legacy price/time/hash columns without changing actual.tge_fix1 or model tables.
+Entry-point/transaction integration and real archive reconciliation remain open.

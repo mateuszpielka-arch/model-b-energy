@@ -76,3 +76,10 @@ phase evidence_durability and retains the manifest for offline retry. Offline
 dry-run validation stays read-only and does not request fsync. See the evidence
 durability contract in KM1_APPEND_ONLY_REHEARSAL.md; this is not a production
 volume or power-loss certification.
+
+
+An isolated legacy-column projection API now targets only
+km1_legacy_test.tge_fix1 from a previously accepted canonical SHADOW day.
+See [KM1_LEGACY_COMPATIBILITY.md](KM1_LEGACY_COMPATIBILITY.md) for privileges,
+atomicity/conflict behaviour and integration limits. It is not wired into the
+scheduler or enabled against the existing actual archive.

@@ -1,0 +1,115 @@
+"""Append-only legacy-column compatibility rehearsal in a loopback test DB only."""
+from datetime import date, timezone
+from decimal import Context, Decimal
+
+from shadow_archive_batch import ArchiveBatch, revalidate_batch
+from shadow_postgres_archive import (
+    _guard, _has_delivery_quarantine, _lock_delivery_day, archive_batch,
+    require_append_only_writer,
+)
+from shadow_scoring import expected_periods
+
+RELATION = 'km1_legacy_test.tge_fix1'
+DDL = '''
+CREATE SCHEMA IF NOT EXISTS km1_legacy_test;
+CREATE TABLE IF NOT EXISTS km1_legacy_test.tge_fix1(
+ delivery_date DATE NOT NULL,
+ hour SMALLINT NOT NULL CHECK(hour BETWEEN 1 AND 24),
+ price_pln_mwh NUMERIC(12,4) NOT NULL,
+ source_url TEXT NOT NULL,
+ first_seen_at_utc TIMESTAMPTZ NOT NULL,
+ retrieved_at_utc TIMESTAMPTZ NOT NULL,
+ raw_hash TEXT,
+ PRIMARY KEY(delivery_date,hour)
+);
+'''
+
+
+def initialize_legacy_test(conn):
+    """Administrator-only provisioning; never creates or edits actual/model schemas."""
+    _guard(conn)
+    with conn.transaction():
+        conn.execute(DDL)
+
+
+def _require_writer(conn):
+    require_append_only_writer(conn)
+    if conn.execute('SELECT to_regclass(%s)', (RELATION,)).fetchone()[0] is None:
+        raise ValueError('Provision the legacy test table separately')
+    allowed, forbidden = conn.execute('''
+        SELECT has_table_privilege(current_user, %s, 'SELECT')
+               AND has_table_privilege(current_user, %s, 'INSERT'),
+               has_table_privilege(current_user, %s, 'UPDATE,DELETE,TRUNCATE,TRIGGER')
+               OR has_any_column_privilege(current_user, %s, 'UPDATE')
+               OR pg_has_role(current_user,
+                   (SELECT relowner FROM pg_class WHERE oid = %s::regclass), 'MEMBER')
+    ''', (RELATION,) * 5).fetchone()
+    if not allowed or forbidden:
+        raise ValueError('Legacy test writer requires append-only non-owner privileges')
+    if conn.execute("SELECT has_schema_privilege(current_user, 'km1_legacy_test', 'CREATE')").fetchone()[0]:
+        raise ValueError('Legacy test writer must not create objects')
+
+
+def project_accepted_day(conn, day):
+    """Copy one validated accepted day to the isolated legacy-shaped table.
+
+    The canonical raw batch remains the authority. Matching projection rows are
+    replayed; a differing/partial projection is retained and marks the source
+    day quarantined. No existing price or metadata row is updated or deleted.
+    """
+    if type(day) is not date or len(expected_periods(day)) != 24:
+        raise ValueError('Legacy compatibility requires a standard 24h date')
+    _require_writer(conn)
+    with conn.transaction():
+        _lock_delivery_day(conn, day)
+        if _has_delivery_quarantine(conn, day):
+            return dict(status='QUARANTINE', inserted_periods=0)
+        rows = conn.execute('''
+            SELECT period_start_utc AT TIME ZONE 'UTC', price, batch_id
+            FROM fix1_shadow_test.prices WHERE delivery_date=%s ORDER BY period_start_utc
+        ''', (day,)).fetchall()
+        if len(rows) != 24 or len({row[2] for row in rows}) != 1:
+            raise ValueError('Complete single-batch accepted source required')
+        batch_id = rows[0][2]
+        source = conn.execute('''
+            SELECT delivery_date,raw_sha256,reference_sha256,retrieved_at AT TIME ZONE 'UTC',
+                   source_url,parser_version,raw_html
+            FROM fix1_shadow_test.batches WHERE id=%s
+        ''', (batch_id,)).fetchone()
+        if source is None or source[0] != day:
+            raise ValueError('Accepted source date mismatch')
+        source_day, raw_hash, reference_hash, retrieved, url, version, raw = source
+        batch = ArchiveBatch(
+            source_day, raw_hash, reference_hash, retrieved.replace(tzinfo=timezone.utc),
+            tuple((period.replace(tzinfo=timezone.utc), price) for period, price, _ in rows),
+            source_url=url, parser_version=version,
+        )
+        batch = revalidate_batch(batch, bytes(raw))
+        for _, price in batch.rows:
+            if (price.copy_abs() > Decimal('99999999.9999') or
+                    price.quantize(Decimal('0.0001'), context=Context(prec=32)) != price):
+                raise ValueError('Accepted price cannot be represented exactly as NUMERIC(12,4)')
+        status = archive_batch(conn, batch, bytes(raw))
+        if status == 'QUARANTINE':
+            return dict(status=status, inserted_periods=0)
+        if status != 'REPLAY':
+            raise ValueError('Projection requires an already accepted source')
+        expected = [
+            (day, hour, price, batch.source_url, batch.retrieved_at, batch.retrieved_at, batch.raw_sha256)
+            for hour, (_, price) in enumerate(batch.rows, 1)
+        ]
+        existing = conn.execute('''
+            SELECT delivery_date,hour,price_pln_mwh,source_url,first_seen_at_utc,retrieved_at_utc,raw_hash
+            FROM km1_legacy_test.tge_fix1 WHERE delivery_date=%s ORDER BY hour
+        ''', (day,)).fetchall()
+        if not existing:
+            with conn.cursor() as cursor:
+                cursor.executemany('INSERT INTO km1_legacy_test.tge_fix1 VALUES(%s,%s,%s,%s,%s,%s,%s)', expected)
+            return dict(status='INSERT', inserted_periods=24)
+        if existing == expected:
+            return dict(status='REPLAY', inserted_periods=0)
+        conn.execute('''
+            INSERT INTO fix1_shadow_test.quarantine(batch_id,reason)
+            VALUES(%s,'LEGACY_COMPATIBILITY_CONFLICT') ON CONFLICT DO NOTHING
+        ''', (batch_id,))
+        return dict(status='QUARANTINE', inserted_periods=0)
