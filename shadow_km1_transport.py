@@ -150,6 +150,18 @@ def connect_transport(contract, dsn):
         raise
 
 
+def connect_isolated_transport(contract, dsn):
+    """Collector opt-in: refuse non-test targets before opening any connection."""
+    if type(contract) is not TransportContract:
+        raise ValueError("Explicit isolated transport contract required")
+    TransportContract.from_mapping({"version": 1, **{key: getattr(contract, key) for key in FIELDS - {"version"}}})
+    from shadow_postgres_archive import LOCAL_HOSTS, LOOPBACK_ADDRESSES
+    if (contract.host not in LOCAL_HOSTS or contract.hostaddr not in LOOPBACK_ADDRESSES
+            or not contract.database.startswith("fix1_shadow_test")):
+        raise ValueError("TLS collector rehearsal requires an isolated loopback test target")
+    return connect_transport(contract, dsn)
+
+
 def probe_transport(contract, dsn):
     with connect_transport(contract, dsn):
         return dict(event="km1_transport_preflight", status="VERIFIED_TLS_TRANSPORT",

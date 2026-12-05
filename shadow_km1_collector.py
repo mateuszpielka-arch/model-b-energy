@@ -46,7 +46,13 @@ def main(argv=None):
     cli.add_argument("--project-legacy-test", action="store_true", help="Atomically project into the isolated legacy-shaped table")
     cli.add_argument('--legacy-contract-test', action='store_true', help='Use actual.tge_fix1 only inside the guarded disposable test database')
     cli.add_argument('--evidence-contract-test', action='store_true', help='Use pre-provisioned fix1_evidence only inside the guarded disposable test database')
+    cli.add_argument('--tls-contract-test', type=Path, help='Absolute TLS contract file; guarded isolated evidence/actual mode only')
     args = cli.parse_args(argv)
+    if args.tls_contract_test is not None:
+        if not args.evidence_contract_test:
+            cli.error('--tls-contract-test requires --evidence-contract-test')
+        if not args.tls_contract_test.is_absolute() or '..' in args.tls_contract_test.parts:
+            cli.error('--tls-contract-test requires an absolute contract path without traversal')
     if args.evidence_contract_test and not args.legacy_contract_test:
         cli.error('--evidence-contract-test requires --legacy-contract-test')
     if args.legacy_contract_test and not args.project_legacy_test:
@@ -57,9 +63,10 @@ def main(argv=None):
         cli.error("--require-append-only requires --write-test")
     if (args.capture is None) != (args.evidence_root is None):
         cli.error("--evidence-root is required with --capture and forbidden with --manifest")
-    dsn = os.getenv("FIX1_SHADOW_TEST_DSN") if args.write_test else None
+    dsn_name = "FIX1_KM1_CANDIDATE_DSN" if args.tls_contract_test is not None else "FIX1_SHADOW_TEST_DSN"
+    dsn = os.getenv(dsn_name) if args.write_test else None
     if args.write_test and not dsn:
-        cli.error("--write-test requires FIX1_SHADOW_TEST_DSN; DATABASE_URL is never used")
+        cli.error("--write-test requires " + dsn_name + "; DATABASE_URL is never used")
     manifest = args.manifest
     retry_delays = []
     archive_outcome = "NOT_ATTEMPTED" if args.write_test else "NOT_REQUESTED"
@@ -88,8 +95,15 @@ def main(argv=None):
             sync_manifest_evidence(manifest)
         if dsn:
             phase = "isolated_write"
-            from shadow_postgres_archive import connect_test_database
-            with connect_test_database(dsn) as conn:
+            if args.tls_contract_test is not None:
+                phase = "tls_transport"
+                from shadow_km1_transport import connect_isolated_transport, load_contract
+                context = connect_isolated_transport(load_contract(args.tls_contract_test), dsn)
+            else:
+                from shadow_postgres_archive import connect_test_database
+                context = connect_test_database(dsn)
+            with context as conn:
+                phase = "isolated_write"
                 if args.evidence_contract_test:
                     from shadow_postgres_archive import bind_evidence_contract_test
                     conn = bind_evidence_contract_test(conn)
@@ -109,6 +123,8 @@ def main(argv=None):
                 archive_outcome = "UNCONFIRMED"
                 result = ingest_manifest(manifest, **options)
                 archive_outcome = "COMMIT_ACKNOWLEDGED"
+                if args.tls_contract_test is not None:
+                    result["transport"] = "VERIFIED_TLS_CONTRACT_TEST"
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",
                           "status": "BLOCKED_BY_QUARANTINE" if blocked else "OK",

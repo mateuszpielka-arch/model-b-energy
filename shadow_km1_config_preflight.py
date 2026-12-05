@@ -44,10 +44,13 @@ def assess(snapshot):
     require(len(regions or {}) == 1 and len(replicas) == 1 and type(replicas[0]) is int and replicas[0] == 1,
             "SINGLE_REPLICA_REGION_REQUIRED")
     names = snapshot.get("variableNames") or []
-    require(isinstance(names, list) and all(n in names for n in REQUIRED_NAMES),
-            "KM1_VARIABLE_NAMES_REQUIRED")
     # Only nonsecret intended flags/path belong in this input. Never accept a DSN.
     settings = snapshot.get("candidateSettings") or {}
+    tls_contract = settings.get("FIX1_KM1_TLS_CONTRACT_TEST_FILE")
+    required_names = tuple("FIX1_KM1_CANDIDATE_DSN" if n == "FIX1_SHADOW_TEST_DSN" and tls_contract is not None else n
+                           for n in REQUIRED_NAMES)
+    require(isinstance(names, list) and all(n in names for n in required_names),
+            "KM1_VARIABLE_NAMES_REQUIRED")
     require(all(settings.get(n) == "1" for n in (
         "FIX1_KM1_WRITE_ISOLATED", "FIX1_KM1_REQUIRE_APPEND_ONLY",
         "FIX1_KM1_PROJECT_LEGACY_TEST")), "STRICT_ISOLATED_FLAGS_REQUIRED")
@@ -60,6 +63,9 @@ def assess(snapshot):
     if evidence_contract == "1":
         require(contract == "1", "EVIDENCE_REQUIRES_LEGACY_CONTRACT")
         require("FIX1_KM1_EVIDENCE_CONTRACT_TEST" in names, "EVIDENCE_CONTRACT_VARIABLE_REQUIRED")
+    if tls_contract is not None:
+        require(_path(tls_contract) is not None and evidence_contract == "1", "INVALID_TLS_CONTRACT_TEST_MODE")
+        require("FIX1_KM1_TLS_CONTRACT_TEST_FILE" in names, "TLS_CONTRACT_VARIABLE_REQUIRED")
     root = _path(settings.get("FIX1_KM1_EVIDENCE_ROOT"))
     mounts = snapshot.get("volumes") or []
     covered = False

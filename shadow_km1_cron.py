@@ -72,6 +72,11 @@ def main(*, now=None):
     legacy = os.getenv("FIX1_KM1_PROJECT_LEGACY_TEST", "0")
     contract = os.getenv("FIX1_KM1_LEGACY_CONTRACT_TEST", "0")
     evidence_contract = os.getenv("FIX1_KM1_EVIDENCE_CONTRACT_TEST", "0")
+    tls_contract = os.getenv("FIX1_KM1_TLS_CONTRACT_TEST_FILE")
+    if tls_contract is not None and (not Path(tls_contract).is_absolute()
+            or ".." in Path(tls_contract).parts or evidence_contract != "1"):
+        _notice("FAILED", day, reason="INVALID_TLS_CONTRACT_TEST_MODE")
+        return 1
     if evidence_contract not in ("0", "1") or (evidence_contract == "1" and contract != "1"):
         _notice("FAILED", day, reason="INVALID_EVIDENCE_CONTRACT_TEST_MODE")
         return 1
@@ -89,8 +94,9 @@ def main(*, now=None):
         return 1
     args = ["--capture", day.isoformat(), "--evidence-root", root]
     if write == "1":
-        if not os.getenv("FIX1_SHADOW_TEST_DSN"):
-            _notice("FAILED", day, reason="MISSING_ISOLATED_TEST_DSN")
+        dsn_name = "FIX1_KM1_CANDIDATE_DSN" if tls_contract is not None else "FIX1_SHADOW_TEST_DSN"
+        if not os.getenv(dsn_name):
+            _notice("FAILED", day, reason=("MISSING_TLS_CANDIDATE_DSN" if tls_contract is not None else "MISSING_ISOLATED_TEST_DSN"))
             return 1
         args.append("--write-test")
         if append_only == "1":
@@ -101,6 +107,8 @@ def main(*, now=None):
                 args.append("--legacy-contract-test")
                 if evidence_contract == "1":
                     args.append("--evidence-contract-test")
+                    if tls_contract is not None:
+                        args.extend(("--tls-contract-test", tls_contract))
     return accept(args)
 
 

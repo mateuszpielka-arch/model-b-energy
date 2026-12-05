@@ -75,6 +75,8 @@ jobs:
           PY
       - name: Validate verified TLS candidate transport
         run: python -m unittest discover -s tests -p 'test_km1_transport*.py' -v
+      - name: Validate isolated TLS scheduler and archive integration
+        run: python -m unittest discover -s tests -p 'test_km1_tls_scheduler*.py' -v
       - name: Validate KM1 bootstrap plan in isolation
         run: python -m unittest discover -s tests -p 'test_km1_bootstrap*.py' -v
       - name: Validate prepared KM1 ledger through isolated candidate

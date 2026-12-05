@@ -9695,3 +9695,28 @@ TLS PostgreSQL. That wiring is not completed by a transport probe. Authorized
 live read-only differences, durable evidence storage/single-writer cutover and
 explicit production approval also remain gates. No production readiness claim,
 new automation, PK5 snapshot, backtest or model ranking in this stage.
+
+
+### 2026-12-05 — isolated TLS scheduler/archive wiring (CI pending)
+
+Fresh baseline 75fcc85830f590bdd11bfecfe4e3b31905c0c72e; prior CI
+47519557421 completed/success with 1062 full tests. PR #2 open/separate.
+Added --tls-contract-test / FIX1_KM1_TLS_CONTRACT_TEST_FILE, requiring the
+complete strict evidence/actual test flag chain and dedicated candidate DSN
+without old-test/production fallback. TLS contract test endpoints are checked
+for loopback/prefix before connect; archive _guard is unchanged.
+
+Collector now routes verified TLS into the existing bound prepared namespace,
+append-only/actual preflight, manifest transaction/retry and commit diagnostics.
+Success identifies VERIFIED_TLS_CONTRACT_TEST; pre-write failures retain the
+durable manifest and tls_transport/NOT_ATTEMPTED outcome. Conditional metadata
+preflight selects the candidate DSN name only for this explicit mode.
+
+Added 5 local tests + 6 native outside-checkout scheduler cases for TLS
+insert/replay, first metadata, H12 rollback/offline recovery, conflict quarantine,
+TLS failure/recovery, observed real lock-timeout/idle-after-rollback retry, and
+23/25h events before TLS input use. Local 5+8+7+8 tests and deterministic
+18-file candidate build passed; native/full CI pending at implementation commit.
+See docs/KM1_TLS_SCHEDULER_REHEARSAL.md for invocation/backout and limits.
+No Railway, production archive/configuration, JWCD90, FROZEN or PR changes;
+18 TGE days stay reference-only without invented PK5 times or new snapshots.
