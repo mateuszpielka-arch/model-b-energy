@@ -164,6 +164,10 @@ def ingest_manifest(manifest_path, *, conn=None, retry_lock=False, retry_observe
     """
     if type(legacy_contract_test) is not bool or (legacy_contract_test and not legacy_projection):
         raise ValueError('Contract test requires explicit legacy projection')
+    if conn is not None:
+        from shadow_postgres_archive import _CandidateArchiveConnection
+        if type(conn) is _CandidateArchiveConnection and not (legacy_projection and legacy_contract_test):
+            raise ValueError('Candidate ingest requires explicit canonical plus actual projection')
     # ALL file evidence is validated before opening any write transaction/DDL.
     if legacy_projection and conn is None:
         raise ValueError('Legacy projection requires an explicit isolated database connection')

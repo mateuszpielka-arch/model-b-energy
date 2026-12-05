@@ -1,11 +1,11 @@
-"""Append-only legacy-column compatibility rehearsal in a loopback test DB only."""
+"""Append-only actual-column projection for guarded tests or verified candidates."""
 from datetime import date, timezone
 from decimal import Context, Decimal
 
 from shadow_archive_batch import ArchiveBatch, revalidate_batch
 from shadow_postgres_archive import (
     _archive_schema, _guard, _has_delivery_quarantine, _lock_delivery_day, archive_batch,
-    require_append_only_writer,
+    require_append_only_writer, _CandidateArchiveConnection,
 )
 from shadow_scoring import expected_periods
 
@@ -27,10 +27,12 @@ CREATE TABLE IF NOT EXISTS km1_legacy_test.tge_fix1(
 
 
 def _relation(conn, contract_test):
-    # Both names are test-only: guard the database before selecting either.
+    # Raw/test targets stay loopback-only; candidates must use the exact actual contract.
     _guard(conn)
     if type(contract_test) is not bool:
         raise ValueError('Contract mode requires an explicit boolean')
+    if type(conn) is _CandidateArchiveConnection and not contract_test:
+        raise ValueError('Candidate sessions require the explicit actual contract')
     return CONTRACT_RELATION if contract_test else RELATION
 
 
@@ -75,6 +77,8 @@ def _validate_target_schema(conn, *, contract_test=False):
 
 def initialize_legacy_test(conn, *, contract_test=False):
     """Administrator-only provisioning inside the guarded disposable database."""
+    if type(conn) is _CandidateArchiveConnection:
+        raise ValueError('Candidate targets must be provisioned separately')
     _relation(conn, contract_test)
     options = dict(contract_test=True) if contract_test else {}
     with conn.transaction():

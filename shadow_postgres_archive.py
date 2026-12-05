@@ -1,6 +1,8 @@
-"""Explicit opt-in PostgreSQL staging adapter. Never reads DATABASE_URL.
+"""Append-only archive adapters. Never reads DATABASE_URL.
 
-Only accepts a dedicated local test database. Not a production integration.
+Raw/test connections remain restricted to dedicated loopback test databases.
+An explicit candidate session requires verified transport and exact binding;
+it is not selected by the scheduler's default/test modes.
 """
 from datetime import timezone
 from hashlib import sha256
@@ -14,6 +16,7 @@ LOOPBACK_ADDRESSES = ('127.0.0.1', '::1')
 LOCAL_HOSTS = (*LOOPBACK_ADDRESSES, 'localhost')
 # Delivery-day ordinals start at one.
 _SCHEMA_INIT_LOCK_KEY = 0
+_CANDIDATE_HANDOFF = object()
 
 DDL = '''
 CREATE SCHEMA IF NOT EXISTS fix1_shadow_test;
@@ -51,11 +54,50 @@ def connect_test_database(dsn):
 
 
 def _guard(conn):
+    if type(conn) is _CandidateArchiveConnection:
+        conn._assert_bound_session()
+        return
     if (not conn.info.dbname.startswith('fix1_shadow_test') or
             conn.info.host not in LOCAL_HOSTS or conn.info.hostaddr not in LOOPBACK_ADDRESSES):
         raise ValueError('Only isolated local test database allowed')
     if not conn.autocommit:
         raise ValueError('Dedicated autocommit connection required for transaction ownership')
+
+
+class _CandidateArchiveConnection:
+    """Factory handoff, not an arbitrary-connection or namespace escape hatch."""
+    __slots__ = ("_connection", "_identity")
+
+    def __init__(self, connection, contract, handoff):
+        if handoff is not _CANDIDATE_HANDOFF:
+            raise ValueError("Verified transport factory handoff required")
+        self._connection = connection
+        self._identity = (contract.database, contract.user, contract.host, contract.hostaddr, contract.port)
+        self._assert_bound_session()
+        if connection.info.transaction_status != 0:
+            raise ValueError("Candidate archive binding requires an idle connection")
+        connection.execute("SET SESSION search_path=pg_catalog,pg_temp")
+
+    def _assert_bound_session(self):
+        raw = self._connection
+        if (raw.closed or not raw.autocommit or not raw.pgconn.ssl_in_use
+                or (raw.info.dbname, raw.info.user, raw.info.host, raw.info.hostaddr, raw.info.port) != self._identity):
+            raise ValueError("Candidate archive session no longer matches verified transport identity")
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+    def __enter__(self):
+        try:
+            self._assert_bound_session()
+            self._connection.__enter__()
+            return self
+        except Exception:
+            self._connection.close()
+            raise
+
+    def __exit__(self, *args):
+        return self._connection.__exit__(*args)
 
 
 class _EvidenceContractTestConnection:
@@ -80,13 +122,16 @@ class _EvidenceContractTestConnection:
 
 
 def bind_evidence_contract_test(conn):
+    if type(conn) is _CandidateArchiveConnection:
+        raise ValueError("Candidate sessions must not be rebound as isolated test sessions")
     _guard(conn)
     return conn if isinstance(conn, _EvidenceContractTestConnection) else _EvidenceContractTestConnection(conn)
 
 
 def _archive_schema(conn):
     _guard(conn)
-    return "fix1_evidence" if isinstance(conn, _EvidenceContractTestConnection) else "fix1_shadow_test"
+    return "fix1_evidence" if (isinstance(conn, _EvidenceContractTestConnection)
+                              or type(conn) is _CandidateArchiveConnection) else "fix1_shadow_test"
 
 
 def _validate_prepared_evidence(conn):

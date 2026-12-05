@@ -9761,3 +9761,26 @@ read-only live archive differences, durable target evidence storage and explicit
 single-writer cutover/backout approval. Existing loopback/prefix guards remain
 unchanged and remote contracts fail before collector connection. KM1 is not
 declared production-ready or fully complete; no approval requested yet.
+
+
+### 2026-12-05 — exact-bound candidate archive session (CI pending)
+
+Fresh baseline 4df815f0c35da3ea1af0d04b07d54e7fe6aebda3; previous CI
+47524845311 completed/success with 1073 full tests; PR #2 open/separate.
+Added explicit connect_archive_session(contract, dsn) API: verified TLS handoff,
+immutable exact identity/live-session checks and prepared evidence/actual
+append-only preflight before return. Candidate schema is fixed to fix1_evidence
+and actual; manifest ingest requires both explicit projection flags. Clone
+provisioning/test re-binding/raw connection bypass remain forbidden.
+Raw/test prefix/loopback guards and existing CLI/scheduler selections unchanged.
+
+Added 5 local boundary cases and 6 native cases using guarded, freshly created
+km1_candidate_test UUID databases outside the old test prefix, on private CI TLS.
+Cases cover INSERT/REPLAY, H12 rollback/recovery, sticky conflict quarantine,
+admin/UPDATE/type drift refusal without repair, unsupported test/provisioning
+modes, and packaged API outside checkout. Fixture originals: 18 TGE days/432
+prices plus FROZEN sentinel; no production identity or endpoint.
+Local 5+8+7+5 tests, compile checks and deterministic 18-file build passed.
+Native/full CI pending at implementation commit; see
+docs/KM1_CANDIDATE_ARCHIVE_SESSION.md. No Railway/config/production archive/
+JWCD90/FROZEN/PR mutation, new automation, PK5 times/snapshots or ranking.

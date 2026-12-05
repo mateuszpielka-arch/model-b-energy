@@ -150,6 +150,21 @@ def connect_transport(contract, dsn):
         raise
 
 
+def connect_archive_session(contract, dsn):
+    """Explicit candidate API; verify transport and provisioned append-only target."""
+    from shadow_postgres_archive import _CandidateArchiveConnection, _CANDIDATE_HANDOFF, require_append_only_writer
+    from shadow_km1_legacy_projection import require_legacy_test_writer
+    raw = connect_transport(contract, dsn)
+    try:
+        session = _CandidateArchiveConnection(raw, contract, _CANDIDATE_HANDOFF)
+        require_append_only_writer(session)
+        require_legacy_test_writer(session, contract_test=True)
+        return session
+    except Exception:
+        raw.close()
+        raise
+
+
 def connect_isolated_transport(contract, dsn):
     """Collector opt-in: refuse non-test targets before opening any connection."""
     if type(contract) is not TransportContract:
