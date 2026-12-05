@@ -62,11 +62,14 @@ after rollback, and both DST refusals. Original 432 reference rows and a FROZEN
 sentinel are checked for preservation. Six additional local tests cover guard,
 missing schema/no DDL, flag pairing and read-only catalog-fragment reuse.
 
-At implementation commit, local checks: 6 new + 4 bootstrap-plan + 8 config
-tests passed, and deterministic 17-file candidate build passed. Native PostgreSQL CI run 47509643210 passed: 11 bootstrap tests, 12 prepared-ledger
-tests and 1044 full-suite tests. Build/upload succeeded for executable revision
-d2362366e68942007d04229f3e8300f46e94ebbf. Artifact 15928004540 contains the
-candidate and review SQL; detailed hashes and timings are in the checkpoint.
+Latest native acceptance: executable revision
+fb62ff097c93b67a3c71524d91afcb03df4d0139 passed
+[CI run 47514814261](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47514814261):
+12 bootstrap tests, 17 prepared-ledger tests and 1050 full-suite tests, all OK.
+Build/upload succeeded.
+[Artifact 15931125926](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47514814261/artifacts/15931125926)
+contains the verified 17-file candidate and review SQL. Detailed hashes and
+timings are in the progress checkpoint.
 
 Backout in isolation: stop the candidate and retain all evidence/manifests,
 accepted rows and quarantine; inspect sanitized outcome and resume that same

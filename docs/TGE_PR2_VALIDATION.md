@@ -9591,3 +9591,44 @@ must reject actual unsafe roles without inserting archive rows or repairing
 existing role/schema state. Local 8 prepared-ledger + 4 planner tests and
 compile checks passed. Native/full CI for the refinement pending.
 No production/Railway/PR/FROZEN changes; reference prices retain their real times.
+
+
+### 2026-12-05 — catalog resolution acceptance, final receipt
+
+Implementation sequence: bda38b9afecf95d27332c10e443278165abff78b then
+fb62ff097c93b67a3c71524d91afcb03df4d0139. Each successor write waited for the
+preceding native/full workflow to finish. Fresh branch head and PR #2 were
+checked again before the documentation receipt; no concurrent commits found.
+
+[CI run 47514814261](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47514814261),
+job145657898028 completed/success, including build and artifact upload.
+Logs: 12 bootstrap tests in 7.490s; 17 prepared-ledger tests in 15.215s;
+1050 full-suite tests in 646.706s, all OK (no skips).
+The additional cases proved public function masking of actual forbidden UPDATE
+rights, temporary pg_roles masking of real CREATEDB attributes, idle-session
+binding/refusal, persistence across rollback and ingest, and unchanged fresh
+default-adapter context. The source/archive, replay/quarantine/retry and 23/25h
+acceptance remains green. No production identity or data was used in tests.
+
+[Artifact 15931125926](https://github.com/mateuszpielka-arch/model-b-energy/actions/runs/47514814261/artifacts/15931125926):
+17-file PYZ SHA256
+5064219751c1e1e35d2dec6229874e5636a4669c23c522c526e801af0c6fb2b7,
+source_revision_verified=true for fb62ff097c93b67a3c71524d91afcb03df4d0139.
+Review SQL SHA256:
+badcb2f926e39119b68cff6e5306301835152a1d5aa49d844d682ee9284c004d
+(bound to disposable fix1_shadow_test, REVIEW_ONLY, never applied remotely).
+Outer Actions ZIP digest (not inner PYZ):
+43e29de0cd92a439272545f280d213c3bc307b87129b1d454426d924ce2b2589.
+
+Runtime binding and review SQL now put pg_catalog first and pg_temp explicitly
+last, closing both catalog-function and temporary-relation resolution gaps.
+Missing/drifted/unsafe targets still refuse without automatic repair. This
+receipt changes documentation only; the tested executable remains fb62ff0.
+No Railway, production archive/configuration, JWCD90, FROZEN or PR #2 changes.
+The 18 TGE days remain reference-only without invented PK5 timestamps.
+
+KM1 is not declared complete: reviewed remote production adapter, authenticated
+effective target permissions/catalog, authorized read-only archive differences,
+durable evidence volume/single-writer cutover and explicit production approval
+remain release gates. Continue concrete collector integration before PK5
+snapshots/backtests/ranking; no additional snapshot was created in this stage.
