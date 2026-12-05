@@ -40,6 +40,7 @@ class KM1CollectorTests(unittest.TestCase):
             self.assertEqual((code, result["status"], result["periods"]), (0, "OK", 24))
             self.assertEqual(result["days_by_status"], {"VALIDATED_DRY_RUN": 1})
             self.assertEqual(result["inserted_periods"], 0)
+            self.assertEqual(result["archive_outcome"], "NOT_REQUESTED")
             saved_path = Path(result["manifest"])
             saved = json.loads(saved_path.read_text())["entries"][0]
             self.assertEqual((saved_path.parent / saved["raw_file"]).read_bytes(), raw)
@@ -66,6 +67,8 @@ class KM1CollectorTests(unittest.TestCase):
             with patch("shadow_postgres_archive.connect_test_database") as connect:
                 code, result = run_cli("--manifest", empty, "--write-test")
             self.assertEqual((code, result["phase"]), (1, "validate"))
+            self.assertEqual(result["archive_outcome"], "NOT_ATTEMPTED")
+            self.assertIsNone(result["recovery_action"])
             connect.assert_not_called()
 
     @unittest.skipUnless(DSN, "explicit isolated PostgreSQL required")

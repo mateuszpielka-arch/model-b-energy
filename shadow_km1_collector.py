@@ -56,6 +56,7 @@ def main(argv=None):
         cli.error("--write-test requires FIX1_SHADOW_TEST_DSN; DATABASE_URL is never used")
     manifest = args.manifest
     retry_delays = []
+    archive_outcome = "NOT_ATTEMPTED" if args.write_test else "NOT_REQUESTED"
     lease = ExitStack()
     phase = "capture"
     try:
@@ -64,6 +65,7 @@ def main(argv=None):
             if not lease.enter_context(_capture_lease(args.evidence_root)):
                 print(json.dumps({"event": "km1_collector_acceptance", "status": "SKIPPED",
                                   "reason": "COLLECTOR_ALREADY_RUNNING", "manifest": None,
+                                  "archive_outcome": archive_outcome,
                                   "inserted_periods": 0, "lock_retries": 0,
                                   "lock_retry_delays_seconds": []}, sort_keys=True))
                 return 0
@@ -93,10 +95,13 @@ def main(argv=None):
                 options = dict(conn=conn, retry_lock=True, retry_observer=retry_delays.append)
                 if args.project_legacy_test:
                     options['legacy_projection'] = True
+                archive_outcome = "UNCONFIRMED"
                 result = ingest_manifest(manifest, **options)
+                archive_outcome = "COMMIT_ACKNOWLEDGED"
         blocked = any(row["scoring_blocked_by_quarantine"] for row in result["results"])
         print(json.dumps({"event": "km1_collector_acceptance",
                           "status": "BLOCKED_BY_QUARANTINE" if blocked else "OK",
+                          "archive_outcome": archive_outcome,
                           "lock_retries": len(retry_delays),
                           "lock_retry_delays_seconds": retry_delays,
                           "manifest": str(manifest), **result}, sort_keys=True))
@@ -105,6 +110,8 @@ def main(argv=None):
         # Never publish a DSN, local traceback or exception text from a database driver.
         print(json.dumps({"event": "km1_collector_acceptance", "status": "FAILED",
                           "phase": phase, "error_type": type(exc).__name__,
+                          "archive_outcome": archive_outcome,
+                          "recovery_action": ("REPLAY_SAME_MANIFEST" if archive_outcome == "UNCONFIRMED" else None),
                           "manifest": str(manifest) if manifest is not None else None,
                           "lock_retries": len(retry_delays),
                           "lock_retry_delays_seconds": retry_delays}), file=sys.stderr)

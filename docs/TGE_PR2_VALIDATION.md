@@ -9196,3 +9196,40 @@ Existing isolated collector tests and rollback plan preserved. KM1 remains open
 for real archive differences and target-topology acceptance/integration; no
 production approval requested. No PK5 timestamps inferred from 18 reference
 days; no model ranking, production/archive/FROZEN/PR changes or automation added.
+
+
+## 2026-12-05 — KM1 process-loss recovery around COMMIT
+
+Verified current branch cc8dde9d9efc72e940766330084d58da1be0a640, PR #2
+open with separate unchanged head, prior CI 47478215337 completed success:
+986 tests OK in 311.295s. No previous workflow active; fresh head rechecked
+before this write. Changes restricted to test branch via expected-head CAS.
+
+Collector JSON now includes archive_outcome: NOT_REQUESTED, NOT_ATTEMPTED,
+UNCONFIRMED or COMMIT_ACKNOWLEDGED. On ingestion exception the UNCONFIRMED
+diagnostic says REPLAY_SAME_MANIFEST, retains manifest and avoids publishing
+exception text. Failure does not assert rollback or zero rows; connection
+errors are not automatically retried. Commit acknowledgement can include
+quarantine and is not scoring admission. Busy-lease/dry-run/early validation
+results remain explicit. No database or production write logic changed.
+
+Three new isolated PostgreSQL acceptance tests run the no-argument scheduler
+in a test-owned child and abruptly exit after both inserts but before COMMIT,
+or after COMMIT but before collector output. The parent checks backend
+disconnect/transaction outcome, lease release, unchanged evidence and actual
+acquisition time, offline INSERT/REPLAY counts and untouched model sentinels.
+A third case loses return confirmation after a real commit and verifies
+UNCONFIRMED plus replay without duplicates. Credentials stay in the isolated
+test environment; child argv/marker never contain a DSN. No runtime crash
+switch added. Existing collector tests assert dry-run/not-attempted outcomes.
+
+Local Python compilation/AST checks passed. Local PostgreSQL/psycopg are not
+available, so no local execution of new database tests is claimed. Existing
+full PostgreSQL CI will run on this commit; terminal result will be inspected.
+Contract and limits: docs/KM1_CRASH_RECOVERY.md. This certifies neither host
+power loss nor a production durable volume. Live archive differences and
+target integration remain open; KM1 is not declared complete.
+
+No new PK5 snapshots, backtest/ranking, filled PK5 timestamps, Railway changes,
+production/archive/FROZEN changes, deployments, PR mutations or automations.
+No production approval requested; existing rollback plan remains required.

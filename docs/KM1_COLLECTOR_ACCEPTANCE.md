@@ -103,3 +103,9 @@ Read-only live Railway metadata and the isolated-candidate configuration checker
 are documented in [KM1_DEPLOYMENT_PREFLIGHT.md](KM1_DEPLOYMENT_PREFLIGHT.md).
 The live legacy collector has no mounted evidence volume or KM1 variable names;
 metadata preflight never certifies production readiness or runtime privileges.
+
+
+Process loss before/after commit and uncertain write confirmations now have an
+explicit isolated recovery rehearsal. See [KM1_CRASH_RECOVERY.md](KM1_CRASH_RECOVERY.md)
+for the additive archive_outcome diagnostic and same-manifest replay protocol.
+FAILED alone must never be interpreted as proof that no rows committed.
