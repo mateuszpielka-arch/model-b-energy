@@ -1,5 +1,11 @@
 # Input needed to finish the real-archive KM1 review
 
+> **Status 2026-12-09:** The 18-day historical request below is superseded. The approved price-only correction was executed on 2026-12-08; production read-back showed 432/432 matching Fixing I prices with no missing, extra or different rows. Do not request the historical export again and do not rerun the correction.
+>
+> Normal-cycle acceptance still requires independent read-back of the 24 new periods for delivery 2026-12-10, matched to official Fixing I and the first complete poll (`2026-12-09T09:46:30.954137Z`). Repeated collector payloads are consistent with TGE but do not prove archive contents.
+>
+> Wider historical completeness, including 2026-10-25, is separate. TGE announced it filled hour 2a on 2026-11-17. `shadow_dst_intervals.py` validates supplied UTC-start mappings but does not infer a mapping from source labels or row order. No production schema or writer has changed.
+
 Isolated candidate acceptance and recovery do not prove the contents or writer
 privileges of the existing live archive. The next required evidence is an
 authorized read-only comparison against the 18 recovered reference days.
