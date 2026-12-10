@@ -1,0 +1,93 @@
+# KM2: Fix1 walk-forward (SHADOW)
+
+This is runnable offline evaluation scaffolding, not a production deployment or
+a market-data backtest result. The current `forecast.py` and FROZEN records are
+unchanged. `forecast.py` currently uses a static coefficient table and selects
+`raw.snapshots` by latest retrieval, not by an explicit simulation cutoff.
+
+## Reproduce
+
+```sh
+python -m unittest discover -s tests -p test_shadow_km2.py -v
+python shadow_km2.py asof_panel.json --cutoff 09:50 --require-frozen > km2_report.json
+```
+
+The standard-day runner re-fits hourly JWCD OLS inside rolling **calendar**
+30/60/90-day windows for every evaluation day. Default training coverage is
+80% per window. It reports folds, skips, snapshot IDs, training dates and
+neighbor dates, and MAE/RMSE/bias by hour and pooled in PLN/MWh. Compare against
+stored FROZEN forecasts on `matched_frozen_metrics`; `--require-frozen` makes
+this intersection the only reported sample. Do not rank methods on different
+dates. Keep negative prices. A DST date is reported as excluded until canonical
+UTC mappings for both sources are verified.
+
+## Export and available-as-of rules
+
+1. Read historical candidates with an explicitly read-only PostgreSQL session.
+   Pull `raw.snapshots(id,business_date,retrieved_at_utc,payload,payload_hash)`
+   for the bounded date range and match stored FROZEN `model.forecasts` through
+   `snapshot_id`. Keep source publication and availability independent.
+2. Normalize each exact PK5 version: authoritative PSE publication timestamp
+   in UTC, immutable snapshot ID, verified time by which the complete response
+   was available, and 24 ordered JWCD values. Do not use the collector's
+   request-start `retrieved_at_utc` by itself as proof of availability. An
+   immutable original FROZEN referencing that exact snapshot is evidence it
+   was available by issuance, provided the issuance time is verified. For
+   newly captured versions, store response completion and committed archive
+   time explicitly. Do not invent a timestamp for old rows with no evidence.
+3. Map source periods by verified UTC start; preserve original labels. For each
+   delivery day, use the earlier of the declared D-1 Warsaw cutoff (default
+   09:50; test 09:00 separately) and the original issuance if replaying FROZEN.
+   Use the latest whole admissible version, not a blend of later revisions.
+   Require `published_at <= available_at <= origin`. Do not use realized
+   weather, realized load, a later PSE revision, or the same auction result.
+4. Training labels are older delivery days whose exact Fix1 outcome version
+   was independently available by the training origin. A corrected price can
+   be used earlier only with evidence the exact publication already existed.
+   Otherwise use its proven availability/revision time. Candidate forecasts may
+   only be compared to certified actuals, not an uncertain snapshot. The
+   first exporter version should accept one certified label version per day
+   or skip the day; a subsequent revision-aware label store can select by
+   availability within each fold. Never substitute a downloaded-today snapshot
+   for an unobserved before-cutoff version.
+
+Normalized JSON input is a list of objects with the keys in the CLI docstring.
+Vectors contain numeric PLN/MWh or MW in H01–H24 order, not source strings.
+Use `origin_at` for the verified original issuance and provide `frozen_prices`
+only with the immutable vector recorded at that issuance. No database URL is
+accepted by the replay runner.
+
+## Features and model sequence
+
+- Keep FROZEN static JWCD 90D as the incumbent. Step 1: rolling hourly OLS with
+  JWCD, plus the analog and fixed-weight ensemble in this patch.
+- Step 2: calendar features (hour, weekday/holiday), JWCD level and ramp,
+  published forecast ZAPO (demand), wind/PV production and available reserve.
+  Prefer forecast residual demand = ZAPO minus wind and PV in a challenger;
+  do not include it with all three components in ordinary least squares.
+  Check collinearity with JWCD, and add features by blocks. Compare a pooled
+  linear model with hour effects first; test gradient boosting only after the
+  validated sample is large enough, without putting Ridge in production.
+  No feature is considered available just because the field exists today.
+- Add a separate feature-export dictionary by source and version: exact field,
+  unit, UTC interval, publication and verified availability. Start with windows
+  and JWCD, then test each new feature block on the same matched folds before
+  attributing gains. Route missing features to a documented JWCD-only fallback,
+  never to revised data or zeros standing for missing weather.
+- Analogs: compare the full JWCD curve by level and ramps, prefer the same
+  weekday/weekend group when enough candidates exist, and take hourly median
+  of the five nearest available earlier days. After that test holiday filtering
+  and residual-demand curves with training-only scaling.
+- Ensemble now: 70% rolling 90D OLS + 30% analog; this is a fixed diagnostic
+  weight, not a claim of optimality. Tune weights only on earlier validation
+  folds, then freeze before a later holdout. Compare pooled/hourly MAE and
+  RMSE, bias and peak segments H11–H16 and H18–H22 on the same dates; look at
+  the biggest price days separately without tuning on those test outcomes.
+- Once the offline comparison is credible, run SHADOW separately in Railway
+  using append-only forecast and score storage keyed by delivery UTC, run,
+  model/artifact version, immutable source/actual versions. Retrain before
+  issuance on the latest eligible window or revert to last approved artifact.
+  Score after Fix1 is complete. Do not overwrite or replace `model.forecasts`
+  or existing production scores during SHADOW.
+
+Reference: [official PSE API field map](https://api.raporty.pse.pl/EndpointsMap.pdf).
