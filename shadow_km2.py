@@ -1,0 +1,168 @@
+"""Offline Fix1 KM2 replay; normalized evidence, no DB or production writes.
+
+JSON input: list of 24-period standard Warsaw days. Each row has day,
+snapshots [{id, published_at, available_at, jwcd_mw}], actual
+{available_at, fix1_pln_mwh}, and optional origin_at, frozen_prices.
+The export must order independently verified UTC interval starts and include
+only the exact FROZEN vector known at origin_at. See docs/KM2_WALK_FORWARD.md.
+"""
+import argparse
+from datetime import date, datetime, time, timedelta, timezone
+from math import ceil, fsum, isfinite, sqrt
+from statistics import median
+from zoneinfo import ZoneInfo
+
+UTC = timezone.utc
+WARSAW = ZoneInfo("Europe/Warsaw")
+WINDOWS = (30, 60, 90)
+
+
+def utc(value):
+    dt = datetime.fromisoformat(value)
+    if dt.utcoffset() is None:
+        raise ValueError("Timezone-aware timestamp required")
+    return dt.astimezone(UTC)
+
+
+def finite_24(values):
+    if (len(values) != 24 or
+            any(isinstance(v, bool) or not isinstance(v, (int, float))
+                or not isfinite(v) for v in values)):
+        raise ValueError("Expected 24 finite numeric periods")
+    return tuple(values)
+
+
+def origin(row, day, cutoff):
+    gate = datetime.combine(day - timedelta(days=1), cutoff, WARSAW).astimezone(UTC)
+    return min(gate, utc(row["origin_at"])) if row.get("origin_at") else gate
+
+
+def select_snapshot(snapshots, at):
+    eligible = []
+    for snapshot in snapshots:
+        published = utc(snapshot["published_at"])
+        available = utc(snapshot["available_at"])
+        if published <= available <= at:
+            eligible.append((published, available, str(snapshot["id"]), snapshot))
+    return max(eligible, key=lambda x: x[:3])[-1] if eligible else None
+
+
+def normalize(row, cutoff):
+    day = date.fromisoformat(row["day"])
+    at = origin(row, day, cutoff)
+    start = datetime.combine(day, time(), WARSAW).astimezone(UTC)
+    end = datetime.combine(day + timedelta(days=1), time(), WARSAW).astimezone(UTC)
+    if end - start != timedelta(days=1):
+        return None, "DST_UTC_MAPPING_REQUIRED"
+    snap = select_snapshot(row["snapshots"], at)
+    if snap is None:
+        return None, "NO_PRE_CUTOFF_SNAPSHOT"
+    if not row.get("actual"):
+        return None, "NO_VERIFIED_ACTUAL"
+    actual_at = utc(row["actual"]["available_at"])
+    if actual_at <= at:
+        raise ValueError("Fix1 outcome available before forecast origin")
+    frozen = row.get("frozen_prices")
+    if frozen is not None and not row.get("origin_at"):
+        raise ValueError("FROZEN comparison requires its issuance timestamp")
+    if frozen is not None and utc(row["origin_at"]) > at:
+        frozen = None  # It was not yet issued under this earlier cutoff.
+    return (day, at, snap["id"], finite_24(snap["jwcd_mw"]), actual_at,
+            finite_24(row["actual"]["fix1_pln_mwh"]),
+            None if frozen is None else finite_24(frozen)), None
+
+
+def ols(xs, ys, target):
+    mx, my = fsum(xs) / len(xs), fsum(ys) / len(ys)
+    var = fsum((x - mx)**2 for x in xs)
+    if not var:
+        return my
+    slope = fsum((x - mx) * (y - my) for x, y in zip(xs, ys)) / var
+    return my + slope * (target - mx)
+
+
+def distance(x, y):
+    """Fixed MW distance: both profile level and first-difference shape."""
+    level = sqrt(fsum((a - b)**2 for a, b in zip(x, y)) / 24)
+    shape = sqrt(fsum(((x[i] - x[i-1]) - (y[i] - y[i-1]))**2
+                     for i in range(1, 24)) / 23)
+    return level + shape
+
+
+def summarize(groups):
+    abs_err = fsum(abs(e) for e in groups)
+    return {"n": len(groups), "mae": abs_err / len(groups),
+            "rmse": sqrt(fsum(e * e for e in groups) / len(groups)),
+            "bias": fsum(groups) / len(groups)}
+
+
+def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
+        k=5, regression_weight=.7, require_frozen=False):
+    if (not windows or len(set(windows)) != len(windows) or min(windows) < 2
+            or not 0 < min_coverage <= 1 or k < 1 or not 0 <= regression_weight <= 1):
+        raise ValueError("Invalid run settings")
+    keys = [r["day"] for r in rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate delivery dates")
+    days, skipped, folds, errors, matched_frozen = [], {}, [], {}, {}
+    for raw in sorted(rows, key=lambda r: r["day"]):
+        row, reason = normalize(raw, cutoff)
+        if reason:
+            skipped[raw["day"]] = reason
+        else:
+            days.append(row)
+
+    for target in days:
+        d, at, sid, jwcd, _, actual, frozen = target
+        history = [r for r in days if r[0] < d and r[4] <= at]
+        by_window = {w: [r for r in history if r[0] >= d-timedelta(days=w)] for w in windows}
+        if any(len(by_window[w]) < max(2, ceil(w * min_coverage)) for w in windows):
+            skipped[d.isoformat()] = "INSUFFICIENT_PRE_ORIGIN_TRAINING"
+            continue
+        if require_frozen and frozen is None:
+            skipped[d.isoformat()] = "NO_COMPARABLE_FROZEN"
+            continue
+        longest = by_window[max(windows)]
+        # Weekends are kept apart where possible; use all days if fewer than k.
+        bucket = [r for r in longest if (r[0].weekday() >= 5) == (d.weekday() >= 5)]
+        pool = bucket if len(bucket) >= k else longest
+        neighbors = sorted(pool, key=lambda r: (distance(jwcd, r[3]), r[0]))[:k]
+        pred = {f"ols_{w}d": [ols([r[3][h] for r in train], [r[5][h] for r in train], jwcd[h])
+                              for h in range(24)] for w, train in by_window.items()}
+        pred["analogs"] = [median(r[5][h] for r in neighbors) for h in range(24)]
+        pred["ensemble"] = [regression_weight*p + (1-regression_weight)*q
+                            for p, q in zip(pred[f"ols_{max(windows)}d"], pred["analogs"])]
+        if frozen is not None:
+            pred["frozen"] = frozen
+        for name, vec in pred.items():
+            errs = [p - a for p, a in zip(vec, actual)]
+            errors.setdefault(name, []).append(errs)
+            if frozen is not None:
+                matched_frozen.setdefault(name, []).append(errs)
+        folds.append({"day": d.isoformat(), "origin_utc": at.isoformat(), "snapshot_id": sid,
+                      "train_days": {w: [r[0].isoformat() for r in ts] for w, ts in by_window.items()},
+                      "analog_days": [r[0].isoformat() for r in neighbors], "predictions": pred,
+                      "actual": actual})
+    def aggregate(by_model):
+        return {name: {"pooled": summarize([e for vec in days for e in vec]),
+                       "hours": {f"H{h+1:02d}": summarize([vec[h] for vec in days])
+                                 for h in range(24)}} for name, days in by_model.items()}
+    return {"skipped": skipped, "folds": folds, "metrics": aggregate(errors),
+            "matched_frozen_metrics": aggregate(matched_frozen)}
+
+
+def main():
+    import json
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input_json")
+    parser.add_argument("--cutoff", default="09:50", help="D-1 Europe/Warsaw")
+    parser.add_argument("--require-frozen", action="store_true")
+    args = parser.parse_args()
+    with open(args.input_json, encoding="utf-8") as file:
+        rows = json.load(file)
+    print(json.dumps(run(rows, cutoff=time.fromisoformat(args.cutoff),
+                         require_frozen=args.require_frozen), allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
