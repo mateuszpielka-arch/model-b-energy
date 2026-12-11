@@ -2,6 +2,7 @@ from datetime import date, datetime, time, timedelta, timezone
 import unittest
 
 from shadow_km2 import WARSAW, run, select_snapshot
+from shadow_scoring import expected_periods, score_day
 
 
 def fixture():
@@ -73,6 +74,58 @@ class KM2Test(unittest.TestCase):
             for mixed, reg, analog in zip(p["ensemble"], p["ols_3d"], p["analogs"]):
                 self.assertAlmostEqual(mixed, .7*reg+.3*analog, places=10)
             self.assertTrue(all(n < fold["day"] for n in fold["analog_days"]))
+
+    def pinned_fixture(self):
+        rows = fixture()
+        for row in rows:
+            snap = row["snapshots"][0]
+            snap["payload_hash"] = f'hash-{snap["id"]}'
+            row.update(frozen_forecast_id=100+snap["id"],
+                       frozen_snapshot_id=snap["id"], frozen_snapshot_hash=snap["payload_hash"])
+        return rows
+
+    def test_same_input_keeps_frozen_snapshot_even_when_newer_is_admissible(self):
+        rows = self.pinned_fixture()
+        target = rows[-1]
+        newer = target["snapshots"][1]
+        newer["available_at"] = target["origin_at"]
+        self.assertEqual(self.run_fixture(rows)["folds"][-1]["snapshot_id"], "late-6")
+        pinned = self.run_fixture(rows, same_frozen_input=True)["folds"][-1]
+        self.assertEqual((pinned["snapshot_id"], pinned["snapshot_hash"],
+                          pinned["frozen_forecast_id"]), (6, "hash-6", 106))
+
+    def test_same_input_rejects_hash_mismatch_missing_identity_and_late_snapshot(self):
+        for kind, reason in [
+            ("hash", "FROZEN_SNAPSHOT_MISMATCH"), ("missing", "NO_FROZEN_SNAPSHOT_IDENTITY"),
+            ("late", "FROZEN_SNAPSHOT_NOT_PRE_CUTOFF"), ("duplicate", "FROZEN_SNAPSHOT_MISMATCH"),
+        ]:
+            with self.subTest(kind=kind):
+                rows = self.pinned_fixture()
+                target = rows[-1]
+                if kind == "hash":
+                    target["frozen_snapshot_hash"] = "different"
+                elif kind == "missing":
+                    del target["frozen_forecast_id"]
+                elif kind == "duplicate":
+                    target["snapshots"].append(dict(target["snapshots"][0]))
+                else:
+                    target["snapshots"][0]["available_at"] = target["snapshots"][1]["available_at"]
+                result = self.run_fixture(rows, same_frozen_input=True)
+                self.assertEqual(result["skipped"][target["day"]], reason)
+
+    def test_revised_actual_versions_produce_distinct_scoring_identities(self):
+        day = date(2026, 11, 6)
+        periods = expected_periods(day)
+        at = datetime(2026, 11, 5, 6, tzinfo=timezone.utc)
+        common = dict(day=day, forecast=[(p, 10) for p in periods], forecast_id="same-frozen",
+                      model_version="90d", forecast_status="FROZEN", actual_verified=True,
+                      issued_at=at, publication_ts=at, retrieved_at=at)
+        first = score_day(**common, actual=[(p, 12) for p in periods], actual_version="v1")
+        replay = score_day(**common, actual=[(p, 12) for p in periods], actual_version="v1")
+        corrected = score_day(**common, actual=[(p, 14) for p in periods], actual_version="v2")
+        self.assertEqual(first, replay)
+        self.assertNotEqual(first.identity, corrected.identity)
+        self.assertEqual((first.mae, corrected.mae), (2, 4))
 
 
 if __name__ == "__main__":
