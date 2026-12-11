@@ -9,7 +9,7 @@ unchanged. `forecast.py` currently uses a static coefficient table and selects
 
 ```sh
 python -m unittest discover -s tests -p test_shadow_km2.py -v
-python shadow_km2.py asof_panel.json --cutoff 09:50 --require-frozen > km2_report.json
+python shadow_km2.py asof_panel.json --cutoff 09:50 --windows 30 --same-frozen-input > km2_report.json
 ```
 
 The standard-day runner re-fits hourly JWCD OLS inside rolling **calendar**
@@ -91,3 +91,37 @@ accepted by the replay runner.
   or existing production scores during SHADOW.
 
 Reference: [official PSE API field map](https://api.raporty.pse.pl/EndpointsMap.pdf).
+
+## First strict pilot: same FROZEN input
+
+`--same-frozen-input` requires the exact stored FROZEN row ID, its linked
+snapshot ID and snapshot payload hash. Set `frozen_forecast_id`,
+`frozen_snapshot_id`, `frozen_snapshot_hash`, `origin_at`, and `frozen_prices`
+from verified sources. Also export `payload_hash` for each candidate snapshot.
+The runner skips a mismatch instead of choosing a newer eligible snapshot.
+A separate latest-before-origin run tests a different question about inputs.
+On replay, the deployed forecast can return an existing FROZEN ID but log the
+fresh candidate, so do not equate any single logged ID with a DB read-back.
+
+For the 10–12 December deliveries, screen 10 November–12 December first.
+The metadata-only SQL below is for a verified **read-only** connection, not
+an instruction for the user to run it. Confirm the live schema before use.
+
+```sql
+SELECT s.business_date, s.id, s.payload_hash, s.retrieved_at_utc, s.created_at,
+       f.id AS forecast_id, f.created_at AS frozen_txn_start, f.publication_ts
+FROM raw.snapshots s
+LEFT JOIN model.forecasts f ON f.snapshot_id = s.id
+  AND f.business_date = s.business_date AND f.status = 'FROZEN'
+  AND f.model_version = 'jwcd-linear-hourly-90d-v1-20261006'
+WHERE s.business_date BETWEEN DATE '2026-11-10' AND DATE '2026-12-12'
+ORDER BY s.business_date, s.created_at, s.id, f.id;
+```
+
+If the deployed collector and live DDL confirm that the insert transaction
+begins after the entire response, `s.created_at` is an upper bound on response
+availability, not proof of commit. Never date a V5-corrected value using the
+original archived row's first-seen timestamp unless its exact earlier price
+is separately evidenced. Score identity includes actual-price version;
+identical replays are the same identity, corrections are a different identity.
+Do not enable the dormant production scorer as part of this test.
