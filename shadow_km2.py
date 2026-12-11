@@ -1,8 +1,10 @@
 """Offline Fix1 KM2 replay; normalized evidence, no DB or production writes.
 
 JSON input: list of 24-period standard Warsaw days. Each row has day,
-snapshots [{id, published_at, available_at, jwcd_mw}], actual
+snapshots [{id, published_at, available_at, jwcd_mw, payload_hash}], actual
 {available_at, fix1_pln_mwh}, and optional origin_at, frozen_prices.
+Same-input mode needs frozen_forecast_id, frozen_snapshot_id and
+frozen_snapshot_hash from the exact stored forecast/snapshot relation.
 The export must order independently verified UTC interval starts and include
 only the exact FROZEN vector known at origin_at. See docs/KM2_WALK_FORWARD.md.
 """
@@ -47,16 +49,27 @@ def select_snapshot(snapshots, at):
     return max(eligible, key=lambda x: x[:3])[-1] if eligible else None
 
 
-def normalize(row, cutoff):
+def normalize(row, cutoff, same_frozen_input=False):
     day = date.fromisoformat(row["day"])
     at = origin(row, day, cutoff)
     start = datetime.combine(day, time(), WARSAW).astimezone(UTC)
     end = datetime.combine(day + timedelta(days=1), time(), WARSAW).astimezone(UTC)
     if end - start != timedelta(days=1):
         return None, "DST_UTC_MAPPING_REQUIRED"
-    snap = select_snapshot(row["snapshots"], at)
+    snapshots = row["snapshots"]
+    pinned = same_frozen_input and row.get("frozen_prices") is not None
+    if pinned:
+        sid = row.get("frozen_snapshot_id")
+        fingerprint = row.get("frozen_snapshot_hash")
+        if (row.get("frozen_forecast_id") is None or sid is None
+                or not isinstance(fingerprint, str) or not fingerprint.strip()):
+            return None, "NO_FROZEN_SNAPSHOT_IDENTITY"
+        snapshots = [s for s in snapshots if s["id"] == sid]
+        if len(snapshots) != 1 or snapshots[0].get("payload_hash") != fingerprint:
+            return None, "FROZEN_SNAPSHOT_MISMATCH"
+    snap = select_snapshot(snapshots, at)
     if snap is None:
-        return None, "NO_PRE_CUTOFF_SNAPSHOT"
+        return None, "FROZEN_SNAPSHOT_NOT_PRE_CUTOFF" if pinned else "NO_PRE_CUTOFF_SNAPSHOT"
     if not row.get("actual"):
         return None, "NO_VERIFIED_ACTUAL"
     actual_at = utc(row["actual"]["available_at"])
@@ -69,7 +82,8 @@ def normalize(row, cutoff):
         frozen = None  # It was not yet issued under this earlier cutoff.
     return (day, at, snap["id"], finite_24(snap["jwcd_mw"]), actual_at,
             finite_24(row["actual"]["fix1_pln_mwh"]),
-            None if frozen is None else finite_24(frozen)), None
+            None if frozen is None else finite_24(frozen),
+            snap.get("payload_hash"), row.get("frozen_forecast_id") if frozen is not None else None), None
 
 
 def ols(xs, ys, target):
@@ -97,7 +111,7 @@ def summarize(groups):
 
 
 def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
-        k=5, regression_weight=.7, require_frozen=False):
+        k=5, regression_weight=.7, require_frozen=False, same_frozen_input=False):
     if (not windows or len(set(windows)) != len(windows) or min(windows) < 2
             or not 0 < min_coverage <= 1 or k < 1 or not 0 <= regression_weight <= 1):
         raise ValueError("Invalid run settings")
@@ -106,20 +120,20 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
         raise ValueError("Duplicate delivery dates")
     days, skipped, folds, errors, matched_frozen = [], {}, [], {}, {}
     for raw in sorted(rows, key=lambda r: r["day"]):
-        row, reason = normalize(raw, cutoff)
+        row, reason = normalize(raw, cutoff, same_frozen_input)
         if reason:
             skipped[raw["day"]] = reason
         else:
             days.append(row)
 
     for target in days:
-        d, at, sid, jwcd, _, actual, frozen = target
+        d, at, sid, jwcd, _, actual, frozen, snapshot_hash, frozen_forecast_id = target
         history = [r for r in days if r[0] < d and r[4] <= at]
         by_window = {w: [r for r in history if r[0] >= d-timedelta(days=w)] for w in windows}
         if any(len(by_window[w]) < max(2, ceil(w * min_coverage)) for w in windows):
             skipped[d.isoformat()] = "INSUFFICIENT_PRE_ORIGIN_TRAINING"
             continue
-        if require_frozen and frozen is None:
+        if (require_frozen or same_frozen_input) and frozen is None:
             skipped[d.isoformat()] = "NO_COMPARABLE_FROZEN"
             continue
         longest = by_window[max(windows)]
@@ -140,6 +154,7 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
             if frozen is not None:
                 matched_frozen.setdefault(name, []).append(errs)
         folds.append({"day": d.isoformat(), "origin_utc": at.isoformat(), "snapshot_id": sid,
+                      "snapshot_hash": snapshot_hash, "frozen_forecast_id": frozen_forecast_id,
                       "train_days": {w: [r[0].isoformat() for r in ts] for w, ts in by_window.items()},
                       "analog_days": [r[0].isoformat() for r in neighbors], "predictions": pred,
                       "actual": actual})
@@ -147,7 +162,8 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
         return {name: {"pooled": summarize([e for vec in days for e in vec]),
                        "hours": {f"H{h+1:02d}": summarize([vec[h] for vec in days])
                                  for h in range(24)}} for name, days in by_model.items()}
-    return {"skipped": skipped, "folds": folds, "metrics": aggregate(errors),
+    return {"input_mode": "same_frozen_input" if same_frozen_input else "latest_before_origin",
+            "windows": windows, "skipped": skipped, "folds": folds, "metrics": aggregate(errors),
             "matched_frozen_metrics": aggregate(matched_frozen)}
 
 
@@ -157,11 +173,14 @@ def main():
     parser.add_argument("input_json")
     parser.add_argument("--cutoff", default="09:50", help="D-1 Europe/Warsaw")
     parser.add_argument("--require-frozen", action="store_true")
+    parser.add_argument("--same-frozen-input", action="store_true")
+    parser.add_argument("--windows", type=int, nargs="+", default=WINDOWS)
     args = parser.parse_args()
     with open(args.input_json, encoding="utf-8") as file:
         rows = json.load(file)
     print(json.dumps(run(rows, cutoff=time.fromisoformat(args.cutoff),
-                         require_frozen=args.require_frozen), allow_nan=False))
+                         windows=args.windows, require_frozen=args.require_frozen,
+                         same_frozen_input=args.same_frozen_input), allow_nan=False))
 
 
 if __name__ == "__main__":
