@@ -110,6 +110,33 @@ def summarize(groups):
             "bias": fsum(groups) / len(groups)}
 
 
+def peak_diagnostic(forecast, actual):
+    """Report one standard day's peak; ties use the earliest hour."""
+    forecast, actual = finite_24(forecast), finite_24(actual)
+    forecast_max, actual_max = max(forecast), max(actual)
+    pf, pa = forecast.index(forecast_max), actual.index(actual_max)
+    return {
+        "forecast_peak_hour": pf + 1,
+        "actual_peak_hour": pa + 1,
+        "lag_hours": pf - pa,
+        "within_one_hour": abs(pf - pa) <= 1,
+        "error_at_actual_peak": forecast[pa] - actual[pa],
+        "forecast_peak_tie": forecast.count(forecast_max) > 1,
+        "actual_peak_tie": actual.count(actual_max) > 1,
+    }
+
+
+def summarize_peaks(days):
+    return {
+        "n_days": len(days),
+        "median_lag_hours": median(d["lag_hours"] for d in days),
+        "within_one_hour_rate": sum(d["within_one_hour"] for d in days) / len(days),
+        "mae_at_actual_peak": fsum(abs(d["error_at_actual_peak"]) for d in days) / len(days),
+        "bias_at_actual_peak": fsum(d["error_at_actual_peak"] for d in days) / len(days),
+        "days_with_peak_tie": sum(d["forecast_peak_tie"] or d["actual_peak_tie"] for d in days),
+    }
+
+
 def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
         k=5, regression_weight=.7, require_frozen=False, same_frozen_input=False):
     if (not windows or len(set(windows)) != len(windows) or min(windows) < 2
@@ -119,6 +146,7 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate delivery dates")
     days, skipped, folds, errors, matched_frozen = [], {}, [], {}, {}
+    peaks, matched_peaks = {}, {}
     for raw in sorted(rows, key=lambda r: r["day"]):
         row, reason = normalize(raw, cutoff, same_frozen_input)
         if reason:
@@ -148,23 +176,27 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
                             for p, q in zip(pred[f"ols_{max(windows)}d"], pred["analogs"])]
         if frozen is not None:
             pred["frozen"] = frozen
+        peak_by_model = {name: peak_diagnostic(vec, actual) for name, vec in pred.items()}
         for name, vec in pred.items():
             errs = [p - a for p, a in zip(vec, actual)]
             errors.setdefault(name, []).append(errs)
+            peaks.setdefault(name, []).append(peak_by_model[name])
             if frozen is not None:
                 matched_frozen.setdefault(name, []).append(errs)
+                matched_peaks.setdefault(name, []).append(peak_by_model[name])
         folds.append({"day": d.isoformat(), "origin_utc": at.isoformat(), "snapshot_id": sid,
                       "snapshot_hash": snapshot_hash, "frozen_forecast_id": frozen_forecast_id,
                       "train_days": {w: [r[0].isoformat() for r in ts] for w, ts in by_window.items()},
                       "analog_days": [r[0].isoformat() for r in neighbors], "predictions": pred,
-                      "actual": actual})
-    def aggregate(by_model):
+                      "actual": actual, "peak": peak_by_model})
+    def aggregate(by_model, peak_by_model):
         return {name: {"pooled": summarize([e for vec in days for e in vec]),
+                       "peak": summarize_peaks(peak_by_model[name]),
                        "hours": {f"H{h+1:02d}": summarize([vec[h] for vec in days])
                                  for h in range(24)}} for name, days in by_model.items()}
     return {"input_mode": "same_frozen_input" if same_frozen_input else "latest_before_origin",
-            "windows": windows, "skipped": skipped, "folds": folds, "metrics": aggregate(errors),
-            "matched_frozen_metrics": aggregate(matched_frozen)}
+            "windows": windows, "skipped": skipped, "folds": folds, "metrics": aggregate(errors, peaks),
+            "matched_frozen_metrics": aggregate(matched_frozen, matched_peaks)}
 
 
 def main():
