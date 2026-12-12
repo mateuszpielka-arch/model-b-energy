@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta, timezone
 import unittest
 
-from shadow_km2 import WARSAW, run, select_snapshot
+from shadow_km2 import WARSAW, peak_diagnostic, run, select_snapshot
 from shadow_scoring import expected_periods, score_day
 
 
@@ -126,6 +126,35 @@ class KM2Test(unittest.TestCase):
         self.assertEqual(first, replay)
         self.assertNotEqual(first.identity, corrected.identity)
         self.assertEqual((first.mae, corrected.mae), (2, 4))
+
+    def test_peak_lag_and_error_at_actual_peak_not_at_forecast_peak(self):
+        actual, forecast = [1] * 24, [1] * 24
+        actual[14], actual[19] = 100, 79
+        forecast[14], forecast[19] = 44, 80
+        result = peak_diagnostic(forecast, actual)
+        self.assertEqual((result["actual_peak_hour"], result["forecast_peak_hour"]), (15, 20))
+        self.assertEqual((result["lag_hours"], result["error_at_actual_peak"]), (5, -56))
+        self.assertFalse(result["within_one_hour"])
+
+    def test_earliest_tied_peaks_are_labeled_and_one_hour_early_counts(self):
+        actual, forecast = [-10] * 24, [-11] * 24
+        actual[10] = actual[12] = -1
+        forecast[9] = forecast[10] = -2
+        result = peak_diagnostic(forecast, actual)
+        self.assertEqual((result["actual_peak_hour"], result["forecast_peak_hour"]), (11, 10))
+        self.assertEqual(result["lag_hours"], -1)
+        self.assertTrue(result["within_one_hour"])
+        self.assertTrue(result["actual_peak_tie"] and result["forecast_peak_tie"])
+
+    def test_peak_summary_matches_frozen_comparison_days(self):
+        rows = self.pinned_fixture()
+        rows[-1]["frozen_prices"] = None
+        result = self.run_fixture(rows)
+        self.assertEqual(result["metrics"]["ols_3d"]["peak"]["n_days"], 4)
+        self.assertEqual(result["matched_frozen_metrics"]["ols_3d"]["peak"]["n_days"], 3)
+        f = result["matched_frozen_metrics"]["frozen"]["peak"]
+        self.assertEqual((f["median_lag_hours"], f["within_one_hour_rate"],
+                          f["bias_at_actual_peak"]), (0, 1, 10))
 
 
 if __name__ == "__main__":
