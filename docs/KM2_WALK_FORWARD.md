@@ -125,3 +125,13 @@ original archived row's first-seen timestamp unless its exact earlier price
 is separately evidenced. Score identity includes actual-price version;
 identical replays are the same identity, corrections are a different identity.
 Do not enable the dormant production scorer as part of this test.
+
+## Peak timing on matched folds
+
+Every fold now records the actual and forecast peak hour, signed lag
+(forecast minus actual), a within-one-hour flag, and the signed price
+error at the **actual** peak. Exact ties use the earliest hour and are
+flagged. Per-model summaries include the median lag, hit rate (0–1),
+MAE and bias at the actual peak, and number of days with any peak tie.
+Use the matched FROZEN slice to compare methods. None of these diagnostics
+changes the forecasts or tunes weights on evaluation dates.
