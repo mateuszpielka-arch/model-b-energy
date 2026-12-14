@@ -135,3 +135,13 @@ flagged. Per-model summaries include the median lag, hit rate (0–1),
 MAE and bias at the actual peak, and number of days with any peak tie.
 Use the matched FROZEN slice to compare methods. None of these diagnostics
 changes the forecasts or tunes weights on evaluation dates.
+
+## Three-hour high-price block
+
+In addition to single-hour peaks, evaluate all 22 non-wrapping rolling
+three-hour means in each 24-hour day. Select the highest **forecast** mean,
+earlier on exact ties. The realized-value shortfall is the highest **actual**
+block mean minus the actual mean of the model-selected block (PLN/MWh).
+Also keep signed forecast error in the actual best block and lag between
+selected starts. The shortfall measures selection rather than price bias or
+trading profit. It is reported on the same matched folds without tuning.
