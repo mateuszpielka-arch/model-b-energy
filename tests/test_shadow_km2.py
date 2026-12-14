@@ -156,6 +156,35 @@ class KM2Test(unittest.TestCase):
         self.assertEqual((f["median_lag_hours"], f["within_one_hour_rate"],
                           f["bias_at_actual_peak"]), (0, 1, 10))
 
+    def test_three_hour_shortfall_uses_observed_prices_in_selected_block(self):
+        actual, forecast = [0] * 24, [0] * 24
+        actual[13:16] = [100, 100, 100]
+        actual[7:10] = [85, 90, 95]
+        forecast[7:10] = [60, 60, 60]
+        forecast[19] = 100
+        peak = peak_diagnostic(forecast, actual)
+        b = peak["block3"]
+        self.assertEqual(peak["forecast_peak_hour"], 20)
+        self.assertEqual((b["selected_start_hour"], b["actual_best_start_hour"]), (8, 14))
+        self.assertEqual(b["realized_value_shortfall"], 10)
+        self.assertEqual(b["forecast_error_in_actual_best_block"], -100)
+
+    def test_three_hour_block_never_wraps_and_flags_exact_ties(self):
+        actual, forecast = [-20] * 24, [-20] * 24
+        actual[-3:] = [-2, -2, -2]
+        forecast[0:3] = [-10, -10, -10]
+        forecast[-3:] = [-10, -10, -10]
+        b = peak_diagnostic(forecast, actual)["block3"]
+        self.assertEqual((b["selected_start_hour"], b["actual_best_start_hour"]), (1, 22))
+        self.assertTrue(b["forecast_tie"])
+        self.assertEqual(b["realized_value_shortfall"], 18)
+
+    def test_three_hour_summary_uses_matched_frozen_days(self):
+        result = self.run_fixture(self.pinned_fixture(), same_frozen_input=True)
+        for report in result["matched_frozen_metrics"].values():
+            self.assertEqual(report["peak"]["n_days"], 4)
+            self.assertGreaterEqual(report["peak"]["block3"]["mean_realized_value_shortfall"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
