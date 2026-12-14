@@ -110,6 +110,25 @@ def summarize(groups):
             "bias": fsum(groups) / len(groups)}
 
 
+def _three_hour_block(forecast, actual):
+    """Choose over 22 non-wrapping contiguous blocks; earliest exact tie."""
+    fmeans = [fsum(forecast[i:i+3]) / 3 for i in range(22)]
+    ameans = [fsum(actual[i:i+3]) / 3 for i in range(22)]
+    best_f, best_a = max(fmeans), max(ameans)
+    pf, pa = fmeans.index(best_f), ameans.index(best_a)
+    return {
+        "selected_start_hour": pf + 1,
+        "actual_best_start_hour": pa + 1,
+        "lag_hours": pf - pa,
+        "actual_best_mean": best_a,
+        "actual_mean_in_selected_block": ameans[pf],
+        "realized_value_shortfall": best_a - ameans[pf],
+        "forecast_error_in_actual_best_block": fmeans[pa] - best_a,
+        "forecast_tie": fmeans.count(best_f) > 1,
+        "actual_tie": ameans.count(best_a) > 1,
+    }
+
+
 def peak_diagnostic(forecast, actual):
     """Report one standard day's peak; ties use the earliest hour."""
     forecast, actual = finite_24(forecast), finite_24(actual)
@@ -123,11 +142,18 @@ def peak_diagnostic(forecast, actual):
         "error_at_actual_peak": forecast[pa] - actual[pa],
         "forecast_peak_tie": forecast.count(forecast_max) > 1,
         "actual_peak_tie": actual.count(actual_max) > 1,
+        "block3": _three_hour_block(forecast, actual),
     }
 
 
 def summarize_peaks(days):
+    blocks = [d["block3"] for d in days]
     return {
+        "block3": {
+            "mean_realized_value_shortfall": fsum(b["realized_value_shortfall"] for b in blocks) / len(blocks),
+            "median_lag_hours": median(b["lag_hours"] for b in blocks),
+            "mae_in_actual_best_block": fsum(abs(b["forecast_error_in_actual_best_block"]) for b in blocks) / len(blocks),
+        },
         "n_days": len(days),
         "median_lag_hours": median(d["lag_hours"] for d in days),
         "within_one_hour_rate": sum(d["within_one_hour"] for d in days) / len(days),
