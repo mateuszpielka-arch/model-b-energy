@@ -3,8 +3,8 @@
 JSON input: list of 24-period standard Warsaw days. Each row has day,
 snapshots [{id, published_at, available_at, jwcd_mw, payload_hash}], actual
 {available_at, fix1_pln_mwh}, and optional origin_at, frozen_prices.
-Same-input mode needs frozen_forecast_id, frozen_snapshot_id and
-frozen_snapshot_hash from the exact stored forecast/snapshot relation.
+Same-input mode needs the exact stored forecast/snapshot relation and
+exporter-verified availability and actual-version evidence on every day.
 The export must order independently verified UTC interval starts and include
 only the exact FROZEN vector known at origin_at. See docs/KM2_WALK_FORWARD.md.
 """
@@ -49,6 +49,10 @@ def select_snapshot(snapshots, at):
     return max(eligible, key=lambda x: x[:3])[-1] if eligible else None
 
 
+def has_evidence_id(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
 def normalize(row, cutoff, same_frozen_input=False):
     day = date.fromisoformat(row["day"])
     at = origin(row, day, cutoff)
@@ -57,12 +61,12 @@ def normalize(row, cutoff, same_frozen_input=False):
     if end - start != timedelta(days=1):
         return None, "DST_UTC_MAPPING_REQUIRED"
     snapshots = row["snapshots"]
-    pinned = same_frozen_input and row.get("frozen_prices") is not None
+    pinned = same_frozen_input
     if pinned:
         sid = row.get("frozen_snapshot_id")
         fingerprint = row.get("frozen_snapshot_hash")
         if (row.get("frozen_forecast_id") is None or sid is None
-                or not isinstance(fingerprint, str) or not fingerprint.strip()):
+                or not has_evidence_id(fingerprint) or not row.get("origin_at")):
             return None, "NO_FROZEN_SNAPSHOT_IDENTITY"
         snapshots = [s for s in snapshots if s["id"] == sid]
         if len(snapshots) != 1 or snapshots[0].get("payload_hash") != fingerprint:
@@ -70,9 +74,14 @@ def normalize(row, cutoff, same_frozen_input=False):
     snap = select_snapshot(snapshots, at)
     if snap is None:
         return None, "FROZEN_SNAPSHOT_NOT_PRE_CUTOFF" if pinned else "NO_PRE_CUTOFF_SNAPSHOT"
-    if not row.get("actual"):
+    if pinned and not has_evidence_id(snap.get("availability_evidence_id")):
+        return None, "NO_SNAPSHOT_AVAILABILITY_EVIDENCE"
+    actual = row.get("actual")
+    if not actual:
         return None, "NO_VERIFIED_ACTUAL"
-    actual_at = utc(row["actual"]["available_at"])
+    if pinned and not all(has_evidence_id(actual.get(k)) for k in ("version", "version_evidence_id")):
+        return None, "NO_ACTUAL_VERSION_EVIDENCE"
+    actual_at = utc(actual["available_at"])
     if actual_at <= at:
         raise ValueError("Fix1 outcome available before forecast origin")
     frozen = row.get("frozen_prices")
@@ -83,7 +92,19 @@ def normalize(row, cutoff, same_frozen_input=False):
     return (day, at, snap["id"], finite_24(snap["jwcd_mw"]), actual_at,
             finite_24(row["actual"]["fix1_pln_mwh"]),
             None if frozen is None else finite_24(frozen),
-            snap.get("payload_hash"), row.get("frozen_forecast_id") if frozen is not None else None), None
+            snap.get("payload_hash"), row.get("frozen_forecast_id") if frozen is not None else None,
+            {
+                "forecast_id": row.get("frozen_forecast_id"),
+                "snapshot_id": snap["id"],
+                "snapshot_hash": snap.get("payload_hash"),
+                "snapshot_published_utc": utc(snap["published_at"]).isoformat(),
+                "snapshot_available_utc": utc(snap["available_at"]).isoformat(),
+                "snapshot_availability_evidence_id": snap.get("availability_evidence_id"),
+                "actual_version": actual.get("version"),
+                "actual_version_evidence_id": actual.get("version_evidence_id"),
+                "actual_available_utc": actual_at.isoformat(),
+                "origin_utc": at.isoformat(),
+            }), None
 
 
 def ols(xs, ys, target):
@@ -181,7 +202,7 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
             days.append(row)
 
     for target in days:
-        d, at, sid, jwcd, _, actual, frozen, snapshot_hash, frozen_forecast_id = target
+        d, at, sid, jwcd, _, actual, frozen, snapshot_hash, frozen_forecast_id, source_evidence = target
         history = [r for r in days if r[0] < d and r[4] <= at]
         by_window = {w: [r for r in history if r[0] >= d-timedelta(days=w)] for w in windows}
         if any(len(by_window[w]) < max(2, ceil(w * min_coverage)) for w in windows):
@@ -213,6 +234,8 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
         folds.append({"day": d.isoformat(), "origin_utc": at.isoformat(), "snapshot_id": sid,
                       "snapshot_hash": snapshot_hash, "frozen_forecast_id": frozen_forecast_id,
                       "train_days": {w: [r[0].isoformat() for r in ts] for w, ts in by_window.items()},
+                      "training_evidence": {r[0].isoformat(): r[9] for r in longest},
+                      "target_evidence": source_evidence,
                       "analog_days": [r[0].isoformat() for r in neighbors], "predictions": pred,
                       "actual": actual, "peak": peak_by_model})
     def aggregate(by_model, peak_by_model):
@@ -221,6 +244,7 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
                        "hours": {f"H{h+1:02d}": summarize([vec[h] for vec in days])
                                  for h in range(24)}} for name, days in by_model.items()}
     return {"input_mode": "same_frozen_input" if same_frozen_input else "latest_before_origin",
+            "training_evidence_gate": "same_original_snapshot" if same_frozen_input else "exploratory",
             "windows": windows, "skipped": skipped, "folds": folds, "metrics": aggregate(errors, peaks),
             "matched_frozen_metrics": aggregate(matched_frozen, matched_peaks)}
 
