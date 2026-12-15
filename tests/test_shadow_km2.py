@@ -5,10 +5,10 @@ from shadow_km2 import WARSAW, peak_diagnostic, run, select_snapshot
 from shadow_scoring import expected_periods, score_day
 
 
-def fixture():
+def fixture(n=7, start=date(2026, 11, 1)):
     rows = []
-    for i in range(7):
-        day = date(2026, 11, 1) + timedelta(days=i)
+    for i in range(n):
+        day = start + timedelta(days=i)
         gate = datetime.combine(day - timedelta(days=1), time(9, 50), WARSAW)
         jwcd = [10_000 + i * 100 + h for h in range(24)]
         prices = [-22_000 + 2 * x + h for h, x in enumerate(jwcd)]
@@ -75,11 +75,14 @@ class KM2Test(unittest.TestCase):
                 self.assertAlmostEqual(mixed, .7*reg+.3*analog, places=10)
             self.assertTrue(all(n < fold["day"] for n in fold["analog_days"]))
 
-    def pinned_fixture(self):
-        rows = fixture()
+    def pinned_fixture(self, n=7, start=date(2026, 11, 1)):
+        rows = fixture(n, start)
         for row in rows:
             snap = row["snapshots"][0]
             snap["payload_hash"] = f'hash-{snap["id"]}'
+            snap["availability_evidence_id"] = f'snapshot-event-{snap["id"]}'
+            row["actual"].update(version=f'fix1-v1-{row["day"]}',
+                                 version_evidence_id=f'tge-price-observation-{row["day"]}')
             row.update(frozen_forecast_id=100+snap["id"],
                        frozen_snapshot_id=snap["id"], frozen_snapshot_hash=snap["payload_hash"])
         return rows
@@ -184,6 +187,51 @@ class KM2Test(unittest.TestCase):
         for report in result["matched_frozen_metrics"].values():
             self.assertEqual(report["peak"]["n_days"], 4)
             self.assertGreaterEqual(report["peak"]["block3"]["mean_realized_value_shortfall"], 0)
+
+    def test_strict_30d_rejects_hashless_history_at_coverage_boundary(self):
+        rows = self.pinned_fixture(25, date(2026, 11, 10))
+        for row in rows[:-1]:
+            del row["frozen_prices"]  # Original linkage may exist without its output vector.
+        unproven = rows[0]
+        fingerprint = unproven["snapshots"][0].pop("payload_hash")
+        out = run(rows, windows=(30,), same_frozen_input=True)
+        self.assertEqual(out["skipped"][unproven["day"]], "FROZEN_SNAPSHOT_MISMATCH")
+        self.assertEqual(out["skipped"][rows[-1]["day"]], "INSUFFICIENT_PRE_ORIGIN_TRAINING")
+        self.assertEqual(out["folds"], [])
+        unproven["snapshots"][0]["payload_hash"] = fingerprint
+        out = run(rows, windows=(30,), same_frozen_input=True)
+        self.assertEqual(len(out["folds"]), 1)
+        fold = out["folds"][0]
+        self.assertEqual(len(fold["training_evidence"]), 24)
+        first = fold["training_evidence"][unproven["day"]]
+        self.assertEqual((first["snapshot_id"], first["snapshot_hash"]), (0, fingerprint))
+        self.assertEqual(first["actual_version"], unproven["actual"]["version"])
+        self.assertEqual(first["snapshot_availability_evidence_id"], "snapshot-event-0")
+
+    def test_strict_history_needs_original_link_availability_and_actual_version(self):
+        rows = self.pinned_fixture()
+        for row in rows[:3]:
+            del row["frozen_prices"]
+        del rows[0]["frozen_snapshot_id"]
+        del rows[1]["snapshots"][0]["availability_evidence_id"]
+        del rows[2]["actual"]["version_evidence_id"]
+        out = self.run_fixture(rows, same_frozen_input=True)
+        self.assertEqual([out["skipped"][row["day"]] for row in rows[:3]],
+                         ["NO_FROZEN_SNAPSHOT_IDENTITY",
+                          "NO_SNAPSHOT_AVAILABILITY_EVIDENCE", "NO_ACTUAL_VERSION_EVIDENCE"])
+
+    def test_pre_gate_but_post_issue_revision_not_used_for_history(self):
+        rows = self.pinned_fixture()
+        row = rows[0]
+        del row["frozen_prices"]
+        at = datetime.fromisoformat(row["origin_at"]) - timedelta(minutes=10)
+        row["origin_at"] = at.isoformat()
+        unknown = row["snapshots"][1]
+        unknown["available_at"] = (at + timedelta(minutes=5)).isoformat()
+        unknown["published_at"] = (at + timedelta(minutes=1)).isoformat()
+        r = self.run_fixture(rows, same_frozen_input=True)
+        ev = r["folds"][0]["training_evidence"][row["day"]]
+        self.assertEqual(ev["snapshot_id"], 0)
 
 
 if __name__ == "__main__":
