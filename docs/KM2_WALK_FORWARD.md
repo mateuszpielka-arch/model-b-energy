@@ -98,8 +98,11 @@ Reference: [official PSE API field map](https://api.raporty.pse.pl/EndpointsMap.
 snapshot ID and snapshot payload hash. Set `frozen_forecast_id`,
 `frozen_snapshot_id`, `frozen_snapshot_hash`, `origin_at`, and `frozen_prices`
 from verified sources. Also export `payload_hash` for each candidate snapshot.
-The runner skips a mismatch instead of choosing a newer eligible snapshot.
-A separate latest-before-origin run tests a different question about inputs.
+The runner skips a mismatch rather than substituting a newer snapshot.
+This applies to every training day too, even when its historical forecast
+vector is not exported. See the strict evidence contract below.
+A separate latest-before-origin run is exploratory and not a certified
+same-input result.
 On replay, the deployed forecast can return an existing FROZEN ID but log the
 fresh candidate, so do not equate any single logged ID with a DB read-back.
 
@@ -145,3 +148,16 @@ block mean minus the actual mean of the model-selected block (PLN/MWh).
 Also keep signed forecast error in the actual best block and lag between
 selected starts. The shortfall measures selection rather than price bias or
 trading profit. It is reported on the same matched folds without tuning.
+
+## Strict training evidence contract
+
+Every same-input row requires the original row ID, linked snapshot ID and
+hash, and verified issuance time even when it omits `frozen_prices`. Its
+matched snapshot needs `availability_evidence_id` and the actual needs both
+`version` and `version_evidence_id`: stable references into the exporter's audit
+record for the completed input and exact outcome. The exporter must verify
+these references independently; the offline runner checks linkage, presence,
+and timestamp order, it does not authenticate external evidence. Missing or
+inconsistent rows do not count toward the 24-day floor. Output records accepted
+per-day provenance and skip reasons. Later or independently verified alternative
+vintages belong to a separately labeled experiment, not this strict mode.
