@@ -161,3 +161,9 @@ and timestamp order, it does not authenticate external evidence. Missing or
 inconsistent rows do not count toward the 24-day floor. Output records accepted
 per-day provenance and skip reasons. Later or independently verified alternative
 vintages belong to a separately labeled experiment, not this strict mode.
+
+### Exact-input timing benchmark: raw JWCD
+
+In `--same-frozen-input` mode, `same_input_timing_metrics` compares the same completed folds for all models and raw JWCD. Raw JWCD picks the largest hour and the highest-mean contiguous three-hour block (22 starts, no midnight wrap, earliest exact ties). Fold field `jwcd_timing` has no price forecast or price-error fields: MW ranks hours only. Shortfall is the best actual three-hour mean price less the actual mean price of the selected block, in PLN/MWh. It is not a trading return.
+
+The 11–17 December 2026 diagnostic motivated this fixed rule. Evaluate it prospectively on disjoint delivery dates from 18 December onward; do not retune on those outcomes. The historical diagnostic is not a certified 30D run.

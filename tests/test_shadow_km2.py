@@ -233,6 +233,28 @@ class KM2Test(unittest.TestCase):
         ev = r["folds"][0]["training_evidence"][row["day"]]
         self.assertEqual(ev["snapshot_id"], 0)
 
+    def test_jwcd_timing_uses_pinned_input_without_price_metrics(self):
+        rows = self.pinned_fixture()
+        target = rows[-1]
+        target["snapshots"][0]["jwcd_mw"] = [1000]*24
+        target["snapshots"][0]["jwcd_mw"][4:7] = [1900, 2000, 1900]
+        target["actual"]["fix1_pln_mwh"] = [0]*24
+        target["actual"]["fix1_pln_mwh"][4:7] = [90, 100, 90]
+        report = self.run_fixture(rows, same_frozen_input=True)
+        fold = report["folds"][-1]
+        timing = fold["jwcd_timing"]
+        self.assertEqual(timing["forecast_peak_hour"], 6)
+        self.assertEqual(timing["block3"]["selected_start_hour"], 5)
+        self.assertEqual(timing["block3"]["realized_value_shortfall"], 0)
+        self.assertNotIn("error_at_actual_peak", timing)
+        self.assertNotIn("forecast_error_in_actual_best_block", timing["block3"])
+        self.assertNotIn("jwcd", fold["predictions"])
+        self.assertNotIn("jwcd", report["matched_frozen_metrics"])
+        summary = report["same_input_timing_metrics"]
+        self.assertEqual(summary["jwcd"]["n_days"], summary["frozen"]["n_days"])
+        self.assertEqual(summary["jwcd"]["exact_peak_rate"], 1)
+        self.assertEqual(self.run_fixture(rows)["same_input_timing_metrics"], {})
+
 
 if __name__ == "__main__":
     unittest.main()

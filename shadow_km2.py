@@ -131,7 +131,7 @@ def summarize(groups):
             "bias": fsum(groups) / len(groups)}
 
 
-def _three_hour_block(forecast, actual):
+def _three_hour_block(forecast, actual, *, timing_only=False):
     """Choose over 22 non-wrapping contiguous blocks; earliest exact tie."""
     fmeans = [fsum(forecast[i:i+3]) / 3 for i in range(22)]
     ameans = [fsum(actual[i:i+3]) / 3 for i in range(22)]
@@ -144,13 +144,13 @@ def _three_hour_block(forecast, actual):
         "actual_best_mean": best_a,
         "actual_mean_in_selected_block": ameans[pf],
         "realized_value_shortfall": best_a - ameans[pf],
-        "forecast_error_in_actual_best_block": fmeans[pa] - best_a,
+        **({} if timing_only else {"forecast_error_in_actual_best_block": fmeans[pa] - best_a}),
         "forecast_tie": fmeans.count(best_f) > 1,
         "actual_tie": ameans.count(best_a) > 1,
     }
 
 
-def peak_diagnostic(forecast, actual):
+def peak_diagnostic(forecast, actual, *, timing_only=False):
     """Report one standard day's peak; ties use the earliest hour."""
     forecast, actual = finite_24(forecast), finite_24(actual)
     forecast_max, actual_max = max(forecast), max(actual)
@@ -160,10 +160,10 @@ def peak_diagnostic(forecast, actual):
         "actual_peak_hour": pa + 1,
         "lag_hours": pf - pa,
         "within_one_hour": abs(pf - pa) <= 1,
-        "error_at_actual_peak": forecast[pa] - actual[pa],
+        **({} if timing_only else {"error_at_actual_peak": forecast[pa] - actual[pa]}),
         "forecast_peak_tie": forecast.count(forecast_max) > 1,
         "actual_peak_tie": actual.count(actual_max) > 1,
-        "block3": _three_hour_block(forecast, actual),
+        "block3": _three_hour_block(forecast, actual, timing_only=timing_only),
     }
 
 
@@ -184,6 +184,17 @@ def summarize_peaks(days):
     }
 
 
+def summarize_timing(days):
+    """Report timing and observed price shortfall without pricing the JWCD vector."""
+    return {
+        "n_days": len(days),
+        "exact_peak_rate": sum(d["lag_hours"] == 0 for d in days) / len(days),
+        "within_one_hour_rate": sum(d["within_one_hour"] for d in days) / len(days),
+        "mean_absolute_lag_hours": fsum(abs(d["lag_hours"]) for d in days) / len(days),
+        "mean_block3_shortfall_pln_mwh": fsum(d["block3"]["realized_value_shortfall"] for d in days) / len(days),
+    }
+
+
 def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
         k=5, regression_weight=.7, require_frozen=False, same_frozen_input=False):
     if (not windows or len(set(windows)) != len(windows) or min(windows) < 2
@@ -193,7 +204,7 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate delivery dates")
     days, skipped, folds, errors, matched_frozen = [], {}, [], {}, {}
-    peaks, matched_peaks = {}, {}
+    peaks, matched_peaks, same_input_timing = {}, {}, {}
     for raw in sorted(rows, key=lambda r: r["day"]):
         row, reason = normalize(raw, cutoff, same_frozen_input)
         if reason:
@@ -231,13 +242,19 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
             if frozen is not None:
                 matched_frozen.setdefault(name, []).append(errs)
                 matched_peaks.setdefault(name, []).append(peak_by_model[name])
+        timing = {}
+        if same_frozen_input:
+            timing = {**peak_by_model, "jwcd": peak_diagnostic(jwcd, actual, timing_only=True)}
+            for name, result in timing.items():
+                same_input_timing.setdefault(name, []).append(result)
         folds.append({"day": d.isoformat(), "origin_utc": at.isoformat(), "snapshot_id": sid,
                       "snapshot_hash": snapshot_hash, "frozen_forecast_id": frozen_forecast_id,
                       "train_days": {w: [r[0].isoformat() for r in ts] for w, ts in by_window.items()},
                       "training_evidence": {r[0].isoformat(): r[9] for r in longest},
                       "target_evidence": source_evidence,
                       "analog_days": [r[0].isoformat() for r in neighbors], "predictions": pred,
-                      "actual": actual, "peak": peak_by_model})
+                      "actual": actual, "peak": peak_by_model,
+                      **({"jwcd_timing": timing["jwcd"]} if timing else {})})
     def aggregate(by_model, peak_by_model):
         return {name: {"pooled": summarize([e for vec in days for e in vec]),
                        "peak": summarize_peaks(peak_by_model[name]),
@@ -246,7 +263,9 @@ def run(rows, cutoff=time(9, 50), windows=WINDOWS, min_coverage=.8,
     return {"input_mode": "same_frozen_input" if same_frozen_input else "latest_before_origin",
             "training_evidence_gate": "same_original_snapshot" if same_frozen_input else "exploratory",
             "windows": windows, "skipped": skipped, "folds": folds, "metrics": aggregate(errors, peaks),
-            "matched_frozen_metrics": aggregate(matched_frozen, matched_peaks)}
+            "matched_frozen_metrics": aggregate(matched_frozen, matched_peaks),
+             "same_input_timing_metrics": {name: summarize_timing(results)
+                                           for name, results in same_input_timing.items()}}
 
 
 def main():
