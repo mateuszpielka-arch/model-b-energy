@@ -167,3 +167,9 @@ vintages belong to a separately labeled experiment, not this strict mode.
 In `--same-frozen-input` mode, `same_input_timing_metrics` compares the same completed folds for all models and raw JWCD. Raw JWCD picks the largest hour and the highest-mean contiguous three-hour block (22 starts, no midnight wrap, earliest exact ties). Fold field `jwcd_timing` has no price forecast or price-error fields: MW ranks hours only. Shortfall is the best actual three-hour mean price less the actual mean price of the selected block, in PLN/MWh. It is not a trading return.
 
 The 11–17 December 2026 diagnostic motivated this fixed rule. Evaluate it prospectively on disjoint delivery dates from 18 December onward; do not retune on those outcomes. The historical diagnostic is not a certified 30D run.
+
+### Original forecast and replay evidence
+
+Join persisted `model.forecasts.snapshot_id` to that exact `raw.snapshots.id`, and verify delivery date and payload hash. Read the stored forecast prices and original issuance evidence. Do not join to the newest snapshot by delivery date. From the linked raw `pk5l-wp` payload, validate explicit `publication_ts_utc` for every interval and use the latest constituent publication time for the complete vector. Do not reinterpret the legacy unzoned forecast log field as UTC. Publication, complete availability, and forecast issuance are distinct evidence.
+
+The old deployed code could emit `forecast_saved` for a FROZEN replay using the original ID but the new candidate payload. A test-branch guard emits `forecast_already_frozen` with the stored IDs only, without candidate prices or publication time. Exclude reuse events from forecast scoring. For older logs, a singleton event is not a substitute for the persisted join. No production deployment is implied.

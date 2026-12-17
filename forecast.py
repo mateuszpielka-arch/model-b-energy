@@ -71,15 +71,15 @@ def persist(conn,day,snapshot_id,prices,status,pub_ts):
           prices JSONB NOT NULL,publication_ts TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           UNIQUE(business_date,snapshot_id,model_version,status))""")
         if status=="FROZEN":
-            cur.execute("SELECT id FROM model.forecasts WHERE business_date=%s AND status='FROZEN' AND model_version=%s LIMIT 1",(day,MODEL_VERSION))
+            cur.execute("SELECT id,snapshot_id FROM model.forecasts WHERE business_date=%s AND status='FROZEN' AND model_version=%s LIMIT 1",(day,MODEL_VERSION))
             old=cur.fetchone()
-            if old: return old[0]
+            if old: return old[0],old[1],True
         cur.execute("""INSERT INTO model.forecasts(business_date,snapshot_id,model_version,status,prices,publication_ts)
           VALUES(%s,%s,%s,%s,%s::jsonb,%s)
           ON CONFLICT(business_date,snapshot_id,model_version,status)
           DO UPDATE SET prices=EXCLUDED.prices,publication_ts=EXCLUDED.publication_ts,created_at=now() RETURNING id""",
           (day,snapshot_id,MODEL_VERSION,status,json.dumps(prices),pub_ts))
-        return cur.fetchone()[0]
+        return cur.fetchone()[0],snapshot_id,False
 
 def main():
     local=ZoneInfo("Europe/Warsaw"); now_local=datetime.now(local)
@@ -92,7 +92,11 @@ def main():
     with psycopg.connect(db) as conn:
         sid,payload,retrieved=latest_snapshot(conn,day)
         prices=predict_24(payload); pub=publication_ts(payload)
-        fid=persist(conn,day,sid,prices,status,pub); conn.commit()
+        fid,stored_sid,reused=persist(conn,day,sid,prices,status,pub); conn.commit()
+        if reused:
+            print(json.dumps({"event":"forecast_already_frozen","day":day,"forecast_id":fid,
+              "snapshot_id":stored_sid,"model_version":MODEL_VERSION,"status":status}),flush=True)
+            return
         vals=[x["price"] for x in prices]
         print(json.dumps({"event":"forecast_saved","day":day,"forecast_id":fid,"snapshot_id":sid,
           "publication_ts":pub,"model_version":MODEL_VERSION,"status":status,
