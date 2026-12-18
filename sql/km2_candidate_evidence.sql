@@ -29,7 +29,12 @@ WITH bounds AS (
             'plan_dtime', p.row->'plan_dtime',
             'plan_dtime_utc', p.row->'plan_dtime_utc',
             'publication_ts_utc', p.row->'publication_ts_utc',
-            'jwcd_mw', p.row->'fcst_gen_unit_stor_prov'
+            'jwcd_mw', p.row->'fcst_gen_unit_stor_prov',
+            'grid_demand_fcst', p.row->'grid_demand_fcst',
+            'fcst_wi_tot_gen', p.row->'fcst_wi_tot_gen',
+            'fcst_pv_tot_gen', p.row->'fcst_pv_tot_gen',
+            'req_pow_res', p.row->'req_pow_res',
+            'gen_surplus_avail_tso_above', p.row->'gen_surplus_avail_tso_above'
         ) ORDER BY p.ord) AS rows
         FROM jsonb_array_elements(
             CASE WHEN jsonb_typeof(s.payload->'pk5l-wp') = 'array'
