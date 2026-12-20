@@ -80,6 +80,23 @@ class ArchiveScoringIntegration(unittest.TestCase):
             self.assertEqual(json.loads(results[0][1])["mae"], str(original.mae))
             self.assertEqual(json.loads(results[1][1])["mae"], str(revision.mae))
 
+    def test_rejected_then_complete_and_replayed(self):
+        batch = fixture()
+        uri = "file:km3_rejected?mode=memory&cache=shared"
+        counts = []
+        with closing(sqlite3.connect(uri, uri=True)) as keepalive:
+            for status in ("REJECTED", "COMPLETE", "COMPLETE"):
+                batch["actual"]["fetch_status"] = status
+                result = score_archived_batch(**batch)
+                if status == "REJECTED":
+                    self.assertIsNone(result)
+                append_test_score(uri, result)
+                created = keepalive.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name = 'scores'").fetchone()
+                counts.append(keepalive.execute("SELECT COUNT(*) FROM scores").fetchone()[0]
+                              if created else 0)
+        self.assertEqual(counts, [0, 1, 1])
+
     def test_rejects_later_snapshot_instead_of_exact_persisted_snapshot(self):
         batch = fixture()
         batch["snapshot"]["id"] = 99

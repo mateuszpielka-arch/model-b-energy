@@ -46,7 +46,7 @@ def score_archived_batch(*, forecast, snapshot, actual):
     if forecast["status"] != "FROZEN":
         raise ValueError("Archive adapter only accepts a persisted FROZEN forecast")
     fid = _positive_id(forecast["id"])
-    if actual["fetch_status"] == "WAITING":
+    if actual["fetch_status"] in ("WAITING", "REJECTED"):
         return None
     if actual["fetch_status"] != "COMPLETE":
         raise ValueError("Unknown TGE collection status")
